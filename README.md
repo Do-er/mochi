@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="extension/media/intro.gif" alt="Molan：留一页纸给阅读，留一片白给写作" width="760" />
+  <img src="extension/media/intro.gif" alt="Mochi：留一页纸给阅读，留一片白给写作" width="760" />
 </p>
 
 ---
@@ -104,4 +104,4 @@ pnpm build && pnpm test && pnpm check
 
 ## License
 
-[MIT](LICENSE) · © molan contributors
+[MIT](LICENSE) · © Mochi contributors

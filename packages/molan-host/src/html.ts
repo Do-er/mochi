@@ -188,7 +188,7 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
     csp: cspContent,
     defaultTheme = "night",
     statusRight = "VS Code · 写回原文件",
-    title = "Molan",
+    title = "Mochi",
     feedback = { extensionVersion: "", editorVersion: "" },
   } = options;
 
@@ -229,7 +229,7 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
   const themeBootstrap = inlineScript(
     `(function () {
       try {
-        var t = localStorage.getItem("molan-theme");
+        var t = localStorage.getItem("mochi-theme");
         if (t === "night" || t === "hack" || t === "rose" || t === "xuan") {
           document.documentElement.setAttribute("data-theme", t);
         }
@@ -269,7 +269,7 @@ ${headerActions}
         </div>
       </div>
       <footer class="status-bar">
-        <span id="statusLeft">Molan</span>
+        <span id="statusLeft">Mochi</span>
         <span id="statusRight">${statusRight}</span>
       </footer>
     </main>

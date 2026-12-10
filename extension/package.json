@@ -50,8 +50,8 @@
   "contributes": {
     "customEditors": [
       {
-        "viewType": "molan.markdownEditor",
-        "displayName": "Molan",
+        "viewType": "mochi.markdownEditor",
+        "displayName": "Mochi",
         "selector": [
           {
             "filenamePattern": "*.md"
@@ -72,35 +72,35 @@
     "viewsContainers": {
       "secondarySidebar": [
         {
-          "id": "molan-side-preview",
-          "title": "Molan 预览",
+          "id": "mochi-side-preview",
+          "title": "Mochi 预览",
           "icon": "media/sidebar-icon.svg"
         }
       ]
     },
     "views": {
-      "molan-side-preview": [
+      "mochi-side-preview": [
         {
-          "id": "molan.sidePreview",
+          "id": "mochi.sidePreview",
           "name": "Markdown 预览",
           "type": "webview"
         }
       ]
     },
     "configuration": {
-      "title": "Molan",
+      "title": "Mochi",
       "properties": {
-        "molan.fontFamily": {
+        "mochi.fontFamily": {
           "type": "string",
           "default": "",
           "markdownDescription": "正文字体（支持本地已安装字体，如 `\"LXGW WenKai\", \"PingFang SC\"`）。留空则默认跟随 IDE 字体生态（`--vscode-font-family` / `--vscode-editor-font-family`）。"
         },
-        "molan.headingFontFamily": {
+        "mochi.headingFontFamily": {
           "type": "string",
           "default": "",
           "markdownDescription": "标题字体（支持本地已安装字体）。留空则跟随正文/IDE 字体。"
         },
-        "molan.monoFontFamily": {
+        "mochi.monoFontFamily": {
           "type": "string",
           "default": "",
           "markdownDescription": "代码块与行内代码等宽字体（支持本地已安装字体）。留空则默认跟随 IDE 编辑器等宽字体（`--vscode-editor-font-family`）。"
@@ -109,256 +109,264 @@
     },
     "configurationDefaults": {
       "workbench.editorAssociations": {
-        "*.md": "molan.markdownEditor",
-        "*.markdown": "molan.markdownEditor",
-        "*.mdown": "molan.markdownEditor",
-        "*.mdx": "molan.markdownEditor"
+        "*.md": "mochi.markdownEditor",
+        "*.markdown": "mochi.markdownEditor",
+        "*.mdown": "mochi.markdownEditor",
+        "*.mdx": "mochi.markdownEditor",
+        "{git,gitlens}:/**/*.{md,markdown,mdown,mdx}": "default"
       }
     },
     "commands": [
       {
-        "command": "molan.openWith",
-        "title": "用 Molan 打开",
-        "category": "Molan"
+        "command": "mochi.openWith",
+        "title": "Mochi:预览",
+        "category": "Mochi"
       },
       {
-        "command": "molan.openPreviewInSidePanel",
-        "title": "在侧边栏中打开预览",
-        "category": "Molan",
-        "icon": "$(open-preview)"
+        "command": "mochi.openPreviewInSidePanel",
+        "title": "Mochi:侧边预览",
+        "category": "Mochi",
+        "icon": {
+          "light": "media/open-preview-light.svg",
+          "dark": "media/open-preview-dark.svg"
+        }
       },
       {
-        "command": "molan.setAsDefault",
-        "title": "将 Molan 设为 Markdown 默认编辑器",
-        "category": "Molan"
+        "command": "mochi.setAsDefault",
+        "title": "将 Mochi 设为 Markdown 默认编辑器",
+        "category": "Mochi"
       },
       {
-        "command": "molan.reopenAsText",
-        "title": "用文本编辑器打开",
-        "category": "Molan"
+        "command": "mochi.reopenAsText",
+        "title": "编辑源码",
+        "category": "Mochi",
+        "icon": {
+          "light": "media/reopen-as-text-light.svg",
+          "dark": "media/reopen-as-text-dark.svg"
+        }
       },
       {
-        "command": "molan.find",
+        "command": "mochi.find",
         "title": "查找",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.findNext",
+        "command": "mochi.findNext",
         "title": "查找下一个",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.findPrev",
+        "command": "mochi.findPrev",
         "title": "查找上一个",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.formatBold",
+        "command": "mochi.formatBold",
         "title": "加粗",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.cut",
+        "command": "mochi.cut",
         "title": "剪切",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.undo",
+        "command": "mochi.undo",
         "title": "撤销",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.redo",
+        "command": "mochi.redo",
         "title": "重做",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.formatItalic",
+        "command": "mochi.formatItalic",
         "title": "斜体",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.formatLink",
+        "command": "mochi.formatLink",
         "title": "链接",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.toggleMode",
+        "command": "mochi.toggleMode",
         "title": "切换阅读/编辑",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.outlineToggle",
+        "command": "mochi.outlineToggle",
         "title": "打开/收起大纲",
-        "category": "Molan"
+        "category": "Mochi"
       },
       {
-        "command": "molan.reportFeedback",
+        "command": "mochi.reportFeedback",
         "title": "反馈问题",
-        "category": "Molan"
+        "category": "Mochi"
       }
     ],
     "keybindings": [
       {
-        "command": "molan.find",
+        "command": "mochi.find",
         "key": "ctrl+f",
         "mac": "cmd+f",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.findNext",
+        "command": "mochi.findNext",
         "key": "f3",
         "mac": "f3",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.findNext",
+        "command": "mochi.findNext",
         "key": "ctrl+g",
         "mac": "cmd+g",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.findPrev",
+        "command": "mochi.findPrev",
         "key": "shift+f3",
         "mac": "shift+f3",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.findPrev",
+        "command": "mochi.findPrev",
         "key": "ctrl+shift+g",
         "mac": "cmd+shift+g",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.formatBold",
+        "command": "mochi.formatBold",
         "key": "ctrl+b",
         "mac": "cmd+b",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.cut",
+        "command": "mochi.cut",
         "key": "ctrl+x",
         "mac": "cmd+x",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.undo",
+        "command": "mochi.undo",
         "key": "ctrl+z",
         "mac": "cmd+z",
-        "when": "activeCustomEditorId == 'molan.markdownEditor' && !inputFocus"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor' && !inputFocus"
       },
       {
-        "command": "molan.redo",
+        "command": "mochi.redo",
         "key": "ctrl+y",
         "mac": "cmd+shift+z",
-        "when": "activeCustomEditorId == 'molan.markdownEditor' && !inputFocus"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor' && !inputFocus"
       },
       {
-        "command": "molan.redo",
+        "command": "mochi.redo",
         "key": "ctrl+shift+z",
         "mac": "cmd+y",
-        "when": "activeCustomEditorId == 'molan.markdownEditor' && !inputFocus"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor' && !inputFocus"
       },
       {
-        "command": "molan.formatItalic",
+        "command": "mochi.formatItalic",
         "key": "ctrl+i",
         "mac": "cmd+i",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.formatLink",
+        "command": "mochi.formatLink",
         "key": "ctrl+k",
         "mac": "cmd+k",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.toggleMode",
+        "command": "mochi.toggleMode",
         "key": "ctrl+e",
         "mac": "cmd+e",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       },
       {
-        "command": "molan.outlineToggle",
+        "command": "mochi.outlineToggle",
         "key": "ctrl+shift+o",
         "mac": "cmd+shift+o",
-        "when": "activeCustomEditorId == 'molan.markdownEditor'"
+        "when": "activeCustomEditorId == 'mochi.markdownEditor'"
       }
     ],
     "menus": {
       "explorer/context": [
         {
-          "command": "molan.openWith",
+          "command": "mochi.openWith",
           "when": "resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/",
           "group": "navigation@1"
         },
         {
-          "command": "molan.openPreviewInSidePanel",
+          "command": "mochi.openPreviewInSidePanel",
           "when": "resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/",
           "group": "navigation@2"
         }
       ],
       "editor/context": [
         {
-          "command": "molan.openPreviewInSidePanel",
+          "command": "mochi.openPreviewInSidePanel",
           "when": "editorLangId == markdown || resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/",
           "group": "navigation@1"
         }
       ],
       "editor/title": [
         {
-          "command": "molan.reopenAsText",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'",
+          "command": "mochi.reopenAsText",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'",
           "group": "navigation"
         },
         {
-          "command": "molan.openPreviewInSidePanel",
-          "when": "editorLangId == markdown || activeCustomEditorId == 'molan.markdownEditor' || resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/",
+          "command": "mochi.openPreviewInSidePanel",
+          "when": "editorLangId == markdown || activeCustomEditorId == 'mochi.markdownEditor' || resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/",
           "group": "navigation"
         }
       ],
       "commandPalette": [
         {
-          "command": "molan.openWith",
+          "command": "mochi.openWith",
           "when": "resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/"
         },
         {
-          "command": "molan.find",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'"
+          "command": "mochi.find",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {
-          "command": "molan.formatBold",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'"
+          "command": "mochi.formatBold",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {
-          "command": "molan.cut",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'"
+          "command": "mochi.cut",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {
-          "command": "molan.undo",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'"
+          "command": "mochi.undo",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {
-          "command": "molan.redo",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'"
+          "command": "mochi.redo",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {
-          "command": "molan.formatItalic",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'"
+          "command": "mochi.formatItalic",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {
-          "command": "molan.formatLink",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'"
+          "command": "mochi.formatLink",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {
-          "command": "molan.toggleMode",
-          "when": "activeCustomEditorId == 'molan.markdownEditor'"
+          "command": "mochi.toggleMode",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {
-          "command": "molan.findNext",
+          "command": "mochi.findNext",
           "when": "false"
         },
         {
-          "command": "molan.findPrev",
+          "command": "mochi.findPrev",
           "when": "false"
         }
       ]

@@ -74,7 +74,7 @@ test("大纲可用快捷键打开并用方向键跳转", () => {
   assert.match(readFileSync(join(root, "src", "molan.css"), "utf8"), /li\.is-pick > span/);
 });
 
-test("Molan 选区格式条预览也可改 Markdown", () => {
+test("Mochi 选区格式条预览也可改 Markdown", () => {
   const src = editorSrc();
   assert.match(src, /function findCollapsedHits/);
   assert.match(src, /function pickCollapsedSpan/);
@@ -139,8 +139,8 @@ test("预览双击选中段落，Alt+双击进入编辑", () => {
   assert.match(src, /e\.altKey/);
   assert.match(src, /dblclick/);
   assert.match(src, /function ensureGestureHint/);
-  assert.match(src, /molan-gesture-hint/);
-  assert.match(src, /molan-gesture-hint === "off"|GESTURE_HINT_KEY/);
+  assert.match(src, /mochi-gesture-hint/);
+  assert.match(src, /mochi-gesture-hint === "off"|GESTURE_HINT_KEY/);
 });
 
 test("预览复制：片段是可见文本，整段和表格保留 Markdown", () => {
@@ -270,7 +270,7 @@ test("molan-editor.js 导出 MolanEditor.create", () => {
   assert.match(src, /M9 7\.5 4\.5 12 9 16\.5/);
   assert.doesNotMatch(src, /rect x="5\.5" y="3\.5" width="13" height="17"/);
   assert.match(src, /exportPdfUseBrowser/);
-  assert.match(src, /molan-print-paper/);
+  assert.match(src, /mochi-print-paper/);
   assert.match(src, /is-print-white/);
   assert.match(src, /is-print-clear/);
   assert.match(src, /exportWhitePaper/);
@@ -457,7 +457,7 @@ test("复制流程图前会去掉会污染 canvas 的 foreignObject", () => {
   assert.match(src, /\.labelBkg/);
   assert.match(src, /\.edgeLabel rect \{[\s\S]*opacity: 1 !important/);
   assert.match(src, /function edgeLabelPlate/);
-  assert.match(src, /molan-flow-curve/);
+  assert.match(src, /mochi-flow-curve/);
   assert.match(src, /curve: flowCurve\(\)/);
   assert.match(src, /data-flow-curve="step"/);
   assert.match(src, /ctx\.fillStyle = diagramBackgroundColor\(\)/);

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 品牌更名为 Mochi MD：命令、设置标题、视图标题与界面文案统一使用 Mochi；配置键、命令 ID、viewType 与存储键同步改为 `mochi`
 - 清理网页工作室残留：删除 iframe/inline 宿主、AG-UI 事件层、选区上报与“问这一节”交互，扩展只保留 VS Code 单端
 
 ## 1.0.0

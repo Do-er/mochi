@@ -90,7 +90,7 @@ export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
     value: z.string(),
     dirty: z.boolean().optional(),
   }),
-  /** 相对当前文档的本地文件。Markdown 用 Molan 打开，其它文件用编辑器打开，`#L516` 跳到行 */
+  /** 相对当前文档的本地文件。Markdown 用 Mochi 打开，其它文件用编辑器打开，`#L516` 跳到行 */
   z.object({ type: z.literal("openRelative"), value: z.string() }),
   z.object({ type: z.literal("openExternal"), value: z.string() }),
   z.object({ type: z.literal("copyText"), value: z.string() }),

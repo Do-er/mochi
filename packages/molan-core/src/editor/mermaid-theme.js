@@ -28,7 +28,7 @@
     return diagramPaperColors().diagramCard;
   }
 
-  const FLOW_CURVE_KEY = "molan-flow-curve";
+  const FLOW_CURVE_KEY = "mochi-flow-curve";
 
   function flowCurve() {
     try { return localStorage.getItem(FLOW_CURVE_KEY) === "step" ? "step" : "basis"; }

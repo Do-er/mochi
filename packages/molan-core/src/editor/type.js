@@ -1,5 +1,5 @@
   /* --- type: 排版（字号、行距、字体） --- */
-  const TYPE_KEY = "molan-type";
+  const TYPE_KEY = "mochi-type";
   const TYPE_DEFAULTS = {
     size: 0.98,
     leading: 1.58,

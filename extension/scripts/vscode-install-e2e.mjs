@@ -269,11 +269,11 @@ async function pollLogStats(userDataDir, logDir, deadlineMs = 15_000) {
 function analyzeLogs(text) {
   const cannotFind = /Cannot find module/i.test(text);
   const activateFail = /Activating extension doer\.mochi-md failed/i.test(text);
-  const molanView = /molan\.markdownEditor/.test(text);
+  const molanView = /mochi\.markdownEditor/.test(text);
   const molanExt = /doer\.mochi-md/.test(text);
   const customProvider =
-    /registerCustomEditorProvider[\s\S]{0,120}molan\.markdownEditor/.test(text) ||
-    /\$registerCustomEditorProvider\([\s\S]{0,120}molan\.markdownEditor/.test(text);
+    /registerCustomEditorProvider[\s\S]{0,120}mochi\.markdownEditor/.test(text) ||
+    /\$registerCustomEditorProvider\([\s\S]{0,120}mochi\.markdownEditor/.test(text);
   return { cannotFind, activateFail, molanView, molanExt, customProvider };
 }
 
@@ -289,10 +289,10 @@ async function openSampleAndCollectLogs(code, vsix) {
     JSON.stringify(
       {
         "workbench.editorAssociations": {
-          "*.md": "molan.markdownEditor",
-          "*.markdown": "molan.markdownEditor",
-          "*.mdown": "molan.markdownEditor",
-          "*.mdx": "molan.markdownEditor",
+          "*.md": "mochi.markdownEditor",
+          "*.markdown": "mochi.markdownEditor",
+          "*.mdown": "mochi.markdownEditor",
+          "*.mdx": "mochi.markdownEditor",
         },
         "extensions.autoCheckUpdates": false,
         "extensions.autoUpdate": false,

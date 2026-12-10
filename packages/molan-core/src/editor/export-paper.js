@@ -1,5 +1,5 @@
   /* --- export-paper: 导出时的宣纸 / 白纸 / 无底 --- */
-  const PRINT_PAPER_KEY = "molan-print-paper";
+  const PRINT_PAPER_KEY = "mochi-print-paper";
   const WHITE_PAPER_VARS = [["--paper", "#ffffff"], ["--paper-deep", "#f4f4f4"], ["--paper-lift", "#ffffff"], ["--diagram-card", "#ffffff"]];
 
   function printPaperMode() {

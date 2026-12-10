@@ -1,7 +1,7 @@
   /* --- theme: 纸面主题、色调微调 UI、顶栏偏好、轻量预览 DOM --- */
   const THEMES = ["xuan", "night", "hack", "rose", "slate", "mist", "cinnabar", "nord-dark", "nord-light"];
-  const THEME_KEY = "molan-theme";
-  const THEME_TWEAK_KEY = "molan-theme-tweak";
+  const THEME_KEY = "mochi-theme";
+  const THEME_TWEAK_KEY = "mochi-theme-tweak";
   const THEME_I18N = {
     xuan: "themeXuan",
     night: "themeNight",

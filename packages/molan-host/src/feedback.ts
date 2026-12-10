@@ -1,4 +1,4 @@
-/** Molan 反馈 → GitHub Issue 预填 URL */
+/** Mochi 反馈 → GitHub Issue 预填 URL */
 
 export const MOLAN_ISSUES_CHOOSE =
   "https://github.com/Do-er/mochi/issues/new/choose";

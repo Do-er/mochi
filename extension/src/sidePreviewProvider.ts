@@ -11,7 +11,7 @@ import {
   savePrintableHtml,
 } from "./webviewHelpers.js";
 
-const EMPTY_PREVIEW_MARKDOWN = `# Molan 侧边栏预览
+const EMPTY_PREVIEW_MARKDOWN = `# Mochi 侧边栏预览
 
 打开任意 Markdown 文件，即可在此实时预览。`;
 
@@ -37,7 +37,7 @@ function dirKey(uri?: vscode.Uri): string {
 }
 
 export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
-  static readonly viewType = "molan.sidePreview";
+  static readonly viewType = "mochi.sidePreview";
 
   private view?: vscode.WebviewView;
   private ready = false;
@@ -234,7 +234,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
   private async readCurrentMarkdown(): Promise<{ value: string; fileName: string }> {
     const uri = this.currentUri;
     if (!uri) {
-      return { value: EMPTY_PREVIEW_MARKDOWN, fileName: "Molan 预览" };
+      return { value: EMPTY_PREVIEW_MARKDOWN, fileName: "Mochi 预览" };
     }
     const openDoc = vscode.workspace.textDocuments.find(
       (doc) => doc.uri.toString() === uri.toString(),
@@ -249,7 +249,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
         fileName: fileNameFromUri(uri),
       };
     } catch {
-      return { value: EMPTY_PREVIEW_MARKDOWN, fileName: "Molan 预览" };
+      return { value: EMPTY_PREVIEW_MARKDOWN, fileName: "Mochi 预览" };
     }
   }
 }

@@ -10,7 +10,7 @@ import type { FrameToHostMessage, HostToFrameMessage } from "@molan/protocol";
 const MARKDOWN_EXT_RE = /\.(md|markdown|mdown|mdx)$/i;
 
 export function readMolanFontConfig(): HostToFrameMessage {
-  const cfg = vscode.workspace.getConfiguration("molan");
+  const cfg = vscode.workspace.getConfiguration("mochi");
   return {
     type: "setFonts",
     fontFamily: (cfg.get<string>("fontFamily") ?? "").trim(),

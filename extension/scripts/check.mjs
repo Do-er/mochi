@@ -15,21 +15,29 @@ function assert(cond, message) {
 }
 
 assert(pkg.name === "mochi-md", "package name");
-assert(editor.viewType === "molan.markdownEditor", "viewType");
-assert(editor.priority === "default", "must be default so clicking .md opens Molan");
+assert(editor.viewType === "mochi.markdownEditor", "viewType");
+assert(editor.priority === "default", "must be default so clicking .md opens Mochi");
 assert(
   editor.selector.some((s) => s.filenamePattern === "*.md"),
   "selector includes *.md",
 );
 assert(existsSync(join(root, "icon.png")), "marketplace icon.png");
-assert(existsSync(join(root, "media/sidebar-icon.svg")), "side preview icon");
+for (const icon of [
+  "media/sidebar-icon.svg",
+  "media/reopen-as-text-light.svg",
+  "media/reopen-as-text-dark.svg",
+  "media/open-preview-light.svg",
+  "media/open-preview-dark.svg",
+]) {
+  assert(existsSync(join(root, icon)), `icon ${icon}`);
+}
 assert(
-  pkg.contributes.viewsContainers?.secondarySidebar?.some((c) => c.id === "molan-side-preview"),
+  pkg.contributes.viewsContainers?.secondarySidebar?.some((c) => c.id === "mochi-side-preview"),
   "secondarySidebar view container registered",
 );
 assert(
-  pkg.contributes.views?.["molan-side-preview"]?.some(
-    (v) => v.id === "molan.sidePreview" && v.type === "webview",
+  pkg.contributes.views?.["mochi-side-preview"]?.some(
+    (v) => v.id === "mochi.sidePreview" && v.type === "webview",
   ),
   "side preview webview view registered",
 );
@@ -68,9 +76,9 @@ assert(!/\brequire\(["']zod["']\)/.test(js), "zod must be bundled into out/exten
   }
   assert(zodPath, "zod is installed for compiling the extension");
 }
-assert(js.includes("molan.markdownEditor"), "compiled viewType");
-assert(js.includes("molan.sidePreview"), "compiled side preview viewType");
-assert(js.includes("molan.openPreviewInSidePanel"), "side preview command registered");
+assert(js.includes("mochi.markdownEditor"), "compiled viewType");
+assert(js.includes("mochi.sidePreview"), "compiled side preview viewType");
+assert(js.includes("mochi.openPreviewInSidePanel"), "side preview command registered");
 assert(js.includes("keepScroll"), "side preview keeps its scroll when the same document updates");
 assert(js.includes("previewHold"), "side preview stays on the current document when a code link opens");
 assert(js.includes("molan-host-vscode"), "webview host class");
@@ -83,14 +91,14 @@ assert(js.includes('rel="preload"'), "webview preloads lute");
 assert(js.includes("headerPrefsBtn"), "vscode header has settings button");
 assert(js.includes("feedbackBtn"), "vscode header has feedback button");
 assert(js.includes("__MOLAN_FEEDBACK__"), "webview injects feedback env");
-assert(js.includes("molan.reportFeedback"), "feedback command registered");
-assert(js.includes("molan.readPosition"), "extension persists reading position per document");
+assert(js.includes("mochi.reportFeedback"), "feedback command registered");
+assert(js.includes("mochi.readPosition"), "extension persists reading position per document");
 assert(js.includes("savePastedImageBeside"), "extension saves pasted screenshots beside the markdown file");
 assert(js.includes("showSaveDialog"), "extension saves printable HTML through a save dialog");
 assert(js.includes("savedExport"), "extension reports where the printable HTML was saved");
 assert(js.includes("splitLocalLink"), "extension opens local file links at a line");
 assert(!js.includes('id="themeBtn"'), "vscode has no standalone theme button");
-assert(js.includes("molan-theme"), "webview restores stored theme");
+assert(js.includes("mochi-theme"), "webview restores stored theme");
 
 assert(existsSync(join(root, "test/fixtures/实例演示.md")), "install e2e fixture");
 
@@ -167,8 +175,8 @@ assert(editorSource.includes("function buildTableMarkdown"), "custom table markd
   assert(buildTableMarkdown(1, 2).split("\n").length === 2, "1-row table is header + sep");
 }
 assert(editorSource.includes("initTheme"), "reader theme controls");
-assert(editorSource.includes("molan-type"), "persists type settings");
-assert(editorSource.includes("molan-theme"), "persists theme");
+assert(editorSource.includes("mochi-type"), "persists type settings");
+assert(editorSource.includes("mochi-theme"), "persists theme");
 assert(editorSource.includes("loadThemeFonts"), "loads theme fonts on demand");
 assert(editorSource.includes("global.MolanEditor"), "exports MolanEditor");
 assert(editorSource.includes("function exportPdf"), "exports PDF via print dialog");

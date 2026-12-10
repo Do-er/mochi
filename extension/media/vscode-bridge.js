@@ -11196,7 +11196,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       value: external_exports.string(),
       dirty: external_exports.boolean().optional()
     }),
-    /** 相对当前文档的本地文件。Markdown 用 Molan 打开，其它文件用编辑器打开，`#L516` 跳到行 */
+    /** 相对当前文档的本地文件。Markdown 用 Mochi 打开，其它文件用编辑器打开，`#L516` 跳到行 */
     external_exports.object({ type: external_exports.literal("openRelative"), value: external_exports.string() }),
     external_exports.object({ type: external_exports.literal("openExternal"), value: external_exports.string() }),
     external_exports.object({ type: external_exports.literal("copyText"), value: external_exports.string() }),
@@ -11338,7 +11338,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
       }
       if (chrome.statusLeft) {
-        chrome.statusLeft.textContent = currentFileName || "Molan";
+        chrome.statusLeft.textContent = currentFileName || "Mochi";
       }
       const text = value ?? (editorApi ? editorApi.getValue() : "");
       if (chrome.statusRight) {

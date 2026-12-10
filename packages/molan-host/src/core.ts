@@ -56,7 +56,7 @@ export function createBridgeCore(options: BridgeCoreOptions) {
     }
 
     if (chrome.statusLeft) {
-      chrome.statusLeft.textContent = currentFileName || "Molan";
+      chrome.statusLeft.textContent = currentFileName || "Mochi";
     }
 
     const text = value ?? (editorApi ? editorApi.getValue() : "");

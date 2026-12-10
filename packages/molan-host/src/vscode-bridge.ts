@@ -1,5 +1,5 @@
 /**
- * VSCode webview ↔ Molan 编辑器桥。
+ * VSCode webview ↔ Mochi 编辑器桥。
  * 消息类型见 @molan/protocol。
  */
 import type { EditorApi } from "@molan/protocol";

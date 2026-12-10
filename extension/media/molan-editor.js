@@ -1,5 +1,5 @@
 /**
- * Molan 编辑器核心：Vditor 初始化、Mermaid 主题、流程图工具条与灯箱。
+ * Mochi 编辑器核心：Vditor 初始化、Mermaid 主题、流程图工具条与灯箱。
  * 源码在 src/editor/*，构建时拼接为 IIFE。
  */
 (function (global) {
@@ -308,7 +308,7 @@
     return diagramPaperColors().diagramCard;
   }
 
-  const FLOW_CURVE_KEY = "molan-flow-curve";
+  const FLOW_CURVE_KEY = "mochi-flow-curve";
 
   function flowCurve() {
     try { return localStorage.getItem(FLOW_CURVE_KEY) === "step" ? "step" : "basis"; }
@@ -5015,7 +5015,7 @@
   }
 
   /* --- type: 排版（字号、行距、字体） --- */
-  const TYPE_KEY = "molan-type";
+  const TYPE_KEY = "mochi-type";
   const TYPE_DEFAULTS = {
     size: 0.98,
     leading: 1.58,
@@ -5912,8 +5912,8 @@
 
   /* --- theme: 纸面主题、色调微调 UI、顶栏偏好、轻量预览 DOM --- */
   const THEMES = ["xuan", "night", "hack", "rose", "slate", "mist", "cinnabar", "nord-dark", "nord-light"];
-  const THEME_KEY = "molan-theme";
-  const THEME_TWEAK_KEY = "molan-theme-tweak";
+  const THEME_KEY = "mochi-theme";
+  const THEME_TWEAK_KEY = "mochi-theme-tweak";
   const THEME_I18N = {
     xuan: "themeXuan",
     night: "themeNight",
@@ -8389,7 +8389,7 @@
     ensureGestureHint();
   }
 
-  const GESTURE_HINT_KEY = "molan-gesture-hint";
+  const GESTURE_HINT_KEY = "mochi-gesture-hint";
 
   function gestureHintDismissed() {
     try { return localStorage.getItem(GESTURE_HINT_KEY) === "off"; }
@@ -10165,7 +10165,7 @@
   }
 
   /* --- export-paper: 导出时的宣纸 / 白纸 / 无底 --- */
-  const PRINT_PAPER_KEY = "molan-print-paper";
+  const PRINT_PAPER_KEY = "mochi-print-paper";
   const WHITE_PAPER_VARS = [["--paper", "#ffffff"], ["--paper-deep", "#f4f4f4"], ["--paper-lift", "#ffffff"], ["--diagram-card", "#ffffff"]];
 
   function printPaperMode() {
@@ -10325,8 +10325,8 @@
 
   function printDocumentTitle() {
     const name = (document.getElementById("readerTitle")?.textContent || "").trim();
-    if (name && name !== "Molan") return name;
-    return document.title || "Molan";
+    if (name && name !== "Mochi") return name;
+    return document.title || "Mochi";
   }
 
   function isUnsafePrintHost() {

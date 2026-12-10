@@ -42,7 +42,7 @@ export class MolanDocument implements vscode.CustomDocument {
 }
 
 export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDocument> {
-  static readonly viewType = "molan.markdownEditor";
+  static readonly viewType = "mochi.markdownEditor";
   private static instance: MolanEditorProvider | undefined;
 
   private readonly _onDidChangeCustomDocument =
@@ -317,7 +317,7 @@ class ReadPositionStore {
   constructor(private readonly state: vscode.Memento) {}
 
   private key(uri: vscode.Uri): string {
-    return `molan.readPosition:${uri.toString()}`;
+    return `mochi.readPosition:${uri.toString()}`;
   }
 
   get(uri: vscode.Uri): string | undefined {

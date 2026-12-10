@@ -54,7 +54,7 @@
     ensureGestureHint();
   }
 
-  const GESTURE_HINT_KEY = "molan-gesture-hint";
+  const GESTURE_HINT_KEY = "mochi-gesture-hint";
 
   function gestureHintDismissed() {
     try { return localStorage.getItem(GESTURE_HINT_KEY) === "off"; }
