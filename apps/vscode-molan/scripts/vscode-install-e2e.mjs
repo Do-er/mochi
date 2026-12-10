@@ -20,8 +20,7 @@ import { fileURLToPath } from "node:url";
 import { homedir, tmpdir } from "node:os";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = join(root, "..", "..");
-const sampleMd = join(repoRoot, "apps", "studio", "demo", "实例演示.md");
+const sampleMd = join(root, "test", "fixtures", "实例演示.md");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
 function packageVsix() {

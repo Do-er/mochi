@@ -11,3 +11,4 @@ out/**/*.map
 media/icon-1024.png
 MARKETPLACE.md
 DEV.md
+test/**

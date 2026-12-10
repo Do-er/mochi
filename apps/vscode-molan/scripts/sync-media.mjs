@@ -11,7 +11,6 @@ const extRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(extRoot, "..", "..");
 const coreDist = join(repoRoot, "packages", "molan-core", "dist");
 const hostDist = join(repoRoot, "packages", "molan-host", "dist");
-const viewer = join(repoRoot, "apps", "studio");
 const media = join(extRoot, "media");
 
 mkdirSync(media, { recursive: true });
@@ -66,6 +65,5 @@ function vendorVditor(destDist) {
 }
 
 vendorVditor(join(media, "vditor", "dist"));
-vendorVditor(join(viewer, "vendor", "vditor", "dist"));
 
-console.log("synced molan-core + molan-host → media/ and apps/studio/vendor/");
+console.log("synced molan-core + molan-host → media/");

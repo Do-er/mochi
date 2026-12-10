@@ -95,92 +95,36 @@ assert(js.includes("splitLocalLink"), "extension opens local file links at a lin
 assert(!js.includes('id="themeBtn"'), "vscode has no standalone theme button");
 assert(js.includes("molan-theme"), "webview restores stored theme");
 
-const viewer = join(repoRoot, "apps", "studio");
-const html = readFileSync(join(viewer, "index.html"), "utf8");
-assert(html.includes("./molan.css"), "html links molan.css");
-assert(html.includes("./molan-editor.js"), "html loads editor core");
-assert(html.includes("./molan-app.js"), "html loads browser app");
-assert(html.includes('id="themeSwitch"'), "prefs menu has theme switch");
-assert(html.includes("prefsThemeLabel"), "theme stays in prefs menu");
-assert(!html.includes("brand-themes"), "theme is not exposed in sidebar chrome");
-assert(!html.includes('id="themeBtn"'), "web header has no standalone theme button");
-assert(!html.includes('id="welcomeDemoBtn"'), "try-sample button is gone");
-assert(!html.includes("side-demo"), "try-sample no longer lives in the sidebar rail");
-assert(html.includes("./guide.html"), "prefs links to the web guide");
-assert(existsSync(join(viewer, "guide.html")), "web studio guide page");
-assert(existsSync(join(viewer, "demo/实例演示.md")), "demo architecture doc");
-assert(!existsSync(join(viewer, "demo/开卷.md")), "only one built-in sample remains");
-assert(existsSync(join(viewer, "studio-intro.gif")), "web studio intro gif");
-assert(existsSync(join(viewer, "shots/edit-table.jpg")), "table editing screenshot");
-assert(html.indexOf('id="molanFindBtn"') < html.indexOf('id="copyBtn"'), "find comes before copy");
-assert(html.indexOf('id="copyBtn"') < html.indexOf('id="pdfBtn"'), "copy comes before export pdf");
-assert(html.includes("./vendor/vditor/dist/method.min.js"), "html loads local method.min.js");
-assert(html.includes("./vendor/vditor/dist/js/lute/lute.min.js"), "html preloads local lute");
-assert(html.includes("molan-editor.js?v=20261017d"), "studio html cache-busts table editor");
-assert(html.includes("molan.css?v=20261121b"), "studio html cache-busts table css");
-assert(html.includes("molan-i18n.js?v=20261121a"), "studio html cache-busts table i18n");
-assert(html.includes("molan-app.js?v=20261121a"), "studio html cache-busts studio app");
-assert(html.includes('id="newFileBtn"'), "studio has a new-file button");
-assert(html.includes("toolbar-new-label"), "new-file button has a visible label");
-assert(html.includes("molan-pwa.js?v=20261121b"), "studio html loads PWA install helper");
-assert(html.includes('rel="manifest"'), "studio declares web app manifest");
-assert(existsSync(join(viewer, "manifest.webmanifest")), "studio ships webmanifest");
-assert(existsSync(join(viewer, "sw.js")), "studio ships service worker");
-assert(readFileSync(join(viewer, "sw.js"), "utf8").includes("molan-shell-v2"), "studio service worker busts stale shell cache");
-assert(readFileSync(join(viewer, "molan-pwa.js"), "utf8").includes("sw.js?v=20261121b"), "PWA registers a versioned service worker");
-assert(html.includes('id="exportMenu"'), "studio has export menu");
-assert(html.includes('data-export="png"'), "studio can export a png");
-assert(!html.includes("cdn.jsdelivr.net"), "html must not load vditor from jsdelivr");
-assert(existsSync(join(viewer, "molan.css")), "viewer molan.css");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".molan-table-toolbar"), "css for table toolbar");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".molan-table-picker"), "css for table size picker");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes('[data-type="table"].vditor-menu--disabled'), "table insert stays clickable when Vditor disables toolbar");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".editor-wrap > .vditor-outline"), "css docks Vditor outline as a left pane");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".molan-outline-prefs"), "outline button is header chrome");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes("#molanPreviewBody"), "css constrains preview body");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".vditor-ir__node[data-type=\"code-block\"]:not(.vditor-ir__node--expand) > :not(.vditor-ir__preview)"), "IR code blocks hide source when collapsed");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".vditor-ir__node:not(.vditor-ir__node--expand):has(.language-mermaid) .vditor-ir__marker"), "IR mermaid hides language chip when collapsed");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".editor-wrap.is-source-open.is-outline-open .molan-source-view"), "source view leaves room for the outline pane");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".molan-format-bar"), "css for selection format bubble");
-assert(readFileSync(join(viewer, "molan-i18n.js"), "utf8").includes("insertRowBelow"), "i18n has table row actions");
-assert(readFileSync(join(viewer, "molan-i18n.js"), "utf8").includes("exportPdf"), "i18n has pdf export");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes("@media print"), "print stylesheet for pdf export");
-assert(existsSync(join(viewer, "molan-editor.js")), "viewer molan-editor.js");
-assert(existsSync(join(viewer, "molan-app.js")), "viewer molan-app.js");
-assert(existsSync(join(viewer, "serve.mjs")), "viewer gzip static server");
-assert(existsSync(join(viewer, "intro.gif")), "viewer intro.gif for GitHub Pages try/");
-assert(readFileSync(join(viewer, "serve.mjs"), "utf8").includes('".gif": "image/gif"'), "local server gif mime");
-assert(existsSync(join(viewer, "vendor/vditor/dist/method.min.js")), "viewer vendored method.min.js");
-assert(existsSync(join(viewer, "vendor/vditor/dist/js/lute/lute.min.js")), "viewer vendored lute");
+assert(existsSync(join(root, "test/fixtures/实例演示.md")), "install e2e fixture");
+
+const css = readFileSync(join(root, "media/molan.css"), "utf8");
+assert(css.includes(".molan-table-toolbar"), "css for table toolbar");
+assert(css.includes(".molan-table-picker"), "css for table size picker");
+assert(css.includes('[data-type="table"].vditor-menu--disabled'), "table insert stays clickable when Vditor disables toolbar");
+assert(css.includes(".editor-wrap > .vditor-outline"), "css docks Vditor outline as a left pane");
+assert(css.includes(".molan-outline-prefs"), "outline button is header chrome");
+assert(css.includes("#molanPreviewBody"), "css constrains preview body");
+assert(css.includes('.vditor-ir__node[data-type="code-block"]:not(.vditor-ir__node--expand) > :not(.vditor-ir__preview)'), "IR code blocks hide source when collapsed");
+assert(css.includes(".vditor-ir__node:not(.vditor-ir__node--expand):has(.language-mermaid) .vditor-ir__marker"), "IR mermaid hides language chip when collapsed");
+assert(css.includes(".editor-wrap.is-source-open.is-outline-open .molan-source-view"), "source view leaves room for the outline pane");
+assert(css.includes(".molan-format-bar"), "css for selection format bubble");
+assert(css.includes("@media print"), "print stylesheet for pdf export");
+
+const coreI18n = readFileSync(join(repoRoot, "packages", "molan-core", "src", "editor", "i18n.js"), "utf8");
+assert(coreI18n.includes("insertRowBelow"), "i18n has table row actions");
+assert(coreI18n.includes("exportPdf"), "i18n has pdf export");
+assert(coreI18n.includes("viewSource"), "i18n has source view label");
+assert(coreI18n.includes("exportPdfUseBrowser"), "i18n explains cursor print fallback");
 
 for (const path of [
-  join(viewer, "molan-editor.js"),
-  join(viewer, "molan-app.js"),
-  join(viewer, "serve.mjs"),
-  join(viewer, "scripts/table-e2e.mjs"),
-  join(viewer, "scripts/file-e2e.mjs"),
+  join(root, "media/molan-editor.js"),
   join(root, "media/vscode-bridge.js"),
 ]) {
   const result = spawnSync(process.execPath, ["--check", path], { encoding: "utf8" });
   assert(result.status === 0, `syntax ${path}: ${result.stderr}`);
 }
 
-const app = readFileSync(join(viewer, "molan-app.js"), "utf8");
-assert(app.includes("openLocalMarkdownLink"), "browser opens in-folder markdown links");
-assert(app.includes("async function newMarkdownFile"), "browser can create a new markdown file");
-assert(readFileSync(join(viewer, "molan-i18n.js"), "utf8").includes("newFileHintScratch"), "i18n has new-file copy");
-assert(readFileSync(join(viewer, "molan.css"), "utf8").includes(".toolbar-new"), "css for new-file button");
-assert(app.includes("seedSampleLibrary"), "browser lists the built-in sample without a extra button");
-assert(app.includes("loadDemoLibrary"), "browser can open built-in samples via ?demo");
-assert(app.includes('SAMPLE_DOC = "实例演示.md"'), "studio keeps a single sample document");
-assert(app.includes("SCAN_MAX_DEPTH"), "limits folder scan depth");
-assert(app.includes("SCAN_MAX_FILES"), "limits folder scan file count");
-assert(app.includes("pathHasSkippedDir"), "skips node_modules in folder file lists");
-assert(app.includes("isSkippedDirName"), "skips dependency directories by name");
-assert(!app.includes("savePickedImageBesideActive"), "studio no longer copies local images beside the markdown file");
-assert(!app.includes("loadThemeFonts"), "theme fonts live in editor core");
-
-const editorSource = readFileSync(join(viewer, "molan-editor.js"), "utf8");
+const editorSource = readFileSync(join(root, "media/molan-editor.js"), "utf8");
 assert(editorSource.includes("__molanReportUsage"), "editor reports feature use without document text");
 assert(editorSource.includes("initType"), "reader type controls");
 assert(editorSource.includes("molan-table-toolbar"), "table structure toolbar");
@@ -203,17 +147,15 @@ assert(editorSource.includes("scheduleOutlineRefresh"), "open outline follows do
 assert(editorSource.includes("relocateVditorOutline"), "uses Vditor outline on the article overlay");
 assert(editorSource.includes('"outline"'), "vditor toolbar still has outline for the native panel");
 assert(!editorSource.includes("relocateVditorChrome"), "does not move Vditor outline/edit-mode buttons into the header");
-assert(readFileSync(join(viewer, "molan-i18n.js"), "utf8").includes("viewSource"), "i18n has source view label");
-assert(readFileSync(join(viewer, "molan-app.js"), "utf8").includes("sourceViewPrefs"), "studio shows header chrome with a document");
 assert(editorSource.includes("bindFormatBar"), "edit mode shows a selection format bubble");
-assert(editorSource.includes("previewFormatBar"), "studio can show the format bar in preview");
+assert(editorSource.includes("previewFormatBar"), "editor can show the format bar in preview");
 assert(!editorSource.includes('"fullscreen"'), "vditor toolbar has no fullscreen");
 assert(/counter:\s*\{\s*enable:\s*false/.test(editorSource), "vditor word counter is off");
 assert(editorSource.includes('pick: "image"'), "image insert opens a URL prompt instead of empty markdown");
 assert(editorSource.includes("function promptImageUrl"), "image insert asks for an online URL");
 assert(editorSource.includes("function parseOnlineImageUrl"), "image URL must be http or https");
 assert(!editorSource.includes("pickImageFile"), "image insert does not open a local file picker");
-assert(!editorSource.includes("resolveLocalImage"), "studio does not resolve local image paths");
+assert(!editorSource.includes("resolveLocalImage"), "editor does not resolve local image paths");
 assert(!editorSource.includes("pickImageAsDataMarkdown"), "images are not inlined as base64");
 assert(editorSource.includes("function buildTableMarkdown"), "custom table markdown insert");
 
@@ -242,7 +184,6 @@ assert(editorSource.includes("function isPrimaryModKey"), "uses primary modifier
 assert(editorSource.includes("isUnsafePrintHost()) return"), "does not steal Cmd/Ctrl+P in VS Code");
 assert(editorSource.includes("function downloadPrintableHtml"), "falls back to printable HTML download");
 assert(editorSource.includes("setExportSaver"), "editor can hand printable HTML to the host");
-assert(readFileSync(join(viewer, "molan-i18n.js"), "utf8").includes("exportPdfUseBrowser"), "i18n explains cursor print fallback");
 assert(editorSource.includes("create("), "has create()");
 assert(editorSource.includes("setPreview"), "preview mode API");
 assert(editorSource.includes("captureReadingSpot"), "preview/edit keeps the reading position");

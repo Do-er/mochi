@@ -86,9 +86,6 @@ test("墨览选区格式条预览也可改 Markdown，工作台默认不开", ()
   assert.match(src, /previewFormat: options\.previewFormatBar === true/);
   assert.match(src, /sectionAsk: options\.sectionAsk === true/);
   assert.match(src, /opts\.sectionAsk !== true/);
-  const studio = readFileSync(join(root, "..", "..", "apps", "studio", "molan-app.js"), "utf8");
-  assert.match(studio, /previewFormatBar:\s*true/);
-  assert.doesNotMatch(studio, /sectionAsk:\s*true/);
   const workbench = readFileSync(join(root, "..", "molan-host", "src", "inline-host.ts"), "utf8");
   assert.doesNotMatch(workbench, /previewFormatBar:\s*true/);
   assert.match(workbench, /sectionAsk:\s*true/);

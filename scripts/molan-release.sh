@@ -2,8 +2,8 @@
 # 一步发版：自检 → 打标签 v{package.json 版本} → 推送，由 CI 打 GitHub Release + Open VSX。
 # Release 说明来自 commit 汇总（scripts/release-notes-from-commits.mjs）。
 #
-#   ./molan release
-#   ./molan release --dry-run
+#   pnpm release
+#   pnpm release --dry-run
 #
 # 发版前请已在 main 上合并功能，且 apps/vscode-molan/package.json 版本号已递增。
 set -euo pipefail
@@ -72,10 +72,9 @@ echo "==> 跑检查"
 pnpm test
 pnpm --filter molan-markdown check
 node "${ROOT}/scripts/check-pr.mjs"
-node "${ROOT}/scripts/smoke-site.mjs"
 
 if [[ "${DRY_RUN}" == "1" ]]; then
-  echo "==> --dry-run：未创建标签。确认后执行：./molan release"
+  echo "==> --dry-run：未创建标签。确认后执行：pnpm release"
   exit 0
 fi
 
