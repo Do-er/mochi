@@ -2,7 +2,7 @@
   "name": "molan",
   "version": "0.1.0",
   "private": true,
-  "description": "墨览 · VS Code / Cursor Markdown 扩展（打开即阅读，要点再编辑）",
+  "description": "墨览 · VS Code Markdown 扩展（打开即阅读，要点再编辑）",
   "type": "module",
   "packageManager": "pnpm@8.6.9",
   "scripts": {

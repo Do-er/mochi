@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  面向 VS Code / Cursor 的 Markdown 纸面工具。<br />
+  面向 VS Code 的 Markdown 纸面工具。<br />
   默认预览、点一下再编辑，样式、表格、Mermaid、公式与导出都在同一张纸上。
 </p>
 
@@ -49,7 +49,7 @@ pnpm install
 pnpm build
 
 pnpm vscode:molan:package   # 打包 .vsix
-pnpm vscode:molan:install   # 安装到本机 Cursor / VS Code
+pnpm vscode:molan:install   # 安装到本机 VS Code
 ```
 
 | 命令 | 用途 |
@@ -67,7 +67,7 @@ pnpm vscode:molan:install   # 安装到本机 Cursor / VS Code
 ## 仓库结构
 
 ```text
-extension/                 VS Code / Cursor 扩展（入口、media、检查、打包）
+extension/                 VS Code 扩展（入口、media、检查、打包）
 packages/molan-protocol    @molan/protocol — 宿主协议
 packages/molan-core        @molan/core    — 编辑器与纸面样式
 packages/molan-host        @molan/host    — 壳与桥接

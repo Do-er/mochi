@@ -2,7 +2,7 @@ export const USAGE_EVENT_NAMES: readonly string[];
 
 export function isUsageEventName(name: string): boolean;
 
-export function hostKind(appName: string): "cursor" | "vscode" | "other";
+export function hostKind(appName: string): "vscode" | "other";
 
 export function osKind(platform: string): "darwin" | "win32" | "linux" | "other";
 

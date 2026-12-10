@@ -43,7 +43,7 @@ export function buildFeedbackIssueUrl(draft: FeedbackDraft): string {
   if (draft.kind === "bug") {
     params.set("template", "bug.yml");
     params.set("title", title.startsWith("bug:") ? title : `bug: ${title}`);
-    params.set("surface", "VS Code / Cursor 扩展");
+    params.set("surface", "VS Code 扩展");
     params.set("version", version);
     params.set("steps", body);
     params.set("expected", "（请补充期望行为）");

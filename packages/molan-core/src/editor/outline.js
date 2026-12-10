@@ -602,7 +602,7 @@
         e.preventDefault();
         runHistory(wantRedo ? "redo" : "undo");
       });
-      // Cmd/Ctrl+E：点顶栏阅读/编辑按钮；VS Code / Cursor 由扩展命令注入，避免双次切换
+      // Cmd/Ctrl+E：点顶栏阅读/编辑按钮；VS Code 由扩展命令注入，避免双次切换
       document.addEventListener("keydown", (e) => {
         if (e.shiftKey || e.altKey) return;
         if (String(e.key || "").toLowerCase() !== "e") return;

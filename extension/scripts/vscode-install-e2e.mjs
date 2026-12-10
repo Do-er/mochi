@@ -60,8 +60,6 @@ function knownEditorBinaries() {
     return [
       "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
       join(home, "Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"),
-      "/Applications/Cursor.app/Contents/Resources/app/bin/cursor",
-      join(home, "Applications/Cursor.app/Contents/Resources/app/bin/cursor"),
     ];
   }
   if (process.platform === "linux") {
@@ -69,15 +67,12 @@ function knownEditorBinaries() {
       "/usr/share/code/bin/code",
       "/usr/bin/code",
       "/snap/bin/code",
-      join(home, ".cursor", "bin", "cursor"),
-      "/usr/bin/cursor",
     ];
   }
   if (process.platform === "win32") {
     const localAppData = process.env.LOCALAPPDATA || join(home, "AppData", "Local");
     return [
       join(localAppData, "Programs", "Microsoft VS Code", "bin", "code.cmd"),
-      join(localAppData, "Programs", "cursor", "resources", "app", "bin", "cursor.cmd"),
     ];
   }
   return [];
@@ -88,7 +83,7 @@ function resolveCodeBinary() {
   if (env && existsSync(env)) return env;
   const bundled = "/tmp/vscode-test/VSCode-linux-x64/bin/code";
   if (existsSync(bundled)) return bundled;
-  for (const name of ["code", "cursor"]) {
+  for (const name of ["code"]) {
     const hit = spawnSync("sh", ["-lc", `command -v ${name}`], { encoding: "utf8" });
     const bin = hit.stdout.trim();
     if (hit.status === 0 && bin) return bin;
@@ -365,7 +360,7 @@ async function openSampleAndCollectLogs(code, vsix) {
 async function main() {
   let code = resolveCodeBinary();
   if (!code) code = ensureBundledVsCode();
-  assert(code, "need VS Code or Cursor CLI, or linux-x64 to download VS Code");
+  assert(code, "need VS Code CLI, or linux-x64 to download VS Code");
 
   const vsix = latestVsix();
   console.log(`vscode-install-e2e: ${code}`);

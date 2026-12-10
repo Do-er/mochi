@@ -11640,7 +11640,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (draft.kind === "bug") {
       params.set("template", "bug.yml");
       params.set("title", title.startsWith("bug:") ? title : `bug: ${title}`);
-      params.set("surface", "VS Code / Cursor \u6269\u5C55");
+      params.set("surface", "VS Code \u6269\u5C55");
       params.set("version", version2);
       params.set("steps", body);
       params.set("expected", "\uFF08\u8BF7\u8865\u5145\u671F\u671B\u884C\u4E3A\uFF09");

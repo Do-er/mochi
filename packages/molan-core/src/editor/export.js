@@ -72,12 +72,12 @@
     if (isVscodeHost()) return true;
     if (location.protocol === "vscode-webview:") return true;
     const ua = navigator.userAgent || "";
-    if (/Cursor\//i.test(ua) || /\bElectron\b/i.test(ua)) return true;
+    if (/Electron/i.test(ua)) return true;
     try {
       const origins = location.ancestorOrigins;
       if (origins) {
         for (let i = 0; i < origins.length; i += 1) {
-          if (/vscode|cursor/i.test(origins[i] || "")) return true;
+          if (/vscode/i.test(origins[i] || "")) return true;
         }
       }
     } catch (_) { /* ignore */ }
@@ -233,7 +233,7 @@
   <script>
     (function () {
       var ua = navigator.userAgent || "";
-      if (/Cursor\\/|Electron\\b/i.test(ua) || typeof window.acquireVsCodeApi === "function") return;
+      if (/Electron\b/i.test(ua)) || typeof window.acquireVsCodeApi === "function") return;
       window.addEventListener("load", function () {
         setTimeout(function () { window.print(); }, 280);
       });
@@ -652,7 +652,7 @@
       document.getElementById("pdfBtn")?.focus();
       return;
     }
-    // VS Code/Cursor：⌘/Ctrl+P 是 Quick Open，绝不能当成打印
+    // VS Code：⌘/Ctrl+P 是 Quick Open，绝不能当成打印
     if (isUnsafePrintHost()) return;
     if (!isPrimaryModKey(e, "p")) return;
     if (e.defaultPrevented) return;

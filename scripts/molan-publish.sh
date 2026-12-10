@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 发布墨览扩展：打包 .vsix → Open VSX（Cursor）→ 打开 VS Code 商店管理页人工上传。
+# 发布墨览扩展：打包 .vsix → Open VSX → 打开 VS Code 商店管理页人工上传。
 # 用法：
 #   bash scripts/molan-publish.sh
 #   pnpm publish:extension
@@ -63,7 +63,7 @@ bash "${ROOT}/scripts/vscode-molan.sh" package
 VSIX="$(ls -t "${EXT_DIR}"/molan-markdown-*.vsix | head -n 1)"
 echo "    ${VSIX}"
 
-echo "==> 2/3 发布 Cursor / Open VSX"
+echo "==> 2/3 发布 Open VSX"
 set +e
 OVSX_OUT="$(npx --yes ovsx publish "${VSIX}" -p "${OVSX_PAT}" 2>&1)"
 OVSX_CODE=$?

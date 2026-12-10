@@ -21,7 +21,6 @@ export function isUsageEventName(name) {
 
 export function hostKind(appName) {
   const name = String(appName || "").toLowerCase();
-  if (name.includes("cursor")) return "cursor";
   if (name.includes("code")) return "vscode";
   return "other";
 }

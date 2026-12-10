@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# 本地编译墨览 VS Code / Cursor 扩展（extension）
+# 本地编译墨览 VS Code 扩展（extension）
 # 兼容 macOS / Linux / Windows Git Bash
 # 用法：
 #   bash scripts/vscode-molan.sh            # 同步媒体并编译 TypeScript
 #   bash scripts/vscode-molan.sh package    # 编译并生成 .vsix
-#   bash scripts/vscode-molan.sh install    # 打包后安装到 Cursor / VS Code
+#   bash scripts/vscode-molan.sh install    # 打包后安装到 VS Code
 #   bash scripts/vscode-molan.sh check      # 编译并跑检查
 #   pnpm vscode:molan / pnpm vscode:molan:package / pnpm vscode:molan:install
 set -euo pipefail
@@ -38,10 +38,6 @@ latest_vsix() {
 }
 
 install_cli() {
-  if command -v cursor >/dev/null 2>&1; then
-    echo "cursor"
-    return 0
-  fi
   if command -v code >/dev/null 2>&1; then
     echo "code"
     return 0
@@ -71,8 +67,7 @@ run_install() {
   vsix="$(latest_vsix)"
   cli="$(install_cli)"
   if [[ -z "${cli}" ]]; then
-    echo "未找到 cursor / code 命令行。可手动安装：" >&2
-    echo "  cursor --install-extension \"${vsix}\"" >&2
+    echo "未找到 code 命令行。可手动安装：" >&2
     echo "  code --install-extension \"${vsix}\"" >&2
     exit 1
   fi

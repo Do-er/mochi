@@ -3627,7 +3627,7 @@
         e.preventDefault();
         runHistory(wantRedo ? "redo" : "undo");
       });
-      // Cmd/Ctrl+E：点顶栏阅读/编辑按钮；VS Code / Cursor 由扩展命令注入，避免双次切换
+      // Cmd/Ctrl+E：点顶栏阅读/编辑按钮；VS Code 由扩展命令注入，避免双次切换
       document.addEventListener("keydown", (e) => {
         if (e.shiftKey || e.altKey) return;
         if (String(e.key || "").toLowerCase() !== "e") return;
@@ -4180,7 +4180,7 @@
       const key = String(e.key || "").toLowerCase();
       if (key !== "b" && key !== "i" && key !== "k") return;
       if (!(e.metaKey || e.ctrlKey)) return;
-      // VS Code / Cursor：快捷键由扩展命令注入，避免和 webview 监听叠成双次切换
+      // VS Code：快捷键由扩展命令注入，避免和 webview 监听叠成双次切换
       if (document.documentElement.classList.contains("molan-host-vscode")
         || document.body.classList.contains("molan-host-vscode")) {
         return;
@@ -10814,12 +10814,12 @@
     if (isVscodeHost()) return true;
     if (location.protocol === "vscode-webview:") return true;
     const ua = navigator.userAgent || "";
-    if (/Cursor\//i.test(ua) || /\bElectron\b/i.test(ua)) return true;
+    if (/Electron/i.test(ua)) return true;
     try {
       const origins = location.ancestorOrigins;
       if (origins) {
         for (let i = 0; i < origins.length; i += 1) {
-          if (/vscode|cursor/i.test(origins[i] || "")) return true;
+          if (/vscode/i.test(origins[i] || "")) return true;
         }
       }
     } catch (_) { /* ignore */ }
@@ -10975,7 +10975,7 @@
   <script>
     (function () {
       var ua = navigator.userAgent || "";
-      if (/Cursor\\/|Electron\\b/i.test(ua) || typeof window.acquireVsCodeApi === "function") return;
+      if (/Electron\b/i.test(ua)) || typeof window.acquireVsCodeApi === "function") return;
       window.addEventListener("load", function () {
         setTimeout(function () { window.print(); }, 280);
       });
@@ -11394,7 +11394,7 @@
       document.getElementById("pdfBtn")?.focus();
       return;
     }
-    // VS Code/Cursor：⌘/Ctrl+P 是 Quick Open，绝不能当成打印
+    // VS Code：⌘/Ctrl+P 是 Quick Open，绝不能当成打印
     if (isUnsafePrintHost()) return;
     if (!isPrimaryModKey(e, "p")) return;
     if (e.defaultPrevented) return;

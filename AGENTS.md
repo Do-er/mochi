@@ -1,7 +1,5 @@
 # AGENTS.md — 墨览开发规则
 
-个人维护的 VS Code / Cursor Markdown 扩展。本文件是开发与 AI 协作的唯一规则源。
-
 ## 仓库
 
 ```text

@@ -114,7 +114,7 @@ const coreI18n = readFileSync(join(repoRoot, "packages", "molan-core", "src", "e
 assert(coreI18n.includes("insertRowBelow"), "i18n has table row actions");
 assert(coreI18n.includes("exportPdf"), "i18n has pdf export");
 assert(coreI18n.includes("viewSource"), "i18n has source view label");
-assert(coreI18n.includes("exportPdfUseBrowser"), "i18n explains cursor print fallback");
+assert(coreI18n.includes("exportPdfUseBrowser"), "i18n explains print fallback");
 
 for (const path of [
   join(root, "media/molan-editor.js"),
@@ -178,7 +178,7 @@ assert(editorSource.includes("global.MolanEditor"), "exports MolanEditor");
 assert(editorSource.includes("function exportPdf"), "exports PDF via print dialog");
 assert(editorSource.includes("function exportPng"), "exports preview as png");
 assert(editorSource.includes("M9 7.5 4.5 12 9 16.5"), "source view uses code-bracket icon");
-assert(editorSource.includes("function isUnsafePrintHost"), "skips window.print in Cursor/Electron");
+assert(editorSource.includes("function isUnsafePrintHost"), "skips window.print in VS Code/Electron");
 assert(editorSource.includes("function isApplePlatform"), "print shortcut is Mac-aware");
 assert(editorSource.includes("function isPrimaryModKey"), "uses primary modifier per platform");
 assert(editorSource.includes("isUnsafePrintHost()) return"), "does not steal Cmd/Ctrl+P in VS Code");

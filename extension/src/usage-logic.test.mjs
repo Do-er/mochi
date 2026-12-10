@@ -23,7 +23,6 @@ test("contentFeatures 只认出功能名", () => {
 });
 
 test("hostKind / osKind 只保留低基数值", () => {
-  assert.equal(hostKind("Cursor"), "cursor");
   assert.equal(hostKind("Visual Studio Code"), "vscode");
   assert.equal(hostKind("Other Editor"), "other");
   assert.equal(osKind("darwin"), "darwin");
@@ -67,7 +66,7 @@ test("同一键只发一次，正文和路径不会进载荷", async () => {
     distinctId: () => "abc12345abc12345",
     context: () => ({
       version: "0.1.44",
-      host: "cursor",
+      host: "vscode",
       os: "darwin",
       language: "zh-cn",
     }),
@@ -85,7 +84,7 @@ test("同一键只发一次，正文和路径不会进载荷", async () => {
   assert.equal(payload.name, "open");
   assert.equal(payload.url, "/open");
   assert.equal(payload.id, "abc12345abc12345");
-  assert.deepEqual(payload.data, { version: "0.1.44", host: "cursor", os: "darwin" });
+  assert.deepEqual(payload.data, { version: "0.1.44", host: "vscode", os: "darwin" });
   assert.equal(JSON.stringify(sent).includes("file-a"), false);
   assert.equal(JSON.stringify(sent).includes("#"), false);
 });
