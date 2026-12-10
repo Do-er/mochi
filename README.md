@@ -98,6 +98,10 @@ pnpm build && pnpm test && pnpm check
 
 ---
 
+## 来源
+
+本仓库是 [fengshihao/molan](https://github.com/fengshihao/molan) 的 fork，保留原 MIT 许可与版权声明；已删除网页工作室与官网，只维护 VS Code 扩展。
+
 ## License
 
 [MIT](LICENSE) · © molan contributors
