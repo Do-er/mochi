@@ -79,7 +79,11 @@ function knownEditorBinaries() {
 }
 
 function resolveCodeBinary() {
-  const env = process.env.MOLAN_VSCODE_BIN?.trim();
+  const env = (
+    process.env.MOCHI_VSCODE_BIN ||
+    process.env.MOLAN_VSCODE_BIN ||
+    ""
+  ).trim();
   if (env && existsSync(env)) return env;
   const bundled = "/tmp/vscode-test/VSCode-linux-x64/bin/code";
   if (existsSync(bundled)) return bundled;
@@ -98,22 +102,28 @@ function ensureBundledVsCode() {
   const bundled = "/tmp/vscode-test/VSCode-linux-x64/bin/code";
   if (existsSync(bundled)) return bundled;
   if (process.platform !== "linux" || process.arch !== "x64") return "";
+  if (!process.env.CI && process.env.MOCHI_E2E_DOWNLOAD !== "1") return "";
   mkdirSync("/tmp/vscode-test", { recursive: true });
   const archive = "/tmp/vscode-test/code.tar.gz";
+  console.log("vscode-install-e2e: 未找到 VS Code，正在下载（约 350MB）…");
   const dl = spawnSync(
     "curl",
     [
       "-fsSL",
+      "--retry",
+      "3",
+      "--retry-delay",
+      "1",
       "https://update.code.visualstudio.com/latest/linux-x64/stable",
       "-o",
       archive,
     ],
-    { encoding: "utf8", timeout: 120_000 },
+    { encoding: "utf8", timeout: 300_000 },
   );
   if (dl.status !== 0) return "";
   const untar = spawnSync("tar", ["-xzf", archive, "-C", "/tmp/vscode-test"], {
     encoding: "utf8",
-    timeout: 120_000,
+    timeout: 180_000,
   });
   return untar.status === 0 && existsSync(bundled) ? bundled : "";
 }
@@ -360,7 +370,14 @@ async function openSampleAndCollectLogs(code, vsix) {
 async function main() {
   let code = resolveCodeBinary();
   if (!code) code = ensureBundledVsCode();
-  assert(code, "need VS Code CLI, or linux-x64 to download VS Code");
+  if (!code) {
+    const isolatedOk = runIsolatedActivate();
+    assert(isolatedOk, "no VS Code CLI and isolated activate failed");
+    console.log("vscode-install-e2e: 未找到 VS Code CLI，跳过 GUI 验证（隔离激活通过）");
+    console.log("  指定编辑器：MOCHI_VSCODE_BIN=/path/to/code");
+    console.log("  或下载 Linux x64 版：MOCHI_E2E_DOWNLOAD=1");
+    return;
+  }
 
   const vsix = latestVsix();
   console.log(`vscode-install-e2e: ${code}`);
