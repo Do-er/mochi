@@ -2615,7 +2615,8 @@
     #typeBtn.is-on,
     #sourceViewBtn.is-on,
     #outlineBtn.is-on,
-    #modeBtn.is-on {
+    #modeBtn.is-on,
+    #defaultSourceBtn.is-on {
       color: var(--accent);
       background: var(--surface);
       border-color: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -4944,7 +4945,8 @@
 
     body.molan-host-vscode #feedbackBtn,
     body.molan-host-vscode #molanFindBtn,
-    body.molan-host-vscode #historyPrefs {
+    body.molan-host-vscode #historyPrefs,
+    body.molan-host-vscode #sourceViewPrefs {
       display: none;
     }
 

@@ -11169,6 +11169,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     external_exports.object({ type: external_exports.literal("toggleMode") }),
     external_exports.object({ type: external_exports.literal("outlineToggle") }),
     external_exports.object({ type: external_exports.literal("openFeedback") }),
+    external_exports.object({ type: external_exports.literal("setDefaultSourceMode"), enabled: external_exports.boolean() }),
     external_exports.object({
       type: external_exports.literal("setFonts"),
       fontFamily: external_exports.string().optional(),
@@ -11208,6 +11209,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     external_exports.object({ type: external_exports.literal("saveReadPosition"), value: external_exports.string() }),
     /** webview 上报当前字数统计，供宿主状态栏展示 */
     external_exports.object({ type: external_exports.literal("wordCount"), count: external_exports.number().int().nonnegative() }),
+    external_exports.object({ type: external_exports.literal("toggleDefaultSourceMode") }),
     external_exports.object({
       type: external_exports.literal("savePastedImage"),
       requestId: external_exports.number(),
@@ -11896,6 +11898,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         feedback.open();
         return;
       }
+      if (msg.type === "setDefaultSourceMode") {
+        const btn = document.getElementById("defaultSourceBtn");
+        if (btn) {
+          const on = Boolean(msg.enabled);
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          const label = on ? "\u5DF2\u8BBE\u4E3A\u9ED8\u8BA4\u7528\u6E90\u7801\u6253\u5F00\uFF08\u70B9\u51FB\u6062\u590D Mochi\uFF09" : "\u8BBE\u4E3A\u9ED8\u8BA4\u7528\u6E90\u7801\u6253\u5F00";
+          btn.title = label;
+          btn.setAttribute("aria-label", label);
+        }
+        return;
+      }
       if (msg.type === "setFonts") {
         const root = document.documentElement.style;
         const applyVar = (name, val) => {
@@ -11907,6 +11921,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         applyVar("--molan-ide-heading-font", msg.headingFontFamily);
         applyVar("--molan-ide-mono-font", msg.monoFontFamily);
       }
+    });
+    document.getElementById("defaultSourceBtn")?.addEventListener("click", () => {
+      vscode.postMessage({ type: "toggleDefaultSourceMode" });
     });
     document.getElementById("copyBtn")?.addEventListener("click", async () => {
       if (!bridge.editorApi) return;

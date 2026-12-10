@@ -380,6 +380,18 @@ function bootVscodeBridge() {
       feedback.open();
       return;
     }
+    if (msg.type === "setDefaultSourceMode") {
+      const btn = document.getElementById("defaultSourceBtn");
+      if (btn) {
+        const on = Boolean(msg.enabled);
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        const label = on ? "已设为默认用源码打开（点击恢复 Mochi）" : "设为默认用源码打开";
+        btn.title = label;
+        btn.setAttribute("aria-label", label);
+      }
+      return;
+    }
     if (msg.type === "setFonts") {
       const root = document.documentElement.style;
       const applyVar = (name: string, val: unknown) => {
@@ -391,6 +403,10 @@ function bootVscodeBridge() {
       applyVar("--molan-ide-heading-font", msg.headingFontFamily);
       applyVar("--molan-ide-mono-font", msg.monoFontFamily);
     }
+  });
+
+  document.getElementById("defaultSourceBtn")?.addEventListener("click", () => {
+    vscode.postMessage({ type: "toggleDefaultSourceMode" });
   });
 
   document.getElementById("copyBtn")?.addEventListener("click", async () => {

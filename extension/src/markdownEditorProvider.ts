@@ -10,6 +10,7 @@ import {
   readMolanFontConfig,
   savePrintableHtml,
 } from "./webviewHelpers.js";
+import { isDefaultSourceMode } from "./defaultOpenMode.js";
 
 export class MolanDocument implements vscode.CustomDocument {
   readonly uri: vscode.Uri;
@@ -103,6 +104,14 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       }
     }
     return false;
+  }
+
+  static broadcastDefaultSourceMode(enabled: boolean): void {
+    const provider = MolanEditorProvider.instance;
+    if (!provider) return;
+    for (const panel of provider.panels.values()) {
+      void panel.webview.postMessage({ type: "setDefaultSourceMode", enabled });
+    }
   }
 
   constructor(private readonly context: vscode.ExtensionContext) {
@@ -217,6 +226,14 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
         ready = true;
         sendInit();
         void webviewPanel.webview.postMessage(readMolanFontConfig());
+        void webviewPanel.webview.postMessage({
+          type: "setDefaultSourceMode",
+          enabled: isDefaultSourceMode(),
+        });
+        return;
+      }
+      if (msg.type === "toggleDefaultSourceMode") {
+        await vscode.commands.executeCommand("mochi.toggleDefaultSourceMode");
         return;
       }
       if (msg.type === "change") {

@@ -1,5 +1,10 @@
 import * as vscode from "vscode";
 import { MOLAN_ISSUES_CHOOSE } from "@molan/host";
+import {
+  applyDefaultSourceMode,
+  isDefaultSourceMode,
+  isSyncingDefaultOpenMode,
+} from "./defaultOpenMode";
 import { MolanEditorProvider } from "./markdownEditorProvider";
 import { MolanSidePreviewProvider } from "./sidePreviewProvider";
 
@@ -11,6 +16,12 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand("mochi.openPreviewInSidePanel", async (uri?: vscode.Uri) => {
       await sidePreview.provider.show(uri);
+    }),
+    vscode.commands.registerCommand("mochi.toggleSidePreviewPin", () => {
+      sidePreview.provider.setPinned(true);
+    }),
+    vscode.commands.registerCommand("mochi.unpinSidePreview", () => {
+      sidePreview.provider.setPinned(false);
     }),
   );
 
@@ -27,20 +38,37 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("mochi.setAsDefault", async () => {
-      const config = vscode.workspace.getConfiguration("workbench");
-      const current = {
-        ...(config.get<Record<string, string>>("editorAssociations") ?? {}),
-      };
-      current["*.md"] = MolanEditorProvider.viewType;
-      current["*.markdown"] = MolanEditorProvider.viewType;
-      current["*.mdown"] = MolanEditorProvider.viewType;
-      current["*.mdx"] = MolanEditorProvider.viewType;
-      await config.update("editorAssociations", current, vscode.ConfigurationTarget.Global);
+      await applyDefaultSourceMode(false, false);
+      MolanEditorProvider.broadcastDefaultSourceMode(false);
       void vscode.window.showInformationMessage(
         "已将 Mochi 设为 Markdown 默认编辑器。点击 .md 文件将用 Mochi 打开。",
       );
     }),
+    vscode.commands.registerCommand("mochi.toggleDefaultSourceMode", async () => {
+      const next = !isDefaultSourceMode();
+      await applyDefaultSourceMode(next, true);
+      MolanEditorProvider.broadcastDefaultSourceMode(next);
+    }),
   );
+
+  if (typeof vscode.workspace.onDidChangeConfiguration === "function") {
+    context.subscriptions.push(
+      vscode.workspace.onDidChangeConfiguration(async (event) => {
+        if (isSyncingDefaultOpenMode()) return;
+        if (event.affectsConfiguration("mochi.defaultOpenMode")) {
+          const enabled = vscode.workspace.getConfiguration("mochi").get<string>("defaultOpenMode") === "source";
+          await applyDefaultSourceMode(enabled, false);
+          MolanEditorProvider.broadcastDefaultSourceMode(enabled);
+          return;
+        }
+        if (event.affectsConfiguration("workbench.editorAssociations")) {
+          const enabled = isDefaultSourceMode();
+          await applyDefaultSourceMode(enabled, false);
+          MolanEditorProvider.broadcastDefaultSourceMode(enabled);
+        }
+      }),
+    );
+  }
 
   context.subscriptions.push(
     vscode.commands.registerCommand("mochi.reopenAsText", async () => {

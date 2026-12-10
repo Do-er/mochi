@@ -62,6 +62,7 @@ export const HostToFrameMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("toggleMode") }),
   z.object({ type: z.literal("outlineToggle") }),
   z.object({ type: z.literal("openFeedback") }),
+  z.object({ type: z.literal("setDefaultSourceMode"), enabled: z.boolean() }),
   z.object({
     type: z.literal("setFonts"),
     fontFamily: z.string().optional(),
@@ -104,6 +105,7 @@ export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("saveReadPosition"), value: z.string() }),
   /** webview 上报当前字数统计，供宿主状态栏展示 */
   z.object({ type: z.literal("wordCount"), count: z.number().int().nonnegative() }),
+  z.object({ type: z.literal("toggleDefaultSourceMode") }),
   z.object({
     type: z.literal("savePastedImage"),
     requestId: z.number(),

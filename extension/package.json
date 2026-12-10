@@ -104,6 +104,19 @@
           "type": "string",
           "default": "",
           "markdownDescription": "代码块与行内代码等宽字体（支持本地已安装字体）。留空则默认跟随 IDE 编辑器等宽字体（`--vscode-editor-font-family`）。"
+        },
+        "mochi.defaultOpenMode": {
+          "type": "string",
+          "enum": [
+            "preview",
+            "source"
+          ],
+          "default": "preview",
+          "enumDescriptions": [
+            "Mochi 预览（默认）",
+            "VS Code 源码"
+          ],
+          "description": "默认打开 Markdown 文件的方式（仅对后续新打开的文件生效）。"
         }
       }
     },
@@ -119,12 +132,16 @@
     "commands": [
       {
         "command": "mochi.openWith",
-        "title": "Mochi:预览",
-        "category": "Mochi"
+        "title": "用 Mochi 打开",
+        "category": "Mochi",
+        "icon": {
+          "light": "media/open-with-light.svg",
+          "dark": "media/open-with-dark.svg"
+        }
       },
       {
         "command": "mochi.openPreviewInSidePanel",
-        "title": "Mochi:侧边预览",
+        "title": "在侧边栏预览",
         "category": "Mochi",
         "icon": {
           "light": "media/open-preview-light.svg",
@@ -138,12 +155,24 @@
       },
       {
         "command": "mochi.reopenAsText",
-        "title": "编辑源码",
+        "title": "切到源码",
         "category": "Mochi",
         "icon": {
           "light": "media/reopen-as-text-light.svg",
           "dark": "media/reopen-as-text-dark.svg"
         }
+      },
+      {
+        "command": "mochi.toggleSidePreviewPin",
+        "title": "锁定当前文档",
+        "category": "Mochi",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "mochi.unpinSidePreview",
+        "title": "取消锁定",
+        "category": "Mochi",
+        "icon": "$(pinned)"
       },
       {
         "command": "mochi.find",
@@ -286,13 +315,30 @@
       ],
       "editor/title": [
         {
-          "command": "mochi.reopenAsText",
-          "when": "activeCustomEditorId == 'mochi.markdownEditor'",
-          "group": "navigation"
+          "command": "mochi.openWith",
+          "when": "(editorLangId == markdown || resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/) && activeCustomEditorId != 'mochi.markdownEditor'",
+          "group": "navigation@1"
         },
         {
           "command": "mochi.openPreviewInSidePanel",
-          "when": "editorLangId == markdown || activeCustomEditorId == 'mochi.markdownEditor' || resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/",
+          "when": "(editorLangId == markdown || resourceExtname =~ /\\.(md|markdown|mdown|mdx)$/) && activeCustomEditorId != 'mochi.markdownEditor'",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mochi.reopenAsText",
+          "when": "activeCustomEditorId == 'mochi.markdownEditor'",
+          "group": "navigation@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "mochi.toggleSidePreviewPin",
+          "when": "view == mochi.sidePreview && !mochi.sidePreviewPinned",
+          "group": "navigation"
+        },
+        {
+          "command": "mochi.unpinSidePreview",
+          "when": "view == mochi.sidePreview && mochi.sidePreviewPinned",
           "group": "navigation"
         }
       ],

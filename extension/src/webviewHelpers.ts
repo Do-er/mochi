@@ -111,6 +111,7 @@ export function buildMolanWebviewHtml(
 
   const sidePreviewStyle = `<style>
     #modeBtn,
+    #defaultSourceBtn,
     #sourceViewPrefs,
     .molan-block-insert,
     .molan-insert-menu,

@@ -48,6 +48,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
   private updateTimer?: ReturnType<typeof setTimeout>;
   /** 预览里点开链接之后的短暂窗口：不要跟着活动编辑器把右边换成别的文档。 */
   private previewHold = 0;
+  private pinned = false;
   private syncSeq = 0;
 
   static register(context: vscode.ExtensionContext): {
@@ -55,6 +56,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
     disposable: vscode.Disposable;
   } {
     const provider = new MolanSidePreviewProvider(context);
+    void vscode.commands.executeCommand?.("setContext", "mochi.sidePreviewPinned", false);
     const disposables: vscode.Disposable[] = [
       vscode.window.registerWebviewViewProvider(MolanSidePreviewProvider.viewType, provider, {
         webviewOptions: { retainContextWhenHidden: true },
@@ -187,8 +189,13 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
     });
   }
 
+  setPinned(next: boolean): void {
+    this.pinned = next;
+    void vscode.commands.executeCommand?.("setContext", "mochi.sidePreviewPinned", next);
+  }
+
   private followsActiveEditor(): boolean {
-    return this.previewHold === 0;
+    return !this.pinned && this.previewHold === 0;
   }
 
   private holdPreview(): void {

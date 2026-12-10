@@ -128,4 +128,12 @@ test("parseHostToFrameMessage / parseFrameToHostMessage 安全解析", () => {
     parseHostToFrameMessage({ type: "savedExport", requestId: 4, status: "nope", path: "" }),
     null,
   );
+  assert.equal(
+    parseHostToFrameMessage({ type: "setDefaultSourceMode", enabled: true })?.type,
+    "setDefaultSourceMode",
+  );
+  assert.equal(
+    parseFrameToHostMessage({ type: "toggleDefaultSourceMode" })?.type,
+    "toggleDefaultSourceMode",
+  );
 });
