@@ -33,9 +33,9 @@ function packageVsix() {
       "package",
       "--no-dependencies",
       "--baseContentUrl",
-      "https://github.com/fengshihao/molan/blob/main/extension",
+      "https://github.com/Do-er/molan/blob/main/extension",
       "--baseImagesUrl",
-      "https://fengshihao.github.io/molan",
+      "https://raw.githubusercontent.com/Do-er/molan/main/extension",
     ],
     { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
@@ -46,11 +46,11 @@ function packageVsix() {
 }
 
 function latestVsix() {
-  const wanted = join(root, `molan-markdown-${pkg.version}.vsix`);
+  const wanted = join(root, `molan-md-${pkg.version}.vsix`);
   if (!existsSync(wanted)) {
     packageVsix();
   }
-  assert(existsSync(wanted), `missing molan-markdown-${pkg.version}.vsix after package`);
+  assert(existsSync(wanted), `missing molan-md-${pkg.version}.vsix after package`);
   return wanted;
 }
 
@@ -126,8 +126,8 @@ function installVsix(code, vsix, extDir) {
   );
   assert(result.status === 0, `install vsix failed: ${result.stderr || result.stdout}`);
   assert(
-    existsSync(join(extDir, `fengshihao.molan-markdown-${pkg.version}`)),
-    `extension dir fengshihao.molan-markdown-${pkg.version} missing`,
+    existsSync(join(extDir, `doer.molan-md-${pkg.version}`)),
+    `extension dir doer.molan-md-${pkg.version} missing`,
   );
 }
 
@@ -258,9 +258,9 @@ async function pollLogStats(userDataDir, logDir, deadlineMs = 15_000) {
 
 function analyzeLogs(text) {
   const cannotFind = /Cannot find module/i.test(text);
-  const activateFail = /Activating extension fengshihao\.molan-markdown failed/i.test(text);
+  const activateFail = /Activating extension doer\.molan-md failed/i.test(text);
   const molanView = /molan\.markdownEditor/.test(text);
-  const molanExt = /fengshihao\.molan-markdown/.test(text);
+  const molanExt = /doer\.molan-md/.test(text);
   const customProvider =
     /registerCustomEditorProvider[\s\S]{0,120}molan\.markdownEditor/.test(text) ||
     /\$registerCustomEditorProvider\([\s\S]{0,120}molan\.markdownEditor/.test(text);
@@ -297,8 +297,8 @@ async function openSampleAndCollectLogs(code, vsix) {
   installVsix(code, vsix, extDir);
   const installed = listInstalledExtension(code, extDir);
   assert(
-    installed.includes(`fengshihao.molan-markdown@${pkg.version}`) ||
-      installed.includes("fengshihao.molan-markdown"),
+    installed.includes(`doer.molan-md@${pkg.version}`) ||
+      installed.includes("doer.molan-md"),
     `extension not listed after install: ${installed.trim()}`,
   );
 
@@ -373,7 +373,7 @@ async function main() {
   console.log("  isolated activate:", isolatedOk);
 
   assert(!stats.cannotFind, "extension host logged Cannot find module");
-  assert(!stats.activateFail, "molan-markdown activation failed");
+  assert(!stats.activateFail, "molan-md activation failed");
   assert(
     (stats.molanExt && stats.molanView) || isolatedOk,
     "molan extension neither appeared in VS Code logs nor passed isolated activate",

@@ -14,9 +14,9 @@ function assert(cond, message) {
   if (!cond) throw new Error(message);
 }
 
-assert(pkg.name === "molan-markdown", "package name");
+assert(pkg.name === "molan-md", "package name");
 assert(editor.viewType === "molan.markdownEditor", "viewType");
-assert(editor.priority === "default", "must be default so clicking .md opens 墨览");
+assert(editor.priority === "default", "must be default so clicking .md opens Molan");
 assert(
   editor.selector.some((s) => s.filenamePattern === "*.md"),
   "selector includes *.md",
@@ -85,9 +85,6 @@ assert(js.includes("feedbackBtn"), "vscode header has feedback button");
 assert(js.includes("__MOLAN_FEEDBACK__"), "webview injects feedback env");
 assert(js.includes("molan.reportFeedback"), "feedback command registered");
 assert(js.includes("molan.readPosition"), "extension persists reading position per document");
-assert(js.includes("gateway.umami.is"), "usage collector endpoint");
-assert(js.includes("extension.molan"), "usage events use a fixed hostname");
-assert(js.includes("usageTelemetry"), "usage opt-out setting is wired");
 assert(js.includes("savePastedImageBeside"), "extension saves pasted screenshots beside the markdown file");
 assert(js.includes("showSaveDialog"), "extension saves printable HTML through a save dialog");
 assert(js.includes("savedExport"), "extension reports where the printable HTML was saved");
@@ -125,7 +122,6 @@ for (const path of [
 }
 
 const editorSource = readFileSync(join(root, "media/molan-editor.js"), "utf8");
-assert(editorSource.includes("__molanReportUsage"), "editor reports feature use without document text");
 assert(editorSource.includes("initType"), "reader type controls");
 assert(editorSource.includes("molan-table-toolbar"), "table structure toolbar");
 assert(editorSource.includes("molan-table-picker"), "table size picker");
@@ -232,9 +228,9 @@ assert(
   /!\[[^\]]*\]\(https:\/\/[^)]+intro\.gif\)/.test(readme),
   "store intro gif uses a public https URL",
 );
-assert(readme.includes("打开即阅读"), "store copy has Chinese");
-assert(readme.includes("Open to read"), "store copy has English");
-assert(readme.includes("Abre para leer"), "store copy has Spanish");
+assert(readme.includes("留一页纸给阅读"), "store copy has Chinese");
+assert(readme.includes("A page for reading"), "store copy has English");
+assert(readme.includes("Una página para leer"), "store copy has Spanish");
 assert(readme.includes("所见即所得"), "store copy mentions WYSIWYG");
 assert(readme.includes("Mermaid"), "store copy mentions Mermaid");
 assert(readme.includes("字号"), "store copy mentions type size");
@@ -325,4 +321,4 @@ console.log("isolated-activate-ok");
   }
 }
 
-console.log("molan-markdown extension check ok");
+console.log("molan-md extension check ok");

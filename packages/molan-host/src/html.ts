@@ -194,7 +194,7 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
     csp: cspContent,
     defaultTheme = variant === "iframe" ? "xuan" : "night",
     statusRight = variant === "iframe" ? "工作台 · 写回文档仓" : "VS Code · 写回原文件",
-    title = "墨览",
+    title = "Molan",
     feedback = { extensionVersion: "", editorVersion: "" },
   } = options;
 
@@ -298,7 +298,7 @@ ${headerActions}
         </div>
       </div>
       <footer class="status-bar">
-        <span id="statusLeft">墨览</span>
+        <span id="statusLeft">Molan</span>
         <span id="statusRight">${statusRight}</span>
       </footer>
     </main>

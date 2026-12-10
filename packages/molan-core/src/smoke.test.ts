@@ -74,7 +74,7 @@ test("大纲可用快捷键打开并用方向键跳转", () => {
   assert.match(readFileSync(join(root, "src", "molan.css"), "utf8"), /li\.is-pick > span/);
 });
 
-test("墨览选区格式条预览也可改 Markdown，工作台默认不开", () => {
+test("Molan 选区格式条预览也可改 Markdown，工作台默认不开", () => {
   const src = editorSrc();
   assert.match(src, /function findCollapsedHits/);
   assert.match(src, /function pickCollapsedSpan/);

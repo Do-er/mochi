@@ -1,4 +1,4 @@
-# AGENTS.md — 墨览开发规则
+# AGENTS.md — Molan 开发规则
 
 ## 仓库
 
@@ -19,7 +19,7 @@ pnpm test                  # 三个包单测
 pnpm check                 # check-pr + 扩展编译与结构检查
 
 pnpm vscode:molan          # 只编译扩展
-pnpm vscode:molan:package  # extension/molan-markdown-*.vsix
+pnpm vscode:molan:package  # extension/molan-md-*.vsix
 pnpm vscode:molan:install  # 打包并安装到本机编辑器
 pnpm release               # 自检、打标签、推送（先 --dry-run）
 pnpm publish:extension     # 打包 + Open VSX + 商店管理页
@@ -28,7 +28,7 @@ pnpm publish:extension     # 打包 + Open VSX + 商店管理页
 快速看真实 webview：
 
 ```bash
-pnpm --filter molan-markdown compile
+pnpm --filter molan-md compile
 code --extensionDevelopmentPath="$PWD/extension" "$PWD"
 ```
 

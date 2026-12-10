@@ -63,8 +63,8 @@
 
   function printDocumentTitle() {
     const name = (document.getElementById("readerTitle")?.textContent || "").trim();
-    if (name && name !== "墨览") return name;
-    return document.title || "墨览";
+    if (name && name !== "Molan") return name;
+    return document.title || "Molan";
   }
 
   function isUnsafePrintHost() {

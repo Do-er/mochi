@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 本地编译墨览 VS Code 扩展（extension）
+# 本地编译 Molan VS Code 扩展（extension）
 # 兼容 macOS / Linux / Windows Git Bash
 # 用法：
 #   bash scripts/vscode-molan.sh            # 同步媒体并编译 TypeScript
@@ -29,9 +29,9 @@ ensure_deps() {
 
 latest_vsix() {
   local vsix=""
-  vsix="$(ls -t "${EXT_DIR}"/molan-markdown-*.vsix 2>/dev/null | head -n 1 || true)"
+  vsix="$(ls -t "${EXT_DIR}"/molan-md-*.vsix 2>/dev/null | head -n 1 || true)"
   if [[ -z "${vsix}" ]]; then
-    echo "未找到 ${EXT_DIR}/molan-markdown-*.vsix，请先 package" >&2
+    echo "未找到 ${EXT_DIR}/molan-md-*.vsix，请先 package" >&2
     exit 1
   fi
   echo "${vsix}"
@@ -47,17 +47,17 @@ install_cli() {
 
 run_compile() {
   ensure_deps
-  echo "==> 编译墨览扩展（molan-core/host 构建 + sync-media + tsc）"
-  pnpm --filter molan-markdown compile
+  echo "==> 编译 Molan 扩展（molan-core/host 构建 + sync-media + tsc）"
+  pnpm --filter molan-md compile
   echo "编译完成：${EXT_DIR}/out"
-  echo "调试：仓库根目录按 F5（「运行墨览扩展」）"
+  echo "调试：仓库根目录按 F5（「运行 Molan 扩展」）"
   echo "装到本机：pnpm vscode:molan:install"
 }
 
 run_package() {
   ensure_deps
-  echo "==> 打包墨览扩展 .vsix"
-  pnpm --filter molan-markdown package
+  echo "==> 打包 Molan 扩展 .vsix"
+  pnpm --filter molan-md package
   echo "已生成：$(latest_vsix)"
 }
 
@@ -79,8 +79,8 @@ run_install() {
 
 run_check() {
   ensure_deps
-  echo "==> 编译并检查墨览扩展"
-  pnpm --filter molan-markdown check
+  echo "==> 编译并检查 Molan 扩展"
+  pnpm --filter molan-md check
 }
 
 case "${ACTION}" in

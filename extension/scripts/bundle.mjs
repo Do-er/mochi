@@ -57,7 +57,7 @@ const options = {
 const ctx = await esbuild.context(options);
 if (watch) {
   await ctx.watch();
-  console.log("bundling molan-markdown (watch)");
+  console.log("bundling molan-md (watch)");
 } else {
   await ctx.rebuild();
   await ctx.dispose();
@@ -65,5 +65,5 @@ if (watch) {
     if (name === "extension.js" || name === "extension.js.map") continue;
     unlinkSync(join(root, "out", name));
   }
-  console.log("bundled molan-markdown → out/extension.js");
+  console.log("bundled molan-md → out/extension.js");
 }

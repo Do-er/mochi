@@ -1,6 +1,5 @@
 import * as vscode from "vscode";
 import type { HostToFrameMessage } from "@molan/protocol";
-import { usageEvent } from "./usage.js";
 import {
   asFrameMessage,
   buildMolanWebviewHtml,
@@ -12,7 +11,7 @@ import {
   savePrintableHtml,
 } from "./webviewHelpers.js";
 
-const EMPTY_PREVIEW_MARKDOWN = `# 墨览侧边栏预览
+const EMPTY_PREVIEW_MARKDOWN = `# Molan 侧边栏预览
 
 打开任意 Markdown 文件，即可在此实时预览。`;
 
@@ -110,10 +109,6 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
         this.ready = true;
         await this.pushContent("init");
         void webviewView.webview.postMessage(readMolanFontConfig());
-        return;
-      }
-      if (msg.type === "usage") {
-        usageEvent(msg.name);
         return;
       }
       if (msg.type === "quickOpen") {
@@ -239,7 +234,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
   private async readCurrentMarkdown(): Promise<{ value: string; fileName: string }> {
     const uri = this.currentUri;
     if (!uri) {
-      return { value: EMPTY_PREVIEW_MARKDOWN, fileName: "墨览预览" };
+      return { value: EMPTY_PREVIEW_MARKDOWN, fileName: "Molan 预览" };
     }
     const openDoc = vscode.workspace.textDocuments.find(
       (doc) => doc.uri.toString() === uri.toString(),
@@ -254,7 +249,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
         fileName: fileNameFromUri(uri),
       };
     } catch {
-      return { value: EMPTY_PREVIEW_MARKDOWN, fileName: "墨览预览" };
+      return { value: EMPTY_PREVIEW_MARKDOWN, fileName: "Molan 预览" };
     }
   }
 }

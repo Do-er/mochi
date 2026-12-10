@@ -1,5 +1,5 @@
 /**
- * 墨览编辑器核心：Vditor 初始化、Mermaid 主题、流程图工具条与灯箱。
+ * Molan 编辑器核心：Vditor 初始化、Mermaid 主题、流程图工具条与灯箱。
  * 源码在 src/editor/*，构建时拼接为 IIFE。浏览器工作室与 VSCode 扩展共用。
  */
 (function (global) {
@@ -73,16 +73,6 @@
   function maybePreloadMermaid(cdn, text) {
     if (markdownHasMermaid(text)) return preloadMermaid(cdn);
     return Promise.resolve();
-  }
-
-  const usageReported = Object.create(null);
-  function reportUsage(name) {
-    if (!name || usageReported[name]) return;
-    usageReported[name] = 1;
-    try {
-      const fn = global.__molanReportUsage;
-      if (typeof fn === "function") fn(name);
-    } catch (_) { /* ignore */ }
   }
 
   /* --- i18n: 内置文案回退（MolanI18n 优先） --- */
@@ -3440,7 +3430,6 @@
   }
 
   async function openOutline() {
-    reportUsage("outline");
     if (outlineCtx?.getPreviewing?.()) {
       renderLiteOutline();
     } else {
@@ -4111,7 +4100,6 @@
     };
 
     const applyFormatAction = (type) => {
-      if (type === "bold" || type === "italic" || type === "link") reportUsage("format");
       if (type === "link") {
         if (!captureForFormat()) return false;
         openLink();
@@ -4856,7 +4844,6 @@
   }
 
   function openFind() {
-    reportUsage("find");
     closeType();
     closeSourceView();
     initFind();
@@ -6221,7 +6208,6 @@
       const btn = e.target.closest("[data-theme]");
       if (!btn) return;
       const id = btn.getAttribute("data-theme");
-      reportUsage("theme");
       applyTheme(id);
       paintThemeTweakControls();
       toast(t("themeSwitched", { name: t(THEME_I18N[id] || id) }));
@@ -10489,7 +10475,6 @@
           notifyPreview();
           return true;
         }
-        reportUsage("edit");
         if (sourceOpen) {
           commitSourceFromTextarea();
           spot = captureSourceReadingSpot() || spot;
@@ -10805,8 +10790,8 @@
 
   function printDocumentTitle() {
     const name = (document.getElementById("readerTitle")?.textContent || "").trim();
-    if (name && name !== "墨览") return name;
-    return document.title || "墨览";
+    if (name && name !== "Molan") return name;
+    return document.title || "Molan";
   }
 
   function isUnsafePrintHost() {

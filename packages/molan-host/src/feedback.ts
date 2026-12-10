@@ -1,9 +1,9 @@
-/** 墨览反馈 → GitHub Issue 预填 URL */
+/** Molan 反馈 → GitHub Issue 预填 URL */
 
 export const MOLAN_ISSUES_CHOOSE =
-  "https://github.com/fengshihao/molan/issues/new/choose";
+  "https://github.com/Do-er/molan/issues/new/choose";
 
-export const MOLAN_ISSUES_NEW = "https://github.com/fengshihao/molan/issues/new";
+export const MOLAN_ISSUES_NEW = "https://github.com/Do-er/molan/issues/new";
 
 export type FeedbackKind = "bug" | "idea";
 

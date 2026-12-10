@@ -11253,10 +11253,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }),
     external_exports.object({ type: external_exports.literal("previewChange"), isPreview: external_exports.boolean() }),
     external_exports.object({ type: external_exports.literal("wantEdit") }),
-    external_exports.object({
-      type: external_exports.literal("usage"),
-      name: external_exports.enum(["edit", "outline", "find", "format", "theme"])
-    }),
     external_exports.object({ type: external_exports.literal("theme"), theme: MolanThemeSchema }),
     external_exports.object({
       type: external_exports.literal("state"),
@@ -11265,7 +11261,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       dirty: external_exports.boolean(),
       isPreview: external_exports.boolean()
     }),
-    /** 相对当前文档的本地文件。Markdown 用墨览打开，其它文件用编辑器打开，`#L516` 跳到行 */
+    /** 相对当前文档的本地文件。Markdown 用 Molan 打开，其它文件用编辑器打开，`#L516` 跳到行 */
     external_exports.object({ type: external_exports.literal("openRelative"), value: external_exports.string() }),
     external_exports.object({ type: external_exports.literal("openExternal"), value: external_exports.string() }),
     external_exports.object({ type: external_exports.literal("copyText"), value: external_exports.string() }),
@@ -11440,7 +11436,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         chrome.readerEyebrow.textContent = dirty ? "\u672A\u4FDD\u5B58" : readOnly ? "\u53EA\u8BFB" : "\u5DF2\u540C\u6B65";
       }
       if (chrome.statusLeft) {
-        chrome.statusLeft.textContent = currentFileName || "\u58A8\u89C8";
+        chrome.statusLeft.textContent = currentFileName || "Molan";
       }
       const text = value ?? (editorApi ? editorApi.getValue() : "");
       if (chrome.statusRight) {
@@ -11620,7 +11616,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
 
   // src/feedback.ts
-  var MOLAN_ISSUES_NEW = "https://github.com/fengshihao/molan/issues/new";
+  var MOLAN_ISSUES_NEW = "https://github.com/Do-er/molan/issues/new";
   var MAX_FIELD = 1800;
   function trimField(text, max = MAX_FIELD) {
     const t = text.trim();
@@ -11870,9 +11866,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       });
     }
     window.MolanEditor.setExportSaver?.(saveExportFile);
-    window.__molanReportUsage = (name) => {
-      vscode.postMessage({ type: "usage", name });
-    };
     const toast = (msg) => window.MolanEditor.toast(msg);
     const countWords = (text) => window.MolanEditor.countWords(text);
     window.__molanHostCopyText = async (text) => {

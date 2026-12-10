@@ -30,7 +30,7 @@ export function resolveZod() {
 }
 
 function install() {
-  console.log("==> 缺少 zod，正在安装 molan-protocol / molan-host / molan-markdown 依赖");
+  console.log("==> 缺少 zod，正在安装 molan-protocol / molan-host / molan-md 依赖");
   const env = { ...process.env };
   delete env.CI;
   env.npm_config_frozen_lockfile = "false";
@@ -39,7 +39,7 @@ function install() {
     [
       "install",
       "--filter",
-      "molan-markdown",
+      "molan-md",
       "--filter",
       "@molan/protocol",
       "--filter",
@@ -62,7 +62,7 @@ export function ensureZod() {
   if (!resolveZod() || !vditorOk) install();
   const path = resolveZod();
   if (!path) {
-    throw new Error("找不到 zod。请在仓库根目录运行 pnpm install 后再编译墨览扩展");
+    throw new Error("找不到 zod。请在仓库根目录运行 pnpm install 后再编译 Molan 扩展");
   }
   return path;
 }

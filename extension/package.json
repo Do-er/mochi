@@ -1,9 +1,9 @@
 {
-  "name": "molan-markdown",
-  "displayName": "墨览 Markdown",
-  "description": "打开即阅读，要点再编辑。所见即所得：主题、表格、Mermaid、公式。Open to read, click to edit. WYSIWYG with themes, tables, Mermaid, math.",
-  "version": "0.1.60",
-  "publisher": "fengshihao",
+  "name": "molan-md",
+  "displayName": "Molan Markdown",
+  "description": "把 Markdown 放回纸面：开卷即排版，落笔才编辑；公式、表格、图表与导出，都收在字里行间。Reading-first Markdown for VS Code.",
+  "version": "1.0.0",
+  "publisher": "doer",
   "license": "MIT",
   "icon": "icon.png",
   "galleryBanner": {
@@ -12,13 +12,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/fengshihao/molan.git",
+    "url": "https://github.com/Do-er/molan.git",
     "directory": "extension"
   },
   "bugs": {
-    "url": "https://github.com/fengshihao/molan/issues"
+    "url": "https://github.com/Do-er/molan/issues"
   },
-  "homepage": "https://fengshihao.github.io/molan/",
+  "homepage": "https://github.com/Do-er/molan",
   "engines": {
     "vscode": "^1.74.0"
   },
@@ -29,7 +29,7 @@
     "markdown",
     "vditor",
     "wysiwyg",
-    "墨览",
+    "Molan",
     "mermaid",
     "typora"
   ],
@@ -39,7 +39,7 @@
     "customEditors": [
       {
         "viewType": "molan.markdownEditor",
-        "displayName": "墨览",
+        "displayName": "Molan",
         "selector": [
           {
             "filenamePattern": "*.md"
@@ -61,7 +61,7 @@
       "secondarySidebar": [
         {
           "id": "molan-side-preview",
-          "title": "墨览预览",
+          "title": "Molan 预览",
           "icon": "media/sidebar-icon.svg"
         }
       ]
@@ -76,13 +76,8 @@
       ]
     },
     "configuration": {
-      "title": "墨览",
+      "title": "Molan",
       "properties": {
-        "molan.usageTelemetry": {
-          "type": "boolean",
-          "default": true,
-          "markdownDescription": "在编辑器允许「使用情况」遥测时，向墨览发送匿名功能事件（激活、打开、编辑、大纲、查找、格式、表格、流程图、公式、纸面）。不包含文件路径和正文。关闭后不再发送。"
-        },
         "molan.fontFamily": {
           "type": "string",
           "default": "",
@@ -111,84 +106,84 @@
     "commands": [
       {
         "command": "molan.openWith",
-        "title": "用墨览打开",
-        "category": "墨览"
+        "title": "用 Molan 打开",
+        "category": "Molan"
       },
       {
         "command": "molan.openPreviewInSidePanel",
         "title": "在侧边栏中打开预览",
-        "category": "墨览",
+        "category": "Molan",
         "icon": "$(open-preview)"
       },
       {
         "command": "molan.setAsDefault",
-        "title": "将墨览设为 Markdown 默认编辑器",
-        "category": "墨览"
+        "title": "将 Molan 设为 Markdown 默认编辑器",
+        "category": "Molan"
       },
       {
         "command": "molan.reopenAsText",
         "title": "用文本编辑器打开",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.find",
         "title": "查找",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.findNext",
         "title": "查找下一个",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.findPrev",
         "title": "查找上一个",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.formatBold",
         "title": "加粗",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.cut",
         "title": "剪切",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.undo",
         "title": "撤销",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.redo",
         "title": "重做",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.formatItalic",
         "title": "斜体",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.formatLink",
         "title": "链接",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.toggleMode",
         "title": "切换阅读/编辑",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.outlineToggle",
         "title": "打开/收起大纲",
-        "category": "墨览"
+        "category": "Molan"
       },
       {
         "command": "molan.reportFeedback",
         "title": "反馈问题",
-        "category": "墨览"
+        "category": "Molan"
       }
     ],
     "keybindings": [
@@ -363,9 +358,9 @@
     "compile": "node ./scripts/ensure-deps.mjs && pnpm --filter @molan/protocol build && pnpm --filter @molan/core build && pnpm --filter @molan/host build && node ./scripts/sync-media.mjs && node ../scripts/run-tsc.mjs -p ./ --noEmit && node ./scripts/bundle.mjs",
     "watch": "node ./scripts/bundle.mjs --watch",
     "typecheck": "node ../scripts/run-tsc.mjs -p ./ --noEmit",
-    "check": "pnpm compile && node --test src/usage-logic.test.mjs && node ./scripts/check.mjs && node ./scripts/zod-compile.test.mjs && node ./scripts/vscode-install-e2e.mjs",
-    "package": "pnpm compile && npx --yes @vscode/vsce package --no-dependencies --baseContentUrl https://github.com/fengshihao/molan/blob/main/extension --baseImagesUrl https://raw.githubusercontent.com/fengshihao/molan/main/extension",
-    "publish": "pnpm compile && npx --yes @vscode/vsce publish --no-dependencies --baseContentUrl https://github.com/fengshihao/molan/blob/main/extension --baseImagesUrl https://raw.githubusercontent.com/fengshihao/molan/main/extension"
+    "check": "pnpm compile && node ./scripts/check.mjs && node ./scripts/zod-compile.test.mjs && node ./scripts/vscode-install-e2e.mjs",
+    "package": "pnpm compile && npx --yes @vscode/vsce package --no-dependencies --baseContentUrl https://github.com/Do-er/molan/blob/main/extension --baseImagesUrl https://raw.githubusercontent.com/Do-er/molan/main/extension",
+    "publish": "pnpm compile && npx --yes @vscode/vsce publish --no-dependencies --baseContentUrl https://github.com/Do-er/molan/blob/main/extension --baseImagesUrl https://raw.githubusercontent.com/Do-er/molan/main/extension"
   },
   "dependencies": {
     "@molan/host": "workspace:*",
@@ -380,7 +375,7 @@
   },
   "vsce": {
     "dependencies": false,
-    "baseContentUrl": "https://github.com/fengshihao/molan/blob/main/extension",
-    "baseImagesUrl": "https://raw.githubusercontent.com/fengshihao/molan/main/extension"
+    "baseContentUrl": "https://github.com/Do-er/molan/blob/main/extension",
+    "baseImagesUrl": "https://raw.githubusercontent.com/Do-er/molan/main/extension"
   }
 }

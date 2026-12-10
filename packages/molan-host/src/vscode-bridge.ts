@@ -1,5 +1,5 @@
 /**
- * VSCode webview ↔ 墨览编辑器桥。
+ * VSCode webview ↔ Molan 编辑器桥。
  * 消息类型见 @molan/protocol。
  */
 import type { EditorApi } from "@molan/protocol";
@@ -154,9 +154,6 @@ function bootVscodeBridge() {
   }
 
   window.MolanEditor.setExportSaver?.(saveExportFile);
-  (window as Window & { __molanReportUsage?: (name: string) => void }).__molanReportUsage = (name) => {
-    vscode.postMessage({ type: "usage", name });
-  };
   const toast = (msg: string) => window.MolanEditor.toast(msg);
   const countWords = (text: string) => window.MolanEditor.countWords(text);
   window.__molanHostCopyText = async (text) => {

@@ -45,7 +45,7 @@ export function warmMolanPreviewAssets(basePath = "/molan"): void {
   void loadScript(`${cdn}/dist/js/lute/lute.min.js`, "vditorLuteScript");
 }
 
-/** 浏览器侧加载墨览运行时（Vditor + molan-editor） */
+/** 浏览器侧加载 Molan 运行时（Vditor + molan-editor） */
 export async function loadMolanRuntime(basePath = "/molan"): Promise<void> {
   const base = basePath.replace(/\/$/, "");
   window.__MOLAN_VDITOR_CDN__ = vditorCdn(basePath);

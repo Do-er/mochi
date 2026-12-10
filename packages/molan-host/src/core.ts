@@ -89,7 +89,7 @@ export function createBridgeCore(options: BridgeCoreOptions) {
     }
 
     if (chrome.statusLeft) {
-      chrome.statusLeft.textContent = currentFileName || "墨览";
+      chrome.statusLeft.textContent = currentFileName || "Molan";
     }
 
     const text = value ?? (editorApi ? editorApi.getValue() : "");

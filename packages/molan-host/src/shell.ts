@@ -85,7 +85,7 @@ export function renderInlineShell(options: InlineShellOptions = {}): string {
         </div>
       </div>
       <footer class="status-bar">
-        <span id="statusLeft">墨览</span>
+        <span id="statusLeft">Molan</span>
         <span id="statusRight">${statusRight}</span>
       </footer>
     </main>

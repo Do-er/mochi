@@ -32,9 +32,9 @@ export type EditorOptions = {
   lang?: string;
   placeholder?: string;
   previewActions?: unknown[];
-  /** 墨览工作室：预览态选中文字也出格式条。工作台不要开，避免和 AI 引用框抢手势。 */
+  /** Molan 工作室：预览态选中文字也出格式条。工作台不要开，避免和 AI 引用框抢手势。 */
   previewFormatBar?: boolean;
-  /** 工作台：标题旁出「问这一节」。墨览 / VS Code 不要开。 */
+  /** 工作台：标题旁出「问这一节」。 Molan / VS Code 不要开。 */
   sectionAsk?: boolean;
   onInput?: () => void;
   onCounter?: () => void;
@@ -127,10 +127,6 @@ export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("previewChange"), isPreview: z.boolean() }),
   z.object({ type: z.literal("wantEdit") }),
-  z.object({
-    type: z.literal("usage"),
-    name: z.enum(["edit", "outline", "find", "format", "theme"]),
-  }),
   z.object({ type: z.literal("theme"), theme: MolanThemeSchema }),
   z.object({
     type: z.literal("state"),
@@ -139,7 +135,7 @@ export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
     dirty: z.boolean(),
     isPreview: z.boolean(),
   }),
-  /** 相对当前文档的本地文件。Markdown 用墨览打开，其它文件用编辑器打开，`#L516` 跳到行 */
+  /** 相对当前文档的本地文件。Markdown 用 Molan 打开，其它文件用编辑器打开，`#L516` 跳到行 */
   z.object({ type: z.literal("openRelative"), value: z.string() }),
   z.object({ type: z.literal("openExternal"), value: z.string() }),
   z.object({ type: z.literal("copyText"), value: z.string() }),

@@ -1,5 +1,5 @@
 /**
- * Web 工作台 iframe ↔ 墨览编辑器桥。
+ * Web 工作台 iframe ↔ Molan 编辑器桥。
  * 消息类型见 @molan/protocol。
  */
 import type { EditorApi } from "@molan/protocol";

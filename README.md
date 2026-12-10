@@ -2,26 +2,26 @@
   <img src="extension/icon.png" alt="molan" width="88" height="88" />
 </p>
 
-<h1 align="center">墨览 · molan</h1>
+<h1 align="center">Molan · Markdown</h1>
 
 <p align="center">
-  <strong>打开即阅读，要点再编辑。</strong><br />
-  <em>Open to read. Click to edit.</em>
+  <strong>留一页纸给阅读，留一片白给写作。</strong><br />
+  <em>A page for reading. A margin for writing.</em>
 </p>
 
 <p align="center">
   面向 VS Code 的 Markdown 纸面工具。<br />
-  默认预览、点一下再编辑，样式、表格、Mermaid、公式与导出都在同一张纸上。
+  表格、公式、图表与导出各得其所，文字始终留在同一张纸上。
 </p>
 
 <p align="center">
-  <a href="https://open-vsx.org/extension/fengshihao/molan-markdown"><img alt="Open VSX" src="https://img.shields.io/badge/Open%20VSX-molan--markdown-3D4A42?style=for-the-badge&labelColor=141C18" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=fengshihao.molan-markdown"><img alt="VS Marketplace" src="https://img.shields.io/badge/VS%20Marketplace-molan--markdown-007ACC?style=for-the-badge&labelColor=141C18" /></a>
+  <a href="https://open-vsx.org/extension/doer/molan-md"><img alt="Open VSX" src="https://img.shields.io/badge/Open%20VSX-molan--md-3D4A42?style=for-the-badge&labelColor=141C18" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=doer.molan-md"><img alt="VS Marketplace" src="https://img.shields.io/badge/VS%20Marketplace-molan--md-007ACC?style=for-the-badge&labelColor=141C18" /></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-8A9A90?style=for-the-badge&labelColor=141C18" /></a>
 </p>
 
 <p align="center">
-  <img src="extension/media/intro.gif" alt="墨览：打开即阅读，要点再编辑" width="760" />
+  <img src="extension/media/intro.gif" alt="Molan：留一页纸给阅读，留一片白给写作" width="760" />
 </p>
 
 ---
@@ -30,20 +30,20 @@
 
 | | |
 | --- | --- |
-| **先读后改** | 打开 `.md` 默认预览；点「编辑」或双击段落再改，不必一上来面对源码墙 |
+| **一页纸** | 打开 `.md` 先看见排好的文章；需要时再落笔，不必一上来面对源码墙 |
 | **纸面** | 宣纸、墨夜、终端、胭脂、青石、薄雾、朱砂、Nord Dark、Nord Light，可微调亮度 / 对比 / 强调色 |
 | **内容** | 表格（Tab 跳格）、任务列表、数学公式、代码块、Mermaid 流程图 |
 | **阅读工具** | 查找替换、大纲、文内跳转、阅读位置记忆、侧边栏实时预览 |
 | **导出** | PDF / 图片 / 可打印 HTML，保存写回原文件 |
 
-扩展 ID：`fengshihao.molan-markdown`
+扩展 ID：`doer.molan-md`
 
 ---
 
 ## 快速开始
 
 ```bash
-git clone https://github.com/fengshihao/molan.git
+git clone https://github.com/Do-er/molan.git
 cd molan
 pnpm install
 pnpm build
@@ -57,7 +57,7 @@ pnpm vscode:molan:install   # 安装到本机 VS Code
 | `pnpm build` | 构建 protocol / core / host |
 | `pnpm test` | 跑三个包的单测 |
 | `pnpm check` | 提交前检查：check-pr + 扩展编译与结构检查 |
-| `pnpm vscode:molan:package` | 产出 `extension/molan-markdown-*.vsix` |
+| `pnpm vscode:molan:package` | 产出 `extension/molan-md-*.vsix` |
 | `pnpm vscode:molan:install` | 打包并安装到本机编辑器 |
 | `pnpm release` | 维护者发版：自检、打标签、推送 |
 | `pnpm publish:extension` | 打包并发 Open VSX，打开商店管理页 |

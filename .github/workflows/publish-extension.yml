@@ -33,15 +33,15 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: 墨览 ${{ github.ref_name }}
+          name: Molan ${{ github.ref_name }}
           body_path: release-notes.md
-          files: extension/molan-markdown-*.vsix
+          files: extension/molan-md-*.vsix
           make_latest: true
       - name: Upload vsix
         uses: actions/upload-artifact@v5
         with:
-          name: molan-markdown-vsix
-          path: extension/molan-markdown-*.vsix
+          name: molan-md-vsix
+          path: extension/molan-md-*.vsix
       - name: Publish Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
@@ -50,9 +50,9 @@ jobs:
             echo "OVSX_PAT not set; skip Open VSX publish."
             exit 0
           fi
-          VSIX="$(ls -t extension/molan-markdown-*.vsix | head -n 1)"
+          VSIX="$(ls -t extension/molan-md-*.vsix | head -n 1)"
           npx --yes ovsx publish "$VSIX" -p "$OVSX_PAT"
       - name: Reminder
         run: |
           echo "VS Marketplace: upload the artifact manually or set VSCE_PAT and extend this workflow."
-          echo "https://marketplace.visualstudio.com/manage/publishers/fengshihao"
+          echo "https://marketplace.visualstudio.com/manage/publishers/doer"
