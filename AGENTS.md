@@ -1,4 +1,4 @@
-# AGENTS.md — Molan 开发规则
+# AGENTS.md — Mochi MD 开发规则
 
 ## 仓库
 
@@ -18,9 +18,9 @@ pnpm build                 # protocol / core / host
 pnpm test                  # 三个包单测
 pnpm check                 # check-pr + 扩展编译与结构检查
 
-pnpm vscode:molan          # 只编译扩展
-pnpm vscode:molan:package  # extension/molan-md-*.vsix
-pnpm vscode:molan:install  # 打包并安装到本机编辑器
+pnpm vscode:mochi          # 只编译扩展
+pnpm vscode:mochi:package  # extension/mochi-md-*.vsix
+pnpm vscode:mochi:install  # 打包并安装到本机编辑器
 pnpm release               # 自检、打标签、推送（先 --dry-run）
 pnpm publish:extension     # 打包 + Open VSX + 商店管理页
 ```

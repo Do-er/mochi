@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# 本地编译 Molan VS Code 扩展（extension）
+# 本地编译 Mochi MD VS Code 扩展（extension）
 # 兼容 macOS / Linux / Windows Git Bash
 # 用法：
-#   bash scripts/vscode-molan.sh            # 同步媒体并编译 TypeScript
-#   bash scripts/vscode-molan.sh package    # 编译并生成 .vsix
-#   bash scripts/vscode-molan.sh install    # 打包后安装到 VS Code
-#   bash scripts/vscode-molan.sh check      # 编译并跑检查
-#   pnpm vscode:molan / pnpm vscode:molan:package / pnpm vscode:molan:install
+#   bash scripts/vscode-mochi.sh            # 同步媒体并编译 TypeScript
+#   bash scripts/vscode-mochi.sh package    # 编译并生成 .vsix
+#   bash scripts/vscode-mochi.sh install    # 打包后安装到 VS Code
+#   bash scripts/vscode-mochi.sh check      # 编译并跑检查
+#   pnpm vscode:mochi / pnpm vscode:mochi:package / pnpm vscode:mochi:install
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -29,9 +29,9 @@ ensure_deps() {
 
 latest_vsix() {
   local vsix=""
-  vsix="$(ls -t "${EXT_DIR}"/molan-md-*.vsix 2>/dev/null | head -n 1 || true)"
+  vsix="$(ls -t "${EXT_DIR}"/mochi-md-*.vsix 2>/dev/null | head -n 1 || true)"
   if [[ -z "${vsix}" ]]; then
-    echo "未找到 ${EXT_DIR}/molan-md-*.vsix，请先 package" >&2
+    echo "未找到 ${EXT_DIR}/mochi-md-*.vsix，请先 package" >&2
     exit 1
   fi
   echo "${vsix}"
@@ -47,17 +47,17 @@ install_cli() {
 
 run_compile() {
   ensure_deps
-  echo "==> 编译 Molan 扩展（molan-core/host 构建 + sync-media + tsc）"
-  pnpm --filter molan-md compile
+  echo "==> 编译 Mochi MD 扩展（@molan/core / @molan/host 构建 + sync-media + tsc）"
+  pnpm --filter mochi-md compile
   echo "编译完成：${EXT_DIR}/out"
-  echo "调试：仓库根目录按 F5（「运行 Molan 扩展」）"
-  echo "装到本机：pnpm vscode:molan:install"
+  echo "调试：仓库根目录按 F5（「运行 Mochi MD 扩展」）"
+  echo "装到本机：pnpm vscode:mochi:install"
 }
 
 run_package() {
   ensure_deps
-  echo "==> 打包 Molan 扩展 .vsix"
-  pnpm --filter molan-md package
+  echo "==> 打包 Mochi MD 扩展 .vsix"
+  pnpm --filter mochi-md package
   echo "已生成：$(latest_vsix)"
 }
 
@@ -79,8 +79,8 @@ run_install() {
 
 run_check() {
   ensure_deps
-  echo "==> 编译并检查 Molan 扩展"
-  pnpm --filter molan-md check
+  echo "==> 编译并检查 Mochi MD 扩展"
+  pnpm --filter mochi-md check
 }
 
 case "${ACTION}" in
@@ -101,7 +101,7 @@ case "${ACTION}" in
     ;;
   *)
     echo "未知命令：${ACTION}" >&2
-    echo "用法：bash scripts/vscode-molan.sh [compile|package|install|check]" >&2
+    echo "用法：bash scripts/vscode-mochi.sh [compile|package|install|check]" >&2
     exit 1
     ;;
 esac

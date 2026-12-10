@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 发布 Molan 扩展：打包 .vsix → Open VSX → 打开 VS Code 商店管理页人工上传。
+# 发布 Mochi MD 扩展：打包 .vsix → Open VSX → 打开 VS Code 商店管理页人工上传。
 # 用法：
-#   bash scripts/molan-publish.sh
+#   bash scripts/mochi-publish.sh
 #   pnpm publish:extension
 #
 # 需要环境变量 OVSX_PAT（Open VSX 令牌，可写在 ~/.zshrc）。
@@ -19,7 +19,7 @@ for arg in "$@"; do
       ;;
     *)
       echo "未知参数：${arg}" >&2
-      echo "用法：bash scripts/molan-publish.sh" >&2
+      echo "用法：bash scripts/mochi-publish.sh" >&2
       exit 1
       ;;
   esac
@@ -45,11 +45,11 @@ if [[ -z "${OVSX_PAT:-}" ]]; then
 fi
 
 VERSION="$(node -p "require('${EXT_DIR}/package.json').version")"
-echo "==> Molan ${VERSION}"
+echo "==> Mochi MD ${VERSION}"
 
 echo "==> 0/3 跑测试（发布前必须通过）"
 pnpm test
-pnpm --filter molan-md check
+pnpm --filter mochi-md check
 
 if command -v git >/dev/null 2>&1 && git -C "${ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   local_ahead="$(git -C "${ROOT}" rev-list --count "@{upstream}..HEAD" 2>/dev/null || echo 0)"
@@ -59,8 +59,8 @@ if command -v git >/dev/null 2>&1 && git -C "${ROOT}" rev-parse --is-inside-work
 fi
 
 echo "==> 1/3 打包 .vsix"
-bash "${ROOT}/scripts/vscode-molan.sh" package
-VSIX="$(ls -t "${EXT_DIR}"/molan-md-*.vsix | head -n 1)"
+bash "${ROOT}/scripts/vscode-mochi.sh" package
+VSIX="$(ls -t "${EXT_DIR}"/mochi-md-*.vsix | head -n 1)"
 echo "    ${VSIX}"
 
 echo "==> 2/3 发布 Open VSX"
@@ -76,7 +76,7 @@ if [[ "${OVSX_CODE}" -ne 0 ]]; then
     exit "${OVSX_CODE}"
   fi
 fi
-echo "    https://open-vsx.org/extension/doer/molan-md"
+echo "    https://open-vsx.org/extension/doer/mochi-md"
 
 echo "==> 3/3 打开 VS Code Marketplace（需人工上传）"
 echo "    安装包：${VSIX}"

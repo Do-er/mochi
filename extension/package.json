@@ -1,24 +1,24 @@
 {
-  "name": "molan-md",
-  "displayName": "Molan Markdown",
-  "description": "把 Markdown 放回纸面：开卷即排版，落笔才编辑；公式、表格、图表与导出，都收在字里行间。Reading-first Markdown for VS Code.",
+  "name": "mochi-md",
+  "displayName": "Mochi Markdown",
+  "description": "Markdown 阅读器与编辑器：纸面排版、九种主题、TeX 公式、Mermaid 图表、侧边源码对照、大纲与阅读位置记忆，可导出 PDF/图片/HTML。A cozy Markdown editor for VS Code.",
   "version": "1.0.0",
   "publisher": "Doer",
   "license": "MIT",
   "icon": "icon.png",
   "galleryBanner": {
-    "color": "#1E2A24",
+    "color": "#1E1F24",
     "theme": "dark"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Do-er/molan.git",
+    "url": "https://github.com/Do-er/mochi.git",
     "directory": "extension"
   },
   "bugs": {
-    "url": "https://github.com/Do-er/molan/issues"
+    "url": "https://github.com/Do-er/mochi/issues"
   },
-  "homepage": "https://github.com/Do-er/molan",
+  "homepage": "https://github.com/Do-er/mochi",
   "engines": {
     "vscode": "^1.74.0"
   },
@@ -27,11 +27,23 @@
   ],
   "keywords": [
     "markdown",
-    "vditor",
+    "markdown editor",
+    "markdown preview",
     "wysiwyg",
-    "Molan",
+    "typora",
     "mermaid",
-    "typora"
+    "math",
+    "katex",
+    "pdf",
+    "export",
+    "outline",
+    "theme",
+    "mochi",
+    "mochi md",
+    "mochi markdown",
+    "molan",
+    "墨览",
+    "vditor"
   ],
   "activationEvents": [],
   "main": "./out/extension.js",
@@ -359,8 +371,8 @@
     "watch": "node ./scripts/bundle.mjs --watch",
     "typecheck": "node ../scripts/run-tsc.mjs -p ./ --noEmit",
     "check": "pnpm compile && node ./scripts/check.mjs && node ./scripts/zod-compile.test.mjs && node ./scripts/vscode-install-e2e.mjs",
-    "package": "pnpm compile && npx --yes @vscode/vsce package --no-dependencies --baseContentUrl https://github.com/Do-er/molan/blob/main/extension --baseImagesUrl https://raw.githubusercontent.com/Do-er/molan/main/extension",
-    "publish": "pnpm compile && npx --yes @vscode/vsce publish --no-dependencies --baseContentUrl https://github.com/Do-er/molan/blob/main/extension --baseImagesUrl https://raw.githubusercontent.com/Do-er/molan/main/extension"
+    "package": "pnpm compile && npx --yes @vscode/vsce package --no-dependencies --baseContentUrl https://github.com/Do-er/mochi/blob/main/extension --baseImagesUrl https://raw.githubusercontent.com/Do-er/mochi/main/extension",
+    "publish": "pnpm compile && npx --yes @vscode/vsce publish --no-dependencies --baseContentUrl https://github.com/Do-er/mochi/blob/main/extension --baseImagesUrl https://raw.githubusercontent.com/Do-er/mochi/main/extension"
   },
   "dependencies": {
     "@molan/host": "workspace:*",
@@ -375,7 +387,7 @@
   },
   "vsce": {
     "dependencies": false,
-    "baseContentUrl": "https://github.com/Do-er/molan/blob/main/extension",
-    "baseImagesUrl": "https://raw.githubusercontent.com/Do-er/molan/main/extension"
+    "baseContentUrl": "https://github.com/Do-er/mochi/blob/main/extension",
+    "baseImagesUrl": "https://raw.githubusercontent.com/Do-er/mochi/main/extension"
   }
 }

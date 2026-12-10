@@ -2,9 +2,9 @@ import { createRequire } from "node:module";
 import { cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ensureMolanPackagesBuilt } from "../../scripts/ensure-molan-build.mjs";
+import { ensureMochiPackagesBuilt } from "../../scripts/ensure-mochi-build.mjs";
 
-ensureMolanPackagesBuilt();
+ensureMochiPackagesBuilt();
 
 const require = createRequire(import.meta.url);
 const extRoot = join(dirname(fileURLToPath(import.meta.url)), "..");

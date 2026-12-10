@@ -13,7 +13,7 @@ test("buildFeedbackIssueUrl bug 预填模板字段", () => {
     env: { extensionVersion: "0.1.28", editorVersion: "1.96.0" },
   });
   const u = new URL(url);
-  assert.equal(u.origin + u.pathname, "https://github.com/Do-er/molan/issues/new");
+  assert.equal(u.origin + u.pathname, "https://github.com/Do-er/mochi/issues/new");
   assert.equal(u.searchParams.get("template"), "bug.yml");
   assert.equal(u.searchParams.get("title"), "bug: 预览卡住");
   assert.equal(u.searchParams.get("surface"), "VS Code 扩展");

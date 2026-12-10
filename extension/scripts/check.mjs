@@ -14,7 +14,7 @@ function assert(cond, message) {
   if (!cond) throw new Error(message);
 }
 
-assert(pkg.name === "molan-md", "package name");
+assert(pkg.name === "mochi-md", "package name");
 assert(editor.viewType === "molan.markdownEditor", "viewType");
 assert(editor.priority === "default", "must be default so clicking .md opens Molan");
 assert(
@@ -320,4 +320,4 @@ console.log("isolated-activate-ok");
   }
 }
 
-console.log("molan-md extension check ok");
+console.log("mochi-md extension check ok");

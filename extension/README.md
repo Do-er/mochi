@@ -8,7 +8,7 @@ Molan 把 Markdown 排成一页纸，放进 VS Code。
 
 打开 `.md`，纸已经铺好。标题、段落、引用，都落在该在的位置；公式、表格、流程图，安静地待在文中。所见即所得，想添一句，就添一句。
 
-![Molan：留一页纸给阅读，留一片白给写作](https://raw.githubusercontent.com/Do-er/molan/main/extension/media/intro.gif)
+![Molan：留一页纸给阅读，留一片白给写作](https://raw.githubusercontent.com/Do-er/mochi/main/extension/media/intro.gif)
 
 ---
 
@@ -72,6 +72,6 @@ PDF, an image, or a printable HTML file.
 
 ---
 
-[GitHub](https://github.com/Do-er/molan) · 基于 [fengshihao/molan](https://github.com/fengshihao/molan)（MIT）的 fork，只留 VS Code 一端
+[GitHub](https://github.com/Do-er/mochi) · 基于 [fengshihao/molan](https://github.com/fengshihao/molan)（MIT）的 fork，只留 VS Code 一端
 
 `.md` · `.markdown` · `.mdown` · `.mdx`

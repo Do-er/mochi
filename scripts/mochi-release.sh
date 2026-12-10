@@ -70,7 +70,7 @@ echo ""
 
 echo "==> 跑检查"
 pnpm test
-pnpm --filter molan-md check
+pnpm --filter mochi-md check
 node "${ROOT}/scripts/check-pr.mjs"
 
 if [[ "${DRY_RUN}" == "1" ]]; then
@@ -79,9 +79,9 @@ if [[ "${DRY_RUN}" == "1" ]]; then
 fi
 
 echo "==> 创建并推送 ${TAG}"
-git tag -a "${TAG}" -m "Molan ${TAG}"
+git tag -a "${TAG}" -m "Mochi MD ${TAG}"
 git push origin "${TAG}"
 
 echo ""
 echo "已推送 ${TAG}。CI 会打包 .vsix、创建 GitHub Release（说明来自 commit）、并尝试发 Open VSX。"
-echo "跟踪：https://github.com/Do-er/molan/actions/workflows/publish-extension.yml"
+echo "跟踪：https://github.com/Do-er/mochi/actions/workflows/publish-extension.yml"

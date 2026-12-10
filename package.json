@@ -1,20 +1,20 @@
 {
-  "name": "molan",
+  "name": "mochi",
   "version": "0.1.0",
   "private": true,
-  "description": "Molan MD · VS Code Markdown 扩展（留一页纸给阅读，留一片白给写作）",
+  "description": "Mochi Markdown（像糯米团子一样软萌顺手的 Markdown 纸页）",
   "type": "module",
   "packageManager": "pnpm@8.6.9",
   "scripts": {
     "build": "pnpm --filter @molan/protocol build && pnpm --filter @molan/core build && pnpm --filter @molan/host build",
     "test": "pnpm --filter @molan/protocol test && pnpm --filter @molan/host test && pnpm --filter @molan/core test",
-    "check": "node scripts/check-pr.mjs && node scripts/run-bash.mjs scripts/vscode-molan.sh check",
-    "release": "node scripts/run-bash.mjs scripts/molan-release.sh",
-    "vscode:molan": "node scripts/run-bash.mjs scripts/vscode-molan.sh",
-    "vscode:molan:package": "node scripts/run-bash.mjs scripts/vscode-molan.sh package",
-    "vscode:molan:install": "node scripts/run-bash.mjs scripts/vscode-molan.sh install",
-    "vscode:molan:check": "node scripts/run-bash.mjs scripts/vscode-molan.sh check",
-    "publish:extension": "node scripts/run-bash.mjs scripts/molan-publish.sh"
+    "check": "node scripts/check-pr.mjs && node scripts/run-bash.mjs scripts/vscode-mochi.sh check",
+    "release": "node scripts/run-bash.mjs scripts/mochi-release.sh",
+    "vscode:mochi": "node scripts/run-bash.mjs scripts/vscode-mochi.sh",
+    "vscode:mochi:package": "node scripts/run-bash.mjs scripts/vscode-mochi.sh package",
+    "vscode:mochi:install": "node scripts/run-bash.mjs scripts/vscode-mochi.sh install",
+    "vscode:mochi:check": "node scripts/run-bash.mjs scripts/vscode-mochi.sh check",
+    "publish:extension": "node scripts/run-bash.mjs scripts/mochi-publish.sh"
   },
   "engines": {
     "node": ">=20"
@@ -22,7 +22,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Do-er/molan.git"
+    "url": "https://github.com/Do-er/mochi.git"
   },
-  "homepage": "https://github.com/Do-er/molan"
+  "homepage": "https://github.com/Do-er/mochi"
 }

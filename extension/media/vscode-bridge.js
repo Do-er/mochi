@@ -11431,7 +11431,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
 
   // src/feedback.ts
-  var MOLAN_ISSUES_NEW = "https://github.com/Do-er/molan/issues/new";
+  var MOLAN_ISSUES_NEW = "https://github.com/Do-er/mochi/issues/new";
   var MAX_FIELD = 1800;
   function trimField(text, max = MAX_FIELD) {
     const t = text.trim();

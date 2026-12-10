@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="256" height="256">
+  <!-- App Icon Tile: Warm Paper Rounded Square -->
+  <rect x="16" y="16" width="992" height="992" rx="224" ry="224"
+        fill="#FAF6EE"
+        stroke="#E8E0D2"
+        stroke-width="10" />
+
+  <!-- Soft Ground Shadow -->
+  <ellipse cx="492" cy="848" rx="248" ry="24" fill="#EAE2D4" />
+
+  <!-- Cute Cat-Mochi Markdown Badge (scale 0.85, optically centered) -->
+  <g transform="translate(512, 514) scale(0.85) translate(-516, -500)">
+    <!-- Left & Right Rounded Cat Ears -->
+    <path d="M 164 360
+             C 150 220, 196 126, 256 120
+             C 318 114, 384 196, 412 296 Z"
+          fill="#1E1F24" />
+    <path d="M 812 360
+             C 826 220, 780 126, 720 120
+             C 658 114, 592 196, 564 296 Z"
+          fill="#1E1F24" />
+
+    <!-- Cute Wagging Cat Tail -->
+    <path d="M 852 772
+             C 938 772, 976 704, 962 628
+             C 954 584, 934 556, 948 524"
+          fill="none"
+          stroke="#1E1F24"
+          stroke-width="60"
+          stroke-linecap="round" />
+
+    <!-- Chubby Squircle Body -->
+    <rect x="88" y="272" width="800" height="608" rx="220" ry="220" fill="#1E1F24" />
+
+    <!-- Soft Sakura-Pink Inner Ears -->
+    <path d="M 212 284
+             C 208 214, 232 174, 262 172
+             C 294 170, 330 212, 346 270 Z"
+          fill="#FF8FA3" />
+    <path d="M 764 284
+             C 768 214, 744 174, 714 172
+             C 682 170, 646 212, 630 270 Z"
+          fill="#FF8FA3" />
+
+    <!-- Subtle Mochi Gloss Highlight -->
+    <path d="M 152 388 C 168 350, 200 326, 238 320"
+          fill="none"
+          stroke="#363944"
+          stroke-width="18"
+          stroke-linecap="round" />
+    <circle cx="274" cy="316" r="9" fill="#363944" />
+
+    <!-- Plump Markdown "M" (~20% smaller) -->
+    <path d="M 264 614
+             V 448
+             L 362 570
+             L 460 448
+             V 614"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="52"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+
+    <!-- Plump Markdown Down Arrow (~20% smaller) -->
+    <path d="M 656 446 V 612"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="52"
+          stroke-linecap="round" />
+    <path d="M 588 548 L 656 616 L 724 548"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="52"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+
+    <!-- Rosy Kawaii Blush Cheeks -->
+    <ellipse cx="236" cy="702" rx="44" ry="22" fill="#FF8FA3" />
+    <ellipse cx="740" cy="702" rx="44" ry="22" fill="#FF8FA3" />
+
+    <!-- Tiny Cute Cat Mouth "ω" -->
+    <path d="M 452 696
+             C 452 722, 488 722, 488 694
+             C 488 722, 524 722, 524 696"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="22"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+  </g>
+</svg>

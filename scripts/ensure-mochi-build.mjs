@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-export function ensureMolanPackagesBuilt() {
+export function ensureMochiPackagesBuilt() {
   const protocolRun = join(repoRoot, "packages", "molan-protocol", "dist", "run.js");
   const coreEditor = join(repoRoot, "packages", "molan-core", "dist", "molan-editor.js");
   const hostBridge = join(repoRoot, "packages", "molan-host", "dist", "vscode-bridge.js");
@@ -20,5 +20,5 @@ export function ensureMolanPackagesBuilt() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  ensureMolanPackagesBuilt();
+  ensureMochiPackagesBuilt();
 }

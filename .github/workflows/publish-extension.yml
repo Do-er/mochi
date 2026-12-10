@@ -26,22 +26,22 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
       - name: Package
-        run: bash scripts/vscode-molan.sh package
+        run: bash scripts/vscode-mochi.sh package
       - name: Release notes
         run: |
           node scripts/release-notes-from-commits.mjs "${GITHUB_REF_NAME}" > release-notes.md
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Molan ${{ github.ref_name }}
+          name: Mochi MD ${{ github.ref_name }}
           body_path: release-notes.md
-          files: extension/molan-md-*.vsix
+          files: extension/mochi-md-*.vsix
           make_latest: true
       - name: Upload vsix
         uses: actions/upload-artifact@v5
         with:
-          name: molan-md-vsix
-          path: extension/molan-md-*.vsix
+          name: mochi-md-vsix
+          path: extension/mochi-md-*.vsix
       - name: Publish Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
@@ -50,7 +50,7 @@ jobs:
             echo "OVSX_PAT not set; skip Open VSX publish."
             exit 0
           fi
-          VSIX="$(ls -t extension/molan-md-*.vsix | head -n 1)"
+          VSIX="$(ls -t extension/mochi-md-*.vsix | head -n 1)"
           npx --yes ovsx publish "$VSIX" -p "$OVSX_PAT"
       - name: Reminder
         run: |
