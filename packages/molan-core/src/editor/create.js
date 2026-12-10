@@ -159,8 +159,12 @@
       if (previewing) hideFormatBar();
       if (outlineIsOpen()) {
         relocateVditorOutline();
-        const inner = innerVditor(vditor);
-        try { inner?.outline?.render?.(inner); } catch (_) { /* ignore */ }
+        if (previewing) {
+          renderLiteOutline();
+        } else {
+          const inner = innerVditor(vditor);
+          try { inner?.outline?.render?.(inner); } catch (_) { /* ignore */ }
+        }
       }
     };
 

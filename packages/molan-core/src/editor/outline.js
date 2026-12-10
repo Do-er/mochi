@@ -9,7 +9,8 @@
   }
 
   function vditorOutlineEl() {
-    return document.querySelector(".vditor-outline");
+    return innerVditor(outlineCtx?.getVditor?.())?.outline?.element
+      || document.querySelector(".vditor-outline");
   }
 
   function outlineIsOpen() {
@@ -91,7 +92,8 @@
     else outlineCtx?.redoDoc?.();
   }
 
-  const OUTLINE_BTN_HTML = `<button type="button" class="icon-btn" id="outlineBtn" aria-haspopup="true" aria-expanded="false">${OUTLINE_ICON}${OUTLINE_CLOSE_ICON}</button>`;
+  const OUTLINE_PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17v5M9 10.8V6.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4.3l2 2.7v1.5H7v-1.5l2-2.7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const OUTLINE_BTN_HTML = `<button type="button" class="icon-btn molan-outline-pin" id="outlinePinBtn" aria-pressed="false" aria-hidden="true" tabindex="-1">${OUTLINE_PIN_ICON}</button><button type="button" class="icon-btn" id="outlineBtn" aria-haspopup="true" aria-expanded="false">${OUTLINE_ICON}${OUTLINE_CLOSE_ICON}</button>`;
 
   function mountOutlinePrefs(outlineWrap) {
     outlineWrap.className = "molan-outline-prefs";
@@ -101,6 +103,7 @@
       btn.className = "icon-btn";
       btn.removeAttribute("style");
     }
+    bindOutlinePinBtn(outlineWrap);
     const header = document.querySelector(".reader-header");
     const title = header?.querySelector(".reader-title");
     const actions = document.querySelector(".reader-actions");
@@ -120,7 +123,7 @@
     panel = document.createElement("div");
     panel.className = "vditor-outline";
     panel.style.display = "none";
-    panel.innerHTML = '<div class="vditor-outline__title">大纲</div><ul></ul>';
+    panel.innerHTML = '<div class="vditor-outline__content"></div>';
     wrap.insertBefore(panel, wrap.firstChild);
     return panel;
   }
@@ -143,23 +146,20 @@
     const heads = preview
       ? [...preview.querySelectorAll("h1, h2, h3, h4, h5, h6")]
       : [];
-    let ul = panel.querySelector(":scope > ul");
-    if (!ul) {
-      ul = document.createElement("ul");
-      panel.appendChild(ul);
+    panel.querySelectorAll(":scope > ul").forEach((el) => el.remove());
+    let content = panel.querySelector(".vditor-outline__content");
+    if (!content) {
+      content = document.createElement("div");
+      content.className = "vditor-outline__content";
+      panel.appendChild(content);
     }
-    if (!panel.querySelector(".vditor-outline__title")) {
-      const title = document.createElement("div");
-      title.className = "vditor-outline__title";
-      title.textContent = "大纲";
-      panel.insertBefore(title, ul);
-    }
-    ul.innerHTML = heads
+    const itemsHtml = heads
       .map((h, i) => {
         const level = Number(h.tagName.slice(1)) || 1;
         return `<li data-level="${level}"><span data-target-id="lite-${i}">${escapeOutlineText(h.textContent)}</span></li>`;
       })
       .join("");
+    content.innerHTML = `<ul>${itemsHtml}</ul>`;
     attachOutlineScrollTargets();
     scheduleOutlineScrollSpy();
     return panel;
@@ -263,6 +263,7 @@
     }
     const next = activePreviewHeadingIndex();
     if (next === outlineReadingIndex) return;
+    if (outlinePickIndex !== -1) clearOutlinePick();
     outlineReadingIndex = next;
     paintOutlineReading();
   }
@@ -304,15 +305,10 @@
     const items = outlineItemSpans();
     const index = items.indexOf(span);
     if (index < 0) return;
-    if (sourceOpen) {
-      scrollSourceToHeading(index, span.textContent);
-      return;
-    }
-    if (outlineCtx?.getPreviewing?.()) {
-      scrollToHeading(index);
-      return;
-    }
-    span.click();
+    if (sourceOpen) scrollSourceToHeading(index, span.textContent);
+    else if (outlineCtx?.getPreviewing?.()) scrollToHeading(index);
+    else scrollToEditHeading(span, index);
+    if (!outlineIsPinned()) closeOutline();
   }
 
   function scheduleOutlineRefresh() {
@@ -325,14 +321,13 @@
 
   async function refreshOutline() {
     if (!outlineIsOpen()) return;
+    relocateVditorOutline();
     if (outlineCtx?.getPreviewing?.()) {
       renderLiteOutline();
-      relocateVditorOutline();
       scheduleOutlineScrollSpy();
       return;
     }
     const inner = innerVditor(outlineCtx?.getVditor?.());
-    relocateVditorOutline();
     try { inner?.outline?.render?.(inner); } catch (_) { /* ignore */ }
   }
 
@@ -342,14 +337,22 @@
     dock?.classList.toggle("is-open", !!open);
     btn?.classList.toggle("is-on", !!open);
     btn?.setAttribute("aria-expanded", open ? "true" : "false");
+    syncOutlinePinUi();
     applyEditorChromeI18n();
   }
 
   function relocateVditorOutline() {
     const wrap = document.getElementById("editorWrap") || document.querySelector(".editor-wrap");
-    const panel = vditorOutlineEl();
+    const innerPanel = innerVditor(outlineCtx?.getVditor?.())?.outline?.element || null;
+    const allPanels = [...document.querySelectorAll(".vditor-outline")];
+    const panel = innerPanel || allPanels[0] || null;
     if (!wrap || !panel) return panel;
+    const wasOpen = allPanels.some((el) => el.style.display === "block" && !el.classList.contains("is-out"));
+    for (const extra of allPanels) {
+      if (extra !== panel) extra.remove();
+    }
     if (panel.parentElement !== wrap) wrap.insertBefore(panel, wrap.firstChild);
+    if (wasOpen) panel.style.display = "block";
     wrap.classList.toggle("is-outline-open", outlineIsOpen());
     return panel;
   }
@@ -496,7 +499,7 @@
         outlineWrap = document.createElement("div");
         outlineWrap.id = "outlinePrefs";
         outlineWrap.innerHTML = OUTLINE_BTN_HTML;
-      } else if (!outlineWrap.querySelector("#outlineBtn") || !outlineWrap.querySelector(".icon-outline-close")) {
+      } else if (!outlineWrap.querySelector("#outlineBtn") || !outlineWrap.querySelector("#outlinePinBtn") || !outlineWrap.querySelector(".icon-outline-close")) {
         outlineWrap.innerHTML = OUTLINE_BTN_HTML;
       }
       outlineWrap.querySelector("#outlineMenu")?.remove();
@@ -512,20 +515,13 @@
     syncHistoryChrome();
     if (sourceOpen) fillSourceText();
 
-    const undoBtn = document.getElementById("undoBtn");
-    const redoBtn = document.getElementById("redoBtn");
-    if (undoBtn && !undoBtn.dataset.bound) {
-      undoBtn.dataset.bound = "1";
-      undoBtn.addEventListener("click", (e) => {
+    for (const [id, op] of [["undoBtn", "undo"], ["redoBtn", "redo"]]) {
+      const btn = document.getElementById(id);
+      if (!btn || btn.dataset.bound) continue;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        runHistory("undo");
-      });
-    }
-    if (redoBtn && !redoBtn.dataset.bound) {
-      redoBtn.dataset.bound = "1";
-      redoBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        runHistory("redo");
+        runHistory(op);
       });
     }
 
@@ -561,20 +557,31 @@
           e.preventDefault();
           e.stopPropagation();
           scrollSourceToHeading(index, span.textContent);
-          return;
+        } else if (outlineCtx?.getPreviewing?.()) {
+          e.preventDefault();
+          e.stopPropagation();
+          scrollToHeading(index);
+          window.setTimeout(scheduleOutlineScrollSpy, 420);
+        } else {
+          e.preventDefault();
+          e.stopPropagation();
+          scrollToEditHeading(span, index);
         }
-        if (!outlineCtx?.getPreviewing?.()) return;
-        e.preventDefault();
-        e.stopPropagation();
-        scrollToHeading(index);
-        window.setTimeout(scheduleOutlineScrollSpy, 420);
+        if (!outlineIsPinned()) closeOutline();
       }, true);
     }
 
     bindOutlineScrollSpy();
+    syncOutlinePinUi();
+    if (outlineIsPinned() && !outlineIsOpen()) void openOutline();
 
     if (!ensureEditorChrome._bound) {
       ensureEditorChrome._bound = true;
+      document.addEventListener("pointerdown", (e) => {
+        if (!outlineIsOpen() || outlineIsPinned()) return;
+        if (e.target.closest(".vditor-outline, #outlinePrefs")) return;
+        closeOutline();
+      });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
         if (sourceOpen) {

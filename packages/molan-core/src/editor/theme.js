@@ -91,14 +91,14 @@
   }
 
   function readThemeTweak(theme) {
-    const id = THEMES.includes(theme) ? theme : "night";
+    const id = THEMES.includes(theme) ? theme : "nord-dark";
     return normalizeThemeTweak(themeTweakState.byTheme[id] || THEME_TWEAK_DEFAULTS);
   }
 
   function applyThemeTweaks(tweak, opts = {}) {
     const values = normalizeThemeTweak(tweak);
     clearThemeTweakStyles();
-    if (!isDefaultThemeTweak(values)) {
+    if (!isZeroThemeTweak(values)) {
       writeThemeTweakVars(buildThemeTweakVars(values));
     }
     paintThemeTweakControls();
@@ -171,7 +171,8 @@
 
   function ensureThemeTweakDom() {
     const mounts = [];
-    const headerMenu = document.getElementById("headerPrefsMenu");
+    const headerMenu = document.querySelector('#headerPrefsMenu [data-prefs-panel="theme"]')
+      || document.getElementById("headerPrefsMenu");
     if (headerMenu) mounts.push(headerMenu);
     const prefsMenu = document.getElementById("prefsMenu");
     if (prefsMenu) {
@@ -260,7 +261,7 @@
       const id = localStorage.getItem(THEME_KEY);
       if (THEMES.includes(id)) return id;
     } catch (_) { /* ignore */ }
-    return "night";
+    return "nord-dark";
   }
 
   function paintThemeSwitch(theme) {
@@ -270,7 +271,7 @@
   }
 
   function applyTheme(theme, persist) {
-    const next = THEMES.includes(theme) ? theme : "night";
+    const next = THEMES.includes(theme) ? theme : "nord-dark";
     clearThemeTweakStyles();
     document.documentElement.setAttribute("data-theme", next);
     loadThemeFonts(next);
@@ -297,11 +298,41 @@
     });
   }
 
+  function setPrefsTab(tabName) {
+    const menu = document.getElementById("headerPrefsMenu");
+    if (!menu) return;
+    const tabs = menu.querySelectorAll(".prefs-tab[data-prefs-tab]");
+    const panels = menu.querySelectorAll(".prefs-panel[data-prefs-panel]");
+    if (!tabs.length || !panels.length) return;
+    const next = Array.from(tabs).some((t) => t.getAttribute("data-prefs-tab") === tabName)
+      ? tabName
+      : "theme";
+    tabs.forEach((tab) => {
+      const on = tab.getAttribute("data-prefs-tab") === next;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.getAttribute("data-prefs-panel") !== next;
+    });
+    if (next === "font" && typeof scheduleTypeFontPreviews === "function") {
+      scheduleTypeFontPreviews();
+    }
+  }
+
   function applyThemeI18n() {
     const head = document.querySelector("#headerPrefsMenu .type-head");
     if (head) head.textContent = t("prefsTheme");
     const menu = document.getElementById("headerPrefsMenu");
-    if (menu) menu.setAttribute("aria-label", t("prefsAria"));
+    if (menu) {
+      menu.setAttribute("aria-label", t("prefsAria"));
+      const tabTheme = menu.querySelector('.prefs-tab[data-prefs-tab="theme"]');
+      const tabType = menu.querySelector('.prefs-tab[data-prefs-tab="type"]');
+      const tabFont = menu.querySelector('.prefs-tab[data-prefs-tab="font"]');
+      if (tabTheme) tabTheme.textContent = t("prefsTheme");
+      if (tabType) tabType.textContent = t("typeLabel");
+      if (tabFont) tabFont.textContent = t("typeFont");
+    }
     const prefsBtn = document.getElementById("headerPrefsBtn");
     if (prefsBtn) {
       prefsBtn.title = t("prefsAria");
@@ -315,6 +346,8 @@
       if (!THEME_I18N[id]) return;
       el.title = t(THEME_TITLE[id]);
       el.setAttribute("aria-label", t(THEME_I18N[id]));
+      const chipLabel = el.querySelector(".theme-chip-label");
+      if (chipLabel) chipLabel.textContent = t(THEME_I18N[id]);
     });
     applyThemeTweakI18n();
     ensureFlowCurveDom();
@@ -325,10 +358,11 @@
     return !!(headerPrefsState.open && menu && !menu.hidden && menu.classList.contains("is-open"));
   }
 
-  function openHeaderPrefs() {
+  function openHeaderPrefs(tabName) {
     closeType();
     closeExportMenu();
     initHeaderPrefs();
+    if (tabName) setPrefsTab(tabName);
     const menu = document.getElementById("headerPrefsMenu");
     const btn = document.getElementById("headerPrefsBtn");
     if (!menu || !btn) return;
@@ -400,7 +434,11 @@
         toggleHeaderPrefs();
       });
     }
-    menu.addEventListener("click", (e) => e.stopPropagation());
+    menu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const tab = e.target.closest(".prefs-tab[data-prefs-tab]");
+      if (tab) setPrefsTab(tab.getAttribute("data-prefs-tab"));
+    });
     document.addEventListener("pointerdown", (e) => {
       if (e.target.closest("#headerPrefs")) return;
       closeHeaderPrefs();

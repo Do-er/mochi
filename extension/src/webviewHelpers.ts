@@ -88,7 +88,7 @@ export function buildMolanWebviewHtml(
   const html = renderHostHtml({
     nonce,
     csp,
-    defaultTheme: "night",
+    defaultTheme: "nord-dark",
     statusRight: options.statusRight ?? "VS Code · 写回原文件",
     feedback: {
       extensionVersion: String(context.extension.packageJSON.version ?? ""),

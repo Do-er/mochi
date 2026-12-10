@@ -11,6 +11,58 @@
     el?.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
+  const OUTLINE_PIN_KEY = "mochi-outline-pin";
+
+  function outlineIsPinned() {
+    try { return localStorage.getItem(OUTLINE_PIN_KEY) === "on"; }
+    catch (_) { return false; }
+  }
+
+  function syncOutlinePinUi() {
+    const pinned = outlineIsPinned();
+    const wrap = document.getElementById("editorWrap") || document.querySelector(".editor-wrap");
+    wrap?.classList.toggle("is-outline-pinned", pinned);
+    const pinBtn = document.getElementById("outlinePinBtn");
+    if (!pinBtn) return;
+    pinBtn.classList.toggle("is-on", pinned);
+    pinBtn.setAttribute("aria-pressed", pinned ? "true" : "false");
+    const open = typeof outlineIsOpen === "function" && outlineIsOpen();
+    pinBtn.tabIndex = open ? 0 : -1;
+    pinBtn.setAttribute("aria-hidden", open ? "false" : "true");
+    const label = pinned ? "取消固定" : "固定到右侧";
+    pinBtn.title = label;
+    pinBtn.setAttribute("aria-label", label);
+  }
+
+  function bindOutlinePinBtn(root) {
+    const pinBtn = (root || document).querySelector("#outlinePinBtn");
+    if (!pinBtn || pinBtn.dataset.bound) return;
+    pinBtn.dataset.bound = "1";
+    pinBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = !outlineIsPinned();
+      try {
+        if (next) localStorage.setItem(OUTLINE_PIN_KEY, "on");
+        else localStorage.removeItem(OUTLINE_PIN_KEY);
+      } catch (_) { /* ignore */ }
+      syncOutlinePinUi();
+    });
+  }
+
+  function scrollToEditHeading(span, index) {
+    const id = span?.getAttribute?.("data-target-id");
+    let el = id ? document.getElementById(id) : null;
+    if (!el && index >= 0) {
+      const root = outlineCtx?.getVditorRoot?.();
+      const heads = root
+        ? [...root.querySelectorAll(".vditor-ir h1, .vditor-ir h2, .vditor-ir h3, .vditor-ir h4, .vditor-ir h5, .vditor-ir h6, .vditor-wysiwyg h1, .vditor-wysiwyg h2, .vditor-wysiwyg h3, .vditor-wysiwyg h4, .vditor-wysiwyg h5, .vditor-wysiwyg h6")]
+        : [];
+      el = heads[index] || null;
+    }
+    el?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
   function markdownHeadings(md) {
     const lines = String(md || "").split("\n");
     const heads = [];

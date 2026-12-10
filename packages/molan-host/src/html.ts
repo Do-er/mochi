@@ -15,7 +15,7 @@ export type RenderHostHtmlOptions = {
   nonce?: string;
   /** VS Code webview 需传入完整 CSP 字符串 */
   csp?: string;
-  defaultTheme?: "night" | "hack" | "rose" | "xuan";
+  defaultTheme?: string;
   statusRight?: string;
   title?: string;
   /** VS Code 反馈面板环境信息 */
@@ -62,7 +62,7 @@ const HEADER_ACTIONS_TRAIL = `
               <button type="button" role="menuitem" data-export="png">导出图片</button>
             </div>
           </div>
-          <button class="icon-btn is-preview" id="modeBtn" type="button" title="编辑" aria-label="编辑">
+          <button class="icon-btn is-preview" id="modeBtn" type="button" title="编辑" aria-label="编辑" aria-pressed="false">
             <svg class="icon-edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
             <svg class="icon-preview" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.8-7 9.5-7 9.5 7 9.5 7-3.8 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>`;
@@ -96,53 +96,63 @@ const FEEDBACK_DIALOG = `
     </div>
   </div>`;
 
-const TYPE_PREFS = `
-          <div class="type-prefs" id="typePrefs">
-            <button class="icon-btn" id="typeBtn" type="button" title="调节字号、行距与字体" aria-label="排版" aria-expanded="false" aria-haspopup="dialog" aria-controls="typeMenu">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19L8.2 5.5h1.7L14.5 19"/><path d="M5.4 13.6h7.2"/><path d="M16.4 19l2.6-8h1.1L22.6 19"/><path d="M17.5 15.6h4.1"/></svg>
-            </button>
-          </div>`;
-
 const THEME_PREFS = `
           <div class="header-prefs" id="headerPrefs">
-            <button class="icon-btn" id="headerPrefsBtn" type="button" title="界面配置" aria-label="界面配置" aria-expanded="false" aria-haspopup="dialog" aria-controls="headerPrefsMenu">
+            <button class="icon-btn" id="headerPrefsBtn" type="button" title="外观设置" aria-label="外观设置" aria-expanded="false" aria-haspopup="dialog" aria-controls="headerPrefsMenu">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M4 7.5h16M4 16.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                 <circle cx="9" cy="7.5" r="2.1" fill="currentColor"/>
                 <circle cx="15" cy="16.5" r="2.1" fill="currentColor"/>
               </svg>
             </button>
-            <div class="theme-menu" id="headerPrefsMenu" hidden role="dialog" aria-label="界面配置">
-              <div class="type-head">纸面</div>
-              <div class="theme-switch" id="themeSwitch" role="radiogroup" aria-label="界面样式">
-                <button type="button" role="radio" data-theme="xuan" title="宣纸 · 暖色纸面" aria-label="宣纸" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
-                <button type="button" role="radio" data-theme="night" title="墨夜 · 暗色夜读" aria-label="墨夜" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
-                <button type="button" role="radio" data-theme="hack" title="终端 · 程序员" aria-label="终端" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
-                <button type="button" role="radio" data-theme="rose" title="胭脂 · 柔粉纸面" aria-label="胭脂" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
-                <button type="button" role="radio" data-theme="slate" title="青石 · 冷灰夜读" aria-label="青石" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
-                <button type="button" role="radio" data-theme="mist" title="薄雾 · 冷白纸面" aria-label="薄雾" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
-                <button type="button" role="radio" data-theme="cinnabar" title="朱砂 · 赭石纸面" aria-label="朱砂" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
-                <button type="button" role="radio" data-theme="nord-dark" title="Nord Dark · 极夜北冰" aria-label="Nord Dark" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
-                <button type="button" role="radio" data-theme="nord-light" title="Nord Light · 极昼雪原" aria-label="Nord Light" aria-checked="false">
-                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                </button>
+            <div class="theme-menu" id="headerPrefsMenu" hidden role="dialog" aria-label="外观设置">
+              <div class="prefs-tabs" role="tablist" aria-label="外观设置">
+                <button type="button" class="prefs-tab is-active" role="tab" aria-selected="true" data-prefs-tab="theme">纸面</button>
+                <button type="button" class="prefs-tab" role="tab" aria-selected="false" data-prefs-tab="type">排版</button>
+                <button type="button" class="prefs-tab" role="tab" aria-selected="false" data-prefs-tab="font">字体</button>
               </div>
+              <div class="prefs-panel" role="tabpanel" data-prefs-panel="theme">
+                <div class="theme-switch" id="themeSwitch" role="radiogroup" aria-label="界面样式">
+                  <button type="button" role="radio" data-theme="xuan" title="宣纸 · 暖色纸面" aria-label="宣纸" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">宣纸</span>
+                  </button>
+                  <button type="button" role="radio" data-theme="night" title="墨夜 · 暗色夜读" aria-label="墨夜" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">墨夜</span>
+                  </button>
+                  <button type="button" role="radio" data-theme="hack" title="终端 · 程序员" aria-label="终端" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">终端</span>
+                  </button>
+                  <button type="button" role="radio" data-theme="rose" title="胭脂 · 柔粉纸面" aria-label="胭脂" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">胭脂</span>
+                  </button>
+                  <button type="button" role="radio" data-theme="slate" title="青石 · 冷灰夜读" aria-label="青石" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">青石</span>
+                  </button>
+                  <button type="button" role="radio" data-theme="mist" title="薄雾 · 冷白纸面" aria-label="薄雾" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">薄雾</span>
+                  </button>
+                  <button type="button" role="radio" data-theme="cinnabar" title="朱砂 · 赭石纸面" aria-label="朱砂" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">朱砂</span>
+                  </button>
+                  <button type="button" role="radio" data-theme="nord-dark" title="Nord Dark · 极夜北冰" aria-label="Nord Dark" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">Nord Dark</span>
+                  </button>
+                  <button type="button" role="radio" data-theme="nord-light" title="Nord Light · 极昼雪原" aria-label="Nord Light" aria-checked="false">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                    <span class="theme-chip-label">Nord Light</span>
+                  </button>
+                </div>
+              </div>
+              <div class="prefs-panel" role="tabpanel" data-prefs-panel="type" hidden></div>
+              <div class="prefs-panel" role="tabpanel" data-prefs-panel="font" hidden></div>
             </div>
           </div>`;
 
@@ -186,7 +196,7 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
     assets,
     nonce,
     csp: cspContent,
-    defaultTheme = "night",
+    defaultTheme = "nord-dark",
     statusRight = "VS Code · 写回原文件",
     title = "Mochi",
     feedback = { extensionVersion: "", editorVersion: "" },
@@ -194,12 +204,12 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
 
   const themeChecked = defaultTheme;
   const themeSwitchHtml = THEME_PREFS.replace(
-    `data-theme="xuan" title="宣纸 · 暖色纸面" aria-label="宣纸" aria-checked="false"`,
-    `data-theme="xuan" title="宣纸 · 暖色纸面" aria-label="宣纸" aria-checked="${themeChecked === "xuan"}"`,
+    `data-theme="${themeChecked}"`,
+    `data-theme="${themeChecked}" data-default-checked="1"`,
   ).replace(
-    `data-theme="night" title="墨夜 · 暗色夜读" aria-label="墨夜" aria-checked="false"`,
-    `data-theme="night" title="墨夜 · 暗色夜读" aria-label="墨夜" aria-checked="${themeChecked === "night"}"`,
-  );
+    new RegExp(`(data-theme="${themeChecked}"[^>]*aria-checked=")false(")`),
+    `$1true$2`,
+  ).replace(` data-default-checked="1"`, "");
 
   const readerTitleBlock = `<div class="reader-title">
           <h2 id="readerTitle">${title}</h2>
@@ -208,7 +218,6 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
   const headerActions =
     HEADER_ACTIONS_LEAD +
     HEADER_ACTIONS_TRAIL +
-    TYPE_PREFS +
     themeSwitchHtml +
     FEEDBACK_BTN;
 
@@ -230,7 +239,7 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
     `(function () {
       try {
         var t = localStorage.getItem("mochi-theme");
-        if (t === "night" || t === "hack" || t === "rose" || t === "xuan") {
+        if (t === "xuan" || t === "night" || t === "hack" || t === "rose" || t === "slate" || t === "mist" || t === "cinnabar" || t === "nord-dark" || t === "nord-light") {
           document.documentElement.setAttribute("data-theme", t);
         }
       } catch (e) {}

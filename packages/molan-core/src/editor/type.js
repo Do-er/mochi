@@ -273,6 +273,24 @@
     });
   }
 
+  function getPrefsTypePanel() {
+    return document.querySelector('#headerPrefsMenu [data-prefs-panel="type"]');
+  }
+
+  function getPrefsFontPanel() {
+    return document.querySelector('#headerPrefsMenu [data-prefs-panel="font"]');
+  }
+
+  function isUnifiedPrefs() {
+    return !!(getPrefsTypePanel() && getPrefsFontPanel());
+  }
+
+  function getTypeRoot() {
+    return isUnifiedPrefs()
+      ? document.getElementById("headerPrefsMenu")
+      : document.getElementById("typeMenu");
+  }
+
   function scheduleTypeFontPreviews() {
     if (!typeState.fontsOpen || isVscodeHost()) return;
     const token = ++typeFontPreviewToken;
@@ -284,7 +302,7 @@
       if (!id) return;
       loadReaderFont(id, () => {
         if (token !== typeFontPreviewToken) return;
-        const btn = document.querySelector(`#typeMenu [data-type-font="${id}"]`);
+        const btn = getTypeRoot()?.querySelector(`[data-type-font="${id}"]`);
         const preset = TYPE_FONTS[id];
         if (btn && preset) btn.style.fontFamily = preset.ui;
         next();
@@ -360,8 +378,9 @@
   }
 
   function paintTypeControls() {
-    const menu = document.getElementById("typeMenu");
+    const menu = getTypeRoot();
     if (!menu) return;
+    if (isUnifiedPrefs()) typeState.fontsOpen = true;
     if (typeState.fontsOpen) ensureTypeFontButtons(menu);
     Object.keys(TYPE_RANGES).forEach((key) => {
       const input = menu.querySelector(`[data-type-key="${key}"]`);
@@ -380,7 +399,7 @@
     const row = menu.querySelector(".type-row-fonts");
     if (row) row.classList.toggle("is-open", typeState.fontsOpen);
     const box = menu.querySelector(".type-fonts");
-    if (box) box.hidden = !typeState.fontsOpen;
+    if (box) box.hidden = isUnifiedPrefs() ? false : !typeState.fontsOpen;
     menu.querySelectorAll("[data-type-font]").forEach((btn) => {
       btn.setAttribute("aria-checked", btn.getAttribute("data-type-font") === typeState.values.font ? "true" : "false");
     });
@@ -418,6 +437,7 @@
   }
 
   function typeIsOpen() {
+    if (isUnifiedPrefs()) return headerPrefsIsOpen();
     const menu = document.getElementById("typeMenu");
     return !!(typeState.open && menu && !menu.hidden && menu.classList.contains("is-open"));
   }
@@ -461,7 +481,7 @@
 
   function applyTypeI18n() {
     const btn = document.getElementById("typeBtn");
-    const menu = document.getElementById("typeMenu");
+    const menu = getTypeRoot();
     const label = t("typeAria");
     const title = t("typeTitle");
     if (btn) {
@@ -469,7 +489,7 @@
       btn.setAttribute("aria-label", label);
     }
     if (!menu) return;
-    menu.setAttribute("aria-label", label);
+    if (!isUnifiedPrefs()) menu.setAttribute("aria-label", label);
     const head = menu.querySelector(".type-head");
     if (head) head.textContent = t("typeLabel");
     const map = {
@@ -498,6 +518,10 @@
   }
 
   function openType() {
+    if (isUnifiedPrefs()) {
+      openHeaderPrefs("type");
+      return;
+    }
     closeHeaderPrefs();
     closeExportMenu();
     initType();
@@ -520,6 +544,7 @@
 
   function closeType() {
     typeFontPreviewToken += 1;
+    if (isUnifiedPrefs()) return;
     typeState.fontsOpen = false;
     const menu = document.getElementById("typeMenu");
     const btn = document.getElementById("typeBtn");
@@ -556,92 +581,106 @@
     else openType();
   }
 
+  function typeSlidersMarkup() {
+    const rows = [
+      ["size", "typeSize", "字号", "16"],
+      ["leading", "typeLeading", "行距", "1.58"],
+      ["gap", "typeGap", "段距", "0.65"],
+      ["tracking", "typeTracking", "字距", "0"],
+    ];
+    return rows.map(([key, i18nKey, label, fallback]) => `
+        <label class="type-row">
+          <span class="type-row-head">
+            <span data-type-name="${key}" data-i18n="${i18nKey}">${label}</span>
+            <span class="type-val" data-type-val="${key}">${fallback}</span>
+          </span>
+          <input type="range" data-type-key="${key}" min="${TYPE_RANGES[key].min}" max="${TYPE_RANGES[key].max}" step="${TYPE_RANGES[key].step}" />
+        </label>`).join("");
+  }
+
+  function bindTypeEvents(root) {
+    if (!root || root.dataset.typeBound) return;
+    root.dataset.typeBound = "1";
+    root.querySelectorAll("[data-type-key]").forEach((input) => {
+      input.addEventListener("input", () => {
+        setTypeValue(input.getAttribute("data-type-key"), input.value, false);
+      });
+      input.addEventListener("change", () => persistType());
+    });
+    root.querySelector("#typeFontToggle")?.addEventListener("click", () => {
+      setTypeFontsOpen(!typeState.fontsOpen);
+    });
+    root.querySelector(".type-fonts")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-type-font]");
+      if (!btn) return;
+      setTypeFont(btn.getAttribute("data-type-font"));
+    });
+    root.querySelector("#typeReset")?.addEventListener("click", () => resetType());
+  }
+
   function initType() {
+    const unified = isUnifiedPrefs();
     if (initType.done) {
-      ensureTypeButton();
+      if (!unified) ensureTypeButton();
       applyTypeI18n();
       paintTypeControls();
       return;
     }
     initType.done = true;
     applyStoredType();
-    const { wrap } = ensureTypeButton();
-    if (wrap && !document.getElementById("typeMenu")) {
-      const menu = document.createElement("div");
-      menu.id = "typeMenu";
-      menu.className = "type-menu";
-      menu.hidden = true;
-      menu.setAttribute("role", "dialog");
-      menu.innerHTML = `
-        <div class="type-head" data-i18n="typeLabel">排版</div>
-        <label class="type-row">
-          <span class="type-row-head">
-            <span data-type-name="size" data-i18n="typeSize">字号</span>
-            <span class="type-val" data-type-val="size">16</span>
-          </span>
-          <input type="range" data-type-key="size" min="${TYPE_RANGES.size.min}" max="${TYPE_RANGES.size.max}" step="${TYPE_RANGES.size.step}" />
-        </label>
-        <label class="type-row">
-          <span class="type-row-head">
-            <span data-type-name="leading" data-i18n="typeLeading">行距</span>
-            <span class="type-val" data-type-val="leading">1.58</span>
-          </span>
-          <input type="range" data-type-key="leading" min="${TYPE_RANGES.leading.min}" max="${TYPE_RANGES.leading.max}" step="${TYPE_RANGES.leading.step}" />
-        </label>
-        <label class="type-row">
-          <span class="type-row-head">
-            <span data-type-name="gap" data-i18n="typeGap">段距</span>
-            <span class="type-val" data-type-val="gap">0.65</span>
-          </span>
-          <input type="range" data-type-key="gap" min="${TYPE_RANGES.gap.min}" max="${TYPE_RANGES.gap.max}" step="${TYPE_RANGES.gap.step}" />
-        </label>
-        <label class="type-row">
-          <span class="type-row-head">
-            <span data-type-name="tracking" data-i18n="typeTracking">字距</span>
-            <span class="type-val" data-type-val="tracking">0</span>
-          </span>
-          <input type="range" data-type-key="tracking" min="${TYPE_RANGES.tracking.min}" max="${TYPE_RANGES.tracking.max}" step="${TYPE_RANGES.tracking.step}" />
-        </label>
-        <div class="type-row type-row-fonts">
-          <button type="button" class="type-font-toggle" id="typeFontToggle" aria-expanded="false" aria-controls="typeFonts">
-            <span data-type-name="font" data-i18n="typeFont">字体</span>
-            <span class="type-val" data-type-font-label>跟随主题</span>
-          </button>
-          <div class="type-fonts" id="typeFonts" hidden role="radiogroup" aria-label="字体"></div>
-        </div>
-        <button type="button" class="type-reset" id="typeReset" data-i18n="typeReset">恢复默认</button>
-      `;
-      wrap.appendChild(menu);
-      menu.addEventListener("click", (e) => e.stopPropagation());
-      menu.querySelectorAll("[data-type-key]").forEach((input) => {
-        input.addEventListener("input", () => {
-          setTypeValue(input.getAttribute("data-type-key"), input.value, false);
-        });
-        input.addEventListener("change", () => persistType());
-      });
-      menu.querySelector("#typeFontToggle")?.addEventListener("click", () => {
-        setTypeFontsOpen(!typeState.fontsOpen);
-      });
-      menu.querySelector(".type-fonts")?.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-type-font]");
-        if (!btn) return;
-        setTypeFont(btn.getAttribute("data-type-font"));
-      });
-      menu.querySelector("#typeReset")?.addEventListener("click", () => resetType());
+    if (unified) {
+      const typePanel = getPrefsTypePanel();
+      const fontPanel = getPrefsFontPanel();
+      if (typePanel && !typePanel.querySelector("[data-type-key]")) {
+        typePanel.innerHTML = `${typeSlidersMarkup()}
+          <button type="button" class="type-reset" id="typeReset" data-i18n="typeReset">恢复默认</button>`;
+        bindTypeEvents(typePanel);
+      }
+      if (fontPanel && !fontPanel.querySelector(".type-fonts")) {
+        fontPanel.innerHTML = `<div class="type-fonts" id="typeFonts" role="radiogroup" aria-label="字体"></div>`;
+        bindTypeEvents(fontPanel);
+      }
+      typeState.fontsOpen = true;
+    } else {
+      const { wrap } = ensureTypeButton();
+      if (wrap && !document.getElementById("typeMenu")) {
+        const menu = document.createElement("div");
+        menu.id = "typeMenu";
+        menu.className = "type-menu";
+        menu.hidden = true;
+        menu.setAttribute("role", "dialog");
+        menu.innerHTML = `
+          <div class="type-head" data-i18n="typeLabel">排版</div>
+          ${typeSlidersMarkup()}
+          <div class="type-row type-row-fonts">
+            <button type="button" class="type-font-toggle" id="typeFontToggle" aria-expanded="false" aria-controls="typeFonts">
+              <span data-type-name="font" data-i18n="typeFont">字体</span>
+              <span class="type-val" data-type-font-label>跟随主题</span>
+            </button>
+            <div class="type-fonts" id="typeFonts" hidden role="radiogroup" aria-label="字体"></div>
+          </div>
+          <button type="button" class="type-reset" id="typeReset" data-i18n="typeReset">恢复默认</button>
+        `;
+        wrap.appendChild(menu);
+        menu.addEventListener("click", (e) => e.stopPropagation());
+        bindTypeEvents(menu);
+      }
+      const btn = document.getElementById("typeBtn");
+      btn?.setAttribute("aria-expanded", "false");
+      btn?.setAttribute("aria-haspopup", "dialog");
+      btn?.setAttribute("aria-controls", "typeMenu");
     }
-    const btn = document.getElementById("typeBtn");
-    btn?.setAttribute("aria-expanded", "false");
-    btn?.setAttribute("aria-haspopup", "dialog");
-    btn?.setAttribute("aria-controls", "typeMenu");
     applyTypeI18n();
     paintTypeControls();
-    document.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".type-prefs")) return;
-      closeType();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeType();
-    });
+    if (!unified) {
+      document.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".type-prefs")) return;
+        closeType();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeType();
+      });
+    }
     document.addEventListener("wheel", (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       if (!e.deltaY) return;

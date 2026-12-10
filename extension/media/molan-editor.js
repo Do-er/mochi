@@ -2605,6 +2605,58 @@
     el?.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
+  const OUTLINE_PIN_KEY = "mochi-outline-pin";
+
+  function outlineIsPinned() {
+    try { return localStorage.getItem(OUTLINE_PIN_KEY) === "on"; }
+    catch (_) { return false; }
+  }
+
+  function syncOutlinePinUi() {
+    const pinned = outlineIsPinned();
+    const wrap = document.getElementById("editorWrap") || document.querySelector(".editor-wrap");
+    wrap?.classList.toggle("is-outline-pinned", pinned);
+    const pinBtn = document.getElementById("outlinePinBtn");
+    if (!pinBtn) return;
+    pinBtn.classList.toggle("is-on", pinned);
+    pinBtn.setAttribute("aria-pressed", pinned ? "true" : "false");
+    const open = typeof outlineIsOpen === "function" && outlineIsOpen();
+    pinBtn.tabIndex = open ? 0 : -1;
+    pinBtn.setAttribute("aria-hidden", open ? "false" : "true");
+    const label = pinned ? "取消固定" : "固定到右侧";
+    pinBtn.title = label;
+    pinBtn.setAttribute("aria-label", label);
+  }
+
+  function bindOutlinePinBtn(root) {
+    const pinBtn = (root || document).querySelector("#outlinePinBtn");
+    if (!pinBtn || pinBtn.dataset.bound) return;
+    pinBtn.dataset.bound = "1";
+    pinBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = !outlineIsPinned();
+      try {
+        if (next) localStorage.setItem(OUTLINE_PIN_KEY, "on");
+        else localStorage.removeItem(OUTLINE_PIN_KEY);
+      } catch (_) { /* ignore */ }
+      syncOutlinePinUi();
+    });
+  }
+
+  function scrollToEditHeading(span, index) {
+    const id = span?.getAttribute?.("data-target-id");
+    let el = id ? document.getElementById(id) : null;
+    if (!el && index >= 0) {
+      const root = outlineCtx?.getVditorRoot?.();
+      const heads = root
+        ? [...root.querySelectorAll(".vditor-ir h1, .vditor-ir h2, .vditor-ir h3, .vditor-ir h4, .vditor-ir h5, .vditor-ir h6, .vditor-wysiwyg h1, .vditor-wysiwyg h2, .vditor-wysiwyg h3, .vditor-wysiwyg h4, .vditor-wysiwyg h5, .vditor-wysiwyg h6")]
+        : [];
+      el = heads[index] || null;
+    }
+    el?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
   function markdownHeadings(md) {
     const lines = String(md || "").split("\n");
     const heads = [];
@@ -3024,7 +3076,8 @@
   }
 
   function vditorOutlineEl() {
-    return document.querySelector(".vditor-outline");
+    return innerVditor(outlineCtx?.getVditor?.())?.outline?.element
+      || document.querySelector(".vditor-outline");
   }
 
   function outlineIsOpen() {
@@ -3106,7 +3159,8 @@
     else outlineCtx?.redoDoc?.();
   }
 
-  const OUTLINE_BTN_HTML = `<button type="button" class="icon-btn" id="outlineBtn" aria-haspopup="true" aria-expanded="false">${OUTLINE_ICON}${OUTLINE_CLOSE_ICON}</button>`;
+  const OUTLINE_PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 17v5M9 10.8V6.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4.3l2 2.7v1.5H7v-1.5l2-2.7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const OUTLINE_BTN_HTML = `<button type="button" class="icon-btn molan-outline-pin" id="outlinePinBtn" aria-pressed="false" aria-hidden="true" tabindex="-1">${OUTLINE_PIN_ICON}</button><button type="button" class="icon-btn" id="outlineBtn" aria-haspopup="true" aria-expanded="false">${OUTLINE_ICON}${OUTLINE_CLOSE_ICON}</button>`;
 
   function mountOutlinePrefs(outlineWrap) {
     outlineWrap.className = "molan-outline-prefs";
@@ -3116,6 +3170,7 @@
       btn.className = "icon-btn";
       btn.removeAttribute("style");
     }
+    bindOutlinePinBtn(outlineWrap);
     const header = document.querySelector(".reader-header");
     const title = header?.querySelector(".reader-title");
     const actions = document.querySelector(".reader-actions");
@@ -3135,7 +3190,7 @@
     panel = document.createElement("div");
     panel.className = "vditor-outline";
     panel.style.display = "none";
-    panel.innerHTML = '<div class="vditor-outline__title">大纲</div><ul></ul>';
+    panel.innerHTML = '<div class="vditor-outline__content"></div>';
     wrap.insertBefore(panel, wrap.firstChild);
     return panel;
   }
@@ -3158,23 +3213,20 @@
     const heads = preview
       ? [...preview.querySelectorAll("h1, h2, h3, h4, h5, h6")]
       : [];
-    let ul = panel.querySelector(":scope > ul");
-    if (!ul) {
-      ul = document.createElement("ul");
-      panel.appendChild(ul);
+    panel.querySelectorAll(":scope > ul").forEach((el) => el.remove());
+    let content = panel.querySelector(".vditor-outline__content");
+    if (!content) {
+      content = document.createElement("div");
+      content.className = "vditor-outline__content";
+      panel.appendChild(content);
     }
-    if (!panel.querySelector(".vditor-outline__title")) {
-      const title = document.createElement("div");
-      title.className = "vditor-outline__title";
-      title.textContent = "大纲";
-      panel.insertBefore(title, ul);
-    }
-    ul.innerHTML = heads
+    const itemsHtml = heads
       .map((h, i) => {
         const level = Number(h.tagName.slice(1)) || 1;
         return `<li data-level="${level}"><span data-target-id="lite-${i}">${escapeOutlineText(h.textContent)}</span></li>`;
       })
       .join("");
+    content.innerHTML = `<ul>${itemsHtml}</ul>`;
     attachOutlineScrollTargets();
     scheduleOutlineScrollSpy();
     return panel;
@@ -3278,6 +3330,7 @@
     }
     const next = activePreviewHeadingIndex();
     if (next === outlineReadingIndex) return;
+    if (outlinePickIndex !== -1) clearOutlinePick();
     outlineReadingIndex = next;
     paintOutlineReading();
   }
@@ -3319,15 +3372,10 @@
     const items = outlineItemSpans();
     const index = items.indexOf(span);
     if (index < 0) return;
-    if (sourceOpen) {
-      scrollSourceToHeading(index, span.textContent);
-      return;
-    }
-    if (outlineCtx?.getPreviewing?.()) {
-      scrollToHeading(index);
-      return;
-    }
-    span.click();
+    if (sourceOpen) scrollSourceToHeading(index, span.textContent);
+    else if (outlineCtx?.getPreviewing?.()) scrollToHeading(index);
+    else scrollToEditHeading(span, index);
+    if (!outlineIsPinned()) closeOutline();
   }
 
   function scheduleOutlineRefresh() {
@@ -3340,14 +3388,13 @@
 
   async function refreshOutline() {
     if (!outlineIsOpen()) return;
+    relocateVditorOutline();
     if (outlineCtx?.getPreviewing?.()) {
       renderLiteOutline();
-      relocateVditorOutline();
       scheduleOutlineScrollSpy();
       return;
     }
     const inner = innerVditor(outlineCtx?.getVditor?.());
-    relocateVditorOutline();
     try { inner?.outline?.render?.(inner); } catch (_) { /* ignore */ }
   }
 
@@ -3357,14 +3404,22 @@
     dock?.classList.toggle("is-open", !!open);
     btn?.classList.toggle("is-on", !!open);
     btn?.setAttribute("aria-expanded", open ? "true" : "false");
+    syncOutlinePinUi();
     applyEditorChromeI18n();
   }
 
   function relocateVditorOutline() {
     const wrap = document.getElementById("editorWrap") || document.querySelector(".editor-wrap");
-    const panel = vditorOutlineEl();
+    const innerPanel = innerVditor(outlineCtx?.getVditor?.())?.outline?.element || null;
+    const allPanels = [...document.querySelectorAll(".vditor-outline")];
+    const panel = innerPanel || allPanels[0] || null;
     if (!wrap || !panel) return panel;
+    const wasOpen = allPanels.some((el) => el.style.display === "block" && !el.classList.contains("is-out"));
+    for (const extra of allPanels) {
+      if (extra !== panel) extra.remove();
+    }
     if (panel.parentElement !== wrap) wrap.insertBefore(panel, wrap.firstChild);
+    if (wasOpen) panel.style.display = "block";
     wrap.classList.toggle("is-outline-open", outlineIsOpen());
     return panel;
   }
@@ -3511,7 +3566,7 @@
         outlineWrap = document.createElement("div");
         outlineWrap.id = "outlinePrefs";
         outlineWrap.innerHTML = OUTLINE_BTN_HTML;
-      } else if (!outlineWrap.querySelector("#outlineBtn") || !outlineWrap.querySelector(".icon-outline-close")) {
+      } else if (!outlineWrap.querySelector("#outlineBtn") || !outlineWrap.querySelector("#outlinePinBtn") || !outlineWrap.querySelector(".icon-outline-close")) {
         outlineWrap.innerHTML = OUTLINE_BTN_HTML;
       }
       outlineWrap.querySelector("#outlineMenu")?.remove();
@@ -3527,20 +3582,13 @@
     syncHistoryChrome();
     if (sourceOpen) fillSourceText();
 
-    const undoBtn = document.getElementById("undoBtn");
-    const redoBtn = document.getElementById("redoBtn");
-    if (undoBtn && !undoBtn.dataset.bound) {
-      undoBtn.dataset.bound = "1";
-      undoBtn.addEventListener("click", (e) => {
+    for (const [id, op] of [["undoBtn", "undo"], ["redoBtn", "redo"]]) {
+      const btn = document.getElementById(id);
+      if (!btn || btn.dataset.bound) continue;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        runHistory("undo");
-      });
-    }
-    if (redoBtn && !redoBtn.dataset.bound) {
-      redoBtn.dataset.bound = "1";
-      redoBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        runHistory("redo");
+        runHistory(op);
       });
     }
 
@@ -3576,20 +3624,31 @@
           e.preventDefault();
           e.stopPropagation();
           scrollSourceToHeading(index, span.textContent);
-          return;
+        } else if (outlineCtx?.getPreviewing?.()) {
+          e.preventDefault();
+          e.stopPropagation();
+          scrollToHeading(index);
+          window.setTimeout(scheduleOutlineScrollSpy, 420);
+        } else {
+          e.preventDefault();
+          e.stopPropagation();
+          scrollToEditHeading(span, index);
         }
-        if (!outlineCtx?.getPreviewing?.()) return;
-        e.preventDefault();
-        e.stopPropagation();
-        scrollToHeading(index);
-        window.setTimeout(scheduleOutlineScrollSpy, 420);
+        if (!outlineIsPinned()) closeOutline();
       }, true);
     }
 
     bindOutlineScrollSpy();
+    syncOutlinePinUi();
+    if (outlineIsPinned() && !outlineIsOpen()) void openOutline();
 
     if (!ensureEditorChrome._bound) {
       ensureEditorChrome._bound = true;
+      document.addEventListener("pointerdown", (e) => {
+        if (!outlineIsOpen() || outlineIsPinned()) return;
+        if (e.target.closest(".vditor-outline, #outlinePrefs")) return;
+        closeOutline();
+      });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
         if (sourceOpen) {
@@ -5294,6 +5353,24 @@
     });
   }
 
+  function getPrefsTypePanel() {
+    return document.querySelector('#headerPrefsMenu [data-prefs-panel="type"]');
+  }
+
+  function getPrefsFontPanel() {
+    return document.querySelector('#headerPrefsMenu [data-prefs-panel="font"]');
+  }
+
+  function isUnifiedPrefs() {
+    return !!(getPrefsTypePanel() && getPrefsFontPanel());
+  }
+
+  function getTypeRoot() {
+    return isUnifiedPrefs()
+      ? document.getElementById("headerPrefsMenu")
+      : document.getElementById("typeMenu");
+  }
+
   function scheduleTypeFontPreviews() {
     if (!typeState.fontsOpen || isVscodeHost()) return;
     const token = ++typeFontPreviewToken;
@@ -5305,7 +5382,7 @@
       if (!id) return;
       loadReaderFont(id, () => {
         if (token !== typeFontPreviewToken) return;
-        const btn = document.querySelector(`#typeMenu [data-type-font="${id}"]`);
+        const btn = getTypeRoot()?.querySelector(`[data-type-font="${id}"]`);
         const preset = TYPE_FONTS[id];
         if (btn && preset) btn.style.fontFamily = preset.ui;
         next();
@@ -5381,8 +5458,9 @@
   }
 
   function paintTypeControls() {
-    const menu = document.getElementById("typeMenu");
+    const menu = getTypeRoot();
     if (!menu) return;
+    if (isUnifiedPrefs()) typeState.fontsOpen = true;
     if (typeState.fontsOpen) ensureTypeFontButtons(menu);
     Object.keys(TYPE_RANGES).forEach((key) => {
       const input = menu.querySelector(`[data-type-key="${key}"]`);
@@ -5401,7 +5479,7 @@
     const row = menu.querySelector(".type-row-fonts");
     if (row) row.classList.toggle("is-open", typeState.fontsOpen);
     const box = menu.querySelector(".type-fonts");
-    if (box) box.hidden = !typeState.fontsOpen;
+    if (box) box.hidden = isUnifiedPrefs() ? false : !typeState.fontsOpen;
     menu.querySelectorAll("[data-type-font]").forEach((btn) => {
       btn.setAttribute("aria-checked", btn.getAttribute("data-type-font") === typeState.values.font ? "true" : "false");
     });
@@ -5439,6 +5517,7 @@
   }
 
   function typeIsOpen() {
+    if (isUnifiedPrefs()) return headerPrefsIsOpen();
     const menu = document.getElementById("typeMenu");
     return !!(typeState.open && menu && !menu.hidden && menu.classList.contains("is-open"));
   }
@@ -5482,7 +5561,7 @@
 
   function applyTypeI18n() {
     const btn = document.getElementById("typeBtn");
-    const menu = document.getElementById("typeMenu");
+    const menu = getTypeRoot();
     const label = t("typeAria");
     const title = t("typeTitle");
     if (btn) {
@@ -5490,7 +5569,7 @@
       btn.setAttribute("aria-label", label);
     }
     if (!menu) return;
-    menu.setAttribute("aria-label", label);
+    if (!isUnifiedPrefs()) menu.setAttribute("aria-label", label);
     const head = menu.querySelector(".type-head");
     if (head) head.textContent = t("typeLabel");
     const map = {
@@ -5519,6 +5598,10 @@
   }
 
   function openType() {
+    if (isUnifiedPrefs()) {
+      openHeaderPrefs("type");
+      return;
+    }
     closeHeaderPrefs();
     closeExportMenu();
     initType();
@@ -5541,6 +5624,7 @@
 
   function closeType() {
     typeFontPreviewToken += 1;
+    if (isUnifiedPrefs()) return;
     typeState.fontsOpen = false;
     const menu = document.getElementById("typeMenu");
     const btn = document.getElementById("typeBtn");
@@ -5577,92 +5661,106 @@
     else openType();
   }
 
+  function typeSlidersMarkup() {
+    const rows = [
+      ["size", "typeSize", "字号", "16"],
+      ["leading", "typeLeading", "行距", "1.58"],
+      ["gap", "typeGap", "段距", "0.65"],
+      ["tracking", "typeTracking", "字距", "0"],
+    ];
+    return rows.map(([key, i18nKey, label, fallback]) => `
+        <label class="type-row">
+          <span class="type-row-head">
+            <span data-type-name="${key}" data-i18n="${i18nKey}">${label}</span>
+            <span class="type-val" data-type-val="${key}">${fallback}</span>
+          </span>
+          <input type="range" data-type-key="${key}" min="${TYPE_RANGES[key].min}" max="${TYPE_RANGES[key].max}" step="${TYPE_RANGES[key].step}" />
+        </label>`).join("");
+  }
+
+  function bindTypeEvents(root) {
+    if (!root || root.dataset.typeBound) return;
+    root.dataset.typeBound = "1";
+    root.querySelectorAll("[data-type-key]").forEach((input) => {
+      input.addEventListener("input", () => {
+        setTypeValue(input.getAttribute("data-type-key"), input.value, false);
+      });
+      input.addEventListener("change", () => persistType());
+    });
+    root.querySelector("#typeFontToggle")?.addEventListener("click", () => {
+      setTypeFontsOpen(!typeState.fontsOpen);
+    });
+    root.querySelector(".type-fonts")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-type-font]");
+      if (!btn) return;
+      setTypeFont(btn.getAttribute("data-type-font"));
+    });
+    root.querySelector("#typeReset")?.addEventListener("click", () => resetType());
+  }
+
   function initType() {
+    const unified = isUnifiedPrefs();
     if (initType.done) {
-      ensureTypeButton();
+      if (!unified) ensureTypeButton();
       applyTypeI18n();
       paintTypeControls();
       return;
     }
     initType.done = true;
     applyStoredType();
-    const { wrap } = ensureTypeButton();
-    if (wrap && !document.getElementById("typeMenu")) {
-      const menu = document.createElement("div");
-      menu.id = "typeMenu";
-      menu.className = "type-menu";
-      menu.hidden = true;
-      menu.setAttribute("role", "dialog");
-      menu.innerHTML = `
-        <div class="type-head" data-i18n="typeLabel">排版</div>
-        <label class="type-row">
-          <span class="type-row-head">
-            <span data-type-name="size" data-i18n="typeSize">字号</span>
-            <span class="type-val" data-type-val="size">16</span>
-          </span>
-          <input type="range" data-type-key="size" min="${TYPE_RANGES.size.min}" max="${TYPE_RANGES.size.max}" step="${TYPE_RANGES.size.step}" />
-        </label>
-        <label class="type-row">
-          <span class="type-row-head">
-            <span data-type-name="leading" data-i18n="typeLeading">行距</span>
-            <span class="type-val" data-type-val="leading">1.58</span>
-          </span>
-          <input type="range" data-type-key="leading" min="${TYPE_RANGES.leading.min}" max="${TYPE_RANGES.leading.max}" step="${TYPE_RANGES.leading.step}" />
-        </label>
-        <label class="type-row">
-          <span class="type-row-head">
-            <span data-type-name="gap" data-i18n="typeGap">段距</span>
-            <span class="type-val" data-type-val="gap">0.65</span>
-          </span>
-          <input type="range" data-type-key="gap" min="${TYPE_RANGES.gap.min}" max="${TYPE_RANGES.gap.max}" step="${TYPE_RANGES.gap.step}" />
-        </label>
-        <label class="type-row">
-          <span class="type-row-head">
-            <span data-type-name="tracking" data-i18n="typeTracking">字距</span>
-            <span class="type-val" data-type-val="tracking">0</span>
-          </span>
-          <input type="range" data-type-key="tracking" min="${TYPE_RANGES.tracking.min}" max="${TYPE_RANGES.tracking.max}" step="${TYPE_RANGES.tracking.step}" />
-        </label>
-        <div class="type-row type-row-fonts">
-          <button type="button" class="type-font-toggle" id="typeFontToggle" aria-expanded="false" aria-controls="typeFonts">
-            <span data-type-name="font" data-i18n="typeFont">字体</span>
-            <span class="type-val" data-type-font-label>跟随主题</span>
-          </button>
-          <div class="type-fonts" id="typeFonts" hidden role="radiogroup" aria-label="字体"></div>
-        </div>
-        <button type="button" class="type-reset" id="typeReset" data-i18n="typeReset">恢复默认</button>
-      `;
-      wrap.appendChild(menu);
-      menu.addEventListener("click", (e) => e.stopPropagation());
-      menu.querySelectorAll("[data-type-key]").forEach((input) => {
-        input.addEventListener("input", () => {
-          setTypeValue(input.getAttribute("data-type-key"), input.value, false);
-        });
-        input.addEventListener("change", () => persistType());
-      });
-      menu.querySelector("#typeFontToggle")?.addEventListener("click", () => {
-        setTypeFontsOpen(!typeState.fontsOpen);
-      });
-      menu.querySelector(".type-fonts")?.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-type-font]");
-        if (!btn) return;
-        setTypeFont(btn.getAttribute("data-type-font"));
-      });
-      menu.querySelector("#typeReset")?.addEventListener("click", () => resetType());
+    if (unified) {
+      const typePanel = getPrefsTypePanel();
+      const fontPanel = getPrefsFontPanel();
+      if (typePanel && !typePanel.querySelector("[data-type-key]")) {
+        typePanel.innerHTML = `${typeSlidersMarkup()}
+          <button type="button" class="type-reset" id="typeReset" data-i18n="typeReset">恢复默认</button>`;
+        bindTypeEvents(typePanel);
+      }
+      if (fontPanel && !fontPanel.querySelector(".type-fonts")) {
+        fontPanel.innerHTML = `<div class="type-fonts" id="typeFonts" role="radiogroup" aria-label="字体"></div>`;
+        bindTypeEvents(fontPanel);
+      }
+      typeState.fontsOpen = true;
+    } else {
+      const { wrap } = ensureTypeButton();
+      if (wrap && !document.getElementById("typeMenu")) {
+        const menu = document.createElement("div");
+        menu.id = "typeMenu";
+        menu.className = "type-menu";
+        menu.hidden = true;
+        menu.setAttribute("role", "dialog");
+        menu.innerHTML = `
+          <div class="type-head" data-i18n="typeLabel">排版</div>
+          ${typeSlidersMarkup()}
+          <div class="type-row type-row-fonts">
+            <button type="button" class="type-font-toggle" id="typeFontToggle" aria-expanded="false" aria-controls="typeFonts">
+              <span data-type-name="font" data-i18n="typeFont">字体</span>
+              <span class="type-val" data-type-font-label>跟随主题</span>
+            </button>
+            <div class="type-fonts" id="typeFonts" hidden role="radiogroup" aria-label="字体"></div>
+          </div>
+          <button type="button" class="type-reset" id="typeReset" data-i18n="typeReset">恢复默认</button>
+        `;
+        wrap.appendChild(menu);
+        menu.addEventListener("click", (e) => e.stopPropagation());
+        bindTypeEvents(menu);
+      }
+      const btn = document.getElementById("typeBtn");
+      btn?.setAttribute("aria-expanded", "false");
+      btn?.setAttribute("aria-haspopup", "dialog");
+      btn?.setAttribute("aria-controls", "typeMenu");
     }
-    const btn = document.getElementById("typeBtn");
-    btn?.setAttribute("aria-expanded", "false");
-    btn?.setAttribute("aria-haspopup", "dialog");
-    btn?.setAttribute("aria-controls", "typeMenu");
     applyTypeI18n();
     paintTypeControls();
-    document.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".type-prefs")) return;
-      closeType();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeType();
-    });
+    if (!unified) {
+      document.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".type-prefs")) return;
+        closeType();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeType();
+      });
+    }
     document.addEventListener("wheel", (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       if (!e.deltaY) return;
@@ -5674,7 +5772,7 @@
   }
 
   /* --- theme-tweak: 纸面色调派生（亮度 / 对比 / 强调色） --- */
-  const THEME_TWEAK_DEFAULTS = { brightness: 0, contrast: 0, accentShift: 0 };
+  const THEME_TWEAK_DEFAULTS = { brightness: -13, contrast: 0, accentShift: 0 };
   const THEME_TWEAK_RANGES = {
     brightness: { min: -40, max: 40, step: 1 },
     contrast: { min: -30, max: 30, step: 1 },
@@ -5701,13 +5799,19 @@
   function normalizeThemeTweak(raw) {
     if (!raw || typeof raw !== "object") return { ...THEME_TWEAK_DEFAULTS };
     return {
-      brightness: clampThemeTweak("brightness", raw.brightness ?? 0),
-      contrast: clampThemeTweak("contrast", raw.contrast ?? 0),
-      accentShift: clampThemeTweak("accentShift", raw.accentShift ?? 0),
+      brightness: clampThemeTweak("brightness", raw.brightness ?? THEME_TWEAK_DEFAULTS.brightness),
+      contrast: clampThemeTweak("contrast", raw.contrast ?? THEME_TWEAK_DEFAULTS.contrast),
+      accentShift: clampThemeTweak("accentShift", raw.accentShift ?? THEME_TWEAK_DEFAULTS.accentShift),
     };
   }
 
   function isDefaultThemeTweak(tweak) {
+    return tweak.brightness === THEME_TWEAK_DEFAULTS.brightness
+      && tweak.contrast === THEME_TWEAK_DEFAULTS.contrast
+      && tweak.accentShift === THEME_TWEAK_DEFAULTS.accentShift;
+  }
+
+  function isZeroThemeTweak(tweak) {
     return tweak.brightness === 0 && tweak.contrast === 0 && tweak.accentShift === 0;
   }
 
@@ -6008,14 +6112,14 @@
   }
 
   function readThemeTweak(theme) {
-    const id = THEMES.includes(theme) ? theme : "night";
+    const id = THEMES.includes(theme) ? theme : "nord-dark";
     return normalizeThemeTweak(themeTweakState.byTheme[id] || THEME_TWEAK_DEFAULTS);
   }
 
   function applyThemeTweaks(tweak, opts = {}) {
     const values = normalizeThemeTweak(tweak);
     clearThemeTweakStyles();
-    if (!isDefaultThemeTweak(values)) {
+    if (!isZeroThemeTweak(values)) {
       writeThemeTweakVars(buildThemeTweakVars(values));
     }
     paintThemeTweakControls();
@@ -6088,7 +6192,8 @@
 
   function ensureThemeTweakDom() {
     const mounts = [];
-    const headerMenu = document.getElementById("headerPrefsMenu");
+    const headerMenu = document.querySelector('#headerPrefsMenu [data-prefs-panel="theme"]')
+      || document.getElementById("headerPrefsMenu");
     if (headerMenu) mounts.push(headerMenu);
     const prefsMenu = document.getElementById("prefsMenu");
     if (prefsMenu) {
@@ -6177,7 +6282,7 @@
       const id = localStorage.getItem(THEME_KEY);
       if (THEMES.includes(id)) return id;
     } catch (_) { /* ignore */ }
-    return "night";
+    return "nord-dark";
   }
 
   function paintThemeSwitch(theme) {
@@ -6187,7 +6292,7 @@
   }
 
   function applyTheme(theme, persist) {
-    const next = THEMES.includes(theme) ? theme : "night";
+    const next = THEMES.includes(theme) ? theme : "nord-dark";
     clearThemeTweakStyles();
     document.documentElement.setAttribute("data-theme", next);
     loadThemeFonts(next);
@@ -6214,11 +6319,41 @@
     });
   }
 
+  function setPrefsTab(tabName) {
+    const menu = document.getElementById("headerPrefsMenu");
+    if (!menu) return;
+    const tabs = menu.querySelectorAll(".prefs-tab[data-prefs-tab]");
+    const panels = menu.querySelectorAll(".prefs-panel[data-prefs-panel]");
+    if (!tabs.length || !panels.length) return;
+    const next = Array.from(tabs).some((t) => t.getAttribute("data-prefs-tab") === tabName)
+      ? tabName
+      : "theme";
+    tabs.forEach((tab) => {
+      const on = tab.getAttribute("data-prefs-tab") === next;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.getAttribute("data-prefs-panel") !== next;
+    });
+    if (next === "font" && typeof scheduleTypeFontPreviews === "function") {
+      scheduleTypeFontPreviews();
+    }
+  }
+
   function applyThemeI18n() {
     const head = document.querySelector("#headerPrefsMenu .type-head");
     if (head) head.textContent = t("prefsTheme");
     const menu = document.getElementById("headerPrefsMenu");
-    if (menu) menu.setAttribute("aria-label", t("prefsAria"));
+    if (menu) {
+      menu.setAttribute("aria-label", t("prefsAria"));
+      const tabTheme = menu.querySelector('.prefs-tab[data-prefs-tab="theme"]');
+      const tabType = menu.querySelector('.prefs-tab[data-prefs-tab="type"]');
+      const tabFont = menu.querySelector('.prefs-tab[data-prefs-tab="font"]');
+      if (tabTheme) tabTheme.textContent = t("prefsTheme");
+      if (tabType) tabType.textContent = t("typeLabel");
+      if (tabFont) tabFont.textContent = t("typeFont");
+    }
     const prefsBtn = document.getElementById("headerPrefsBtn");
     if (prefsBtn) {
       prefsBtn.title = t("prefsAria");
@@ -6232,6 +6367,8 @@
       if (!THEME_I18N[id]) return;
       el.title = t(THEME_TITLE[id]);
       el.setAttribute("aria-label", t(THEME_I18N[id]));
+      const chipLabel = el.querySelector(".theme-chip-label");
+      if (chipLabel) chipLabel.textContent = t(THEME_I18N[id]);
     });
     applyThemeTweakI18n();
     ensureFlowCurveDom();
@@ -6242,10 +6379,11 @@
     return !!(headerPrefsState.open && menu && !menu.hidden && menu.classList.contains("is-open"));
   }
 
-  function openHeaderPrefs() {
+  function openHeaderPrefs(tabName) {
     closeType();
     closeExportMenu();
     initHeaderPrefs();
+    if (tabName) setPrefsTab(tabName);
     const menu = document.getElementById("headerPrefsMenu");
     const btn = document.getElementById("headerPrefsBtn");
     if (!menu || !btn) return;
@@ -6317,7 +6455,11 @@
         toggleHeaderPrefs();
       });
     }
-    menu.addEventListener("click", (e) => e.stopPropagation());
+    menu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const tab = e.target.closest(".prefs-tab[data-prefs-tab]");
+      if (tab) setPrefsTab(tab.getAttribute("data-prefs-tab"));
+    });
     document.addEventListener("pointerdown", (e) => {
       if (e.target.closest("#headerPrefs")) return;
       closeHeaderPrefs();
@@ -8386,6 +8528,7 @@
       if (e.altKey) {
         const spot = captureReadingSpotFromBlock(block, e.clientY);
         if (!spot) return;
+        dismissGestureHint();
         void handlers.enterEdit?.(spot);
         return;
       }
@@ -9660,8 +9803,12 @@
       if (previewing) hideFormatBar();
       if (outlineIsOpen()) {
         relocateVditorOutline();
-        const inner = innerVditor(vditor);
-        try { inner?.outline?.render?.(inner); } catch (_) { /* ignore */ }
+        if (previewing) {
+          renderLiteOutline();
+        } else {
+          const inner = innerVditor(vditor);
+          try { inner?.outline?.render?.(inner); } catch (_) { /* ignore */ }
+        }
       }
     };
 

@@ -1,5 +1,5 @@
   /* --- theme-tweak: 纸面色调派生（亮度 / 对比 / 强调色） --- */
-  const THEME_TWEAK_DEFAULTS = { brightness: 0, contrast: 0, accentShift: 0 };
+  const THEME_TWEAK_DEFAULTS = { brightness: -13, contrast: 0, accentShift: 0 };
   const THEME_TWEAK_RANGES = {
     brightness: { min: -40, max: 40, step: 1 },
     contrast: { min: -30, max: 30, step: 1 },
@@ -26,13 +26,19 @@
   function normalizeThemeTweak(raw) {
     if (!raw || typeof raw !== "object") return { ...THEME_TWEAK_DEFAULTS };
     return {
-      brightness: clampThemeTweak("brightness", raw.brightness ?? 0),
-      contrast: clampThemeTweak("contrast", raw.contrast ?? 0),
-      accentShift: clampThemeTweak("accentShift", raw.accentShift ?? 0),
+      brightness: clampThemeTweak("brightness", raw.brightness ?? THEME_TWEAK_DEFAULTS.brightness),
+      contrast: clampThemeTweak("contrast", raw.contrast ?? THEME_TWEAK_DEFAULTS.contrast),
+      accentShift: clampThemeTweak("accentShift", raw.accentShift ?? THEME_TWEAK_DEFAULTS.accentShift),
     };
   }
 
   function isDefaultThemeTweak(tweak) {
+    return tweak.brightness === THEME_TWEAK_DEFAULTS.brightness
+      && tweak.contrast === THEME_TWEAK_DEFAULTS.contrast
+      && tweak.accentShift === THEME_TWEAK_DEFAULTS.accentShift;
+  }
+
+  function isZeroThemeTweak(tweak) {
     return tweak.brightness === 0 && tweak.contrast === 0 && tweak.accentShift === 0;
   }
 

@@ -14,14 +14,17 @@ const assets = {
   linkBase: "",
 };
 
-test("renderHostHtml 含 type-prefs 与 nonce", () => {
+test("renderHostHtml 含外观三 Tab 与 nonce", () => {
   const html = renderHostHtml({
     assets,
     nonce: "abc123",
     csp: "script-src 'nonce-abc123'",
     feedback: { extensionVersion: "0.1.28", editorVersion: "1.96.0" },
   });
-  assert.match(html, /type-prefs/);
+  assert.match(html, /header-prefs/);
+  assert.match(html, /prefs-tabs/);
+  assert.match(html, /data-prefs-panel="type"/);
+  assert.match(html, /data-prefs-panel="font"/);
   assert.match(html, /nonce="abc123"/);
   assert.match(html, /vscode-bridge\.js/);
   assert.match(html, /id="feedbackBtn"/);

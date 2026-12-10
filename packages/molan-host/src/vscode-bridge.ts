@@ -479,7 +479,6 @@ function bootVscodeBridge() {
 
     const isPinned = () =>
       header.classList.contains("is-finding") ||
-      Boolean(document.getElementById("outlineBtn")?.classList.contains("is-on")) ||
       hasOpenMenu();
 
     const openHeader = () => {
@@ -506,7 +505,8 @@ function bootVscodeBridge() {
     document.addEventListener("mousemove", (e) => {
       const target = e.target instanceof Element ? e.target : null;
       const inControls = Boolean(target?.closest(".reader-header, .molan-header-dot"));
-      pointerInTopZone = e.clientY <= 44 || inControls;
+      const inOutline = Boolean(target?.closest(".vditor-outline"));
+      pointerInTopZone = inControls || (!inOutline && e.clientY <= 44);
       if (pointerInTopZone) {
         openHeader();
       } else {

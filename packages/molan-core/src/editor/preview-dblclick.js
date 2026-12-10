@@ -46,6 +46,7 @@
       if (e.altKey) {
         const spot = captureReadingSpotFromBlock(block, e.clientY);
         if (!spot) return;
+        dismissGestureHint();
         void handlers.enterEdit?.(spot);
         return;
       }

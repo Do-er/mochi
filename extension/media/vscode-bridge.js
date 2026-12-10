@@ -11329,7 +11329,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (!modeBtn) return;
       const preview = editorApi?.isPreview?.() ?? false;
       modeBtn.classList.toggle("is-preview", preview);
-      const base = preview ? "\u7F16\u8F91" : "\u9884\u89C8";
+      modeBtn.classList.toggle("is-on", !preview);
+      modeBtn.setAttribute("aria-pressed", preview ? "false" : "true");
+      const base = preview ? "\u7F16\u8F91" : "\u9000\u51FA\u7F16\u8F91";
       const label = toolbarShortcut(base, "E");
       modeBtn.title = label;
       modeBtn.setAttribute("aria-label", label);
@@ -11978,7 +11980,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         const el = document.getElementById(id);
         return Boolean(el && !el.hidden);
       });
-      const isPinned = () => header.classList.contains("is-finding") || Boolean(document.getElementById("outlineBtn")?.classList.contains("is-on")) || hasOpenMenu();
+      const isPinned = () => header.classList.contains("is-finding") || hasOpenMenu();
       const openHeader = () => {
         window.clearTimeout(closeTimer);
         main.classList.add("is-header-open");
@@ -12000,7 +12002,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       document.addEventListener("mousemove", (e) => {
         const target = e.target instanceof Element ? e.target : null;
         const inControls = Boolean(target?.closest(".reader-header, .molan-header-dot"));
-        pointerInTopZone = e.clientY <= 44 || inControls;
+        const inOutline = Boolean(target?.closest(".vditor-outline"));
+        pointerInTopZone = inControls || !inOutline && e.clientY <= 44;
         if (pointerInTopZone) {
           openHeader();
         } else {

@@ -41,7 +41,9 @@ export function createBridgeCore(options: BridgeCoreOptions) {
     if (!modeBtn) return;
     const preview = editorApi?.isPreview?.() ?? false;
     modeBtn.classList.toggle("is-preview", preview);
-    const base = preview ? "编辑" : "预览";
+    modeBtn.classList.toggle("is-on", !preview);
+    modeBtn.setAttribute("aria-pressed", preview ? "false" : "true");
+    const base = preview ? "编辑" : "退出编辑";
     const label = toolbarShortcut(base, "E");
     modeBtn.title = label;
     modeBtn.setAttribute("aria-label", label);
