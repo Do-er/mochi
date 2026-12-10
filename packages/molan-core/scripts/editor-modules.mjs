@@ -40,7 +40,7 @@ export const EDITOR_MODULES = [
 
 export const EDITOR_BANNER = `/**
  * Molan 编辑器核心：Vditor 初始化、Mermaid 主题、流程图工具条与灯箱。
- * 源码在 src/editor/*，构建时拼接为 IIFE。浏览器工作室与 VSCode 扩展共用。
+ * 源码在 src/editor/*，构建时拼接为 IIFE。
  */
 `;
 

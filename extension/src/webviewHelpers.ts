@@ -86,7 +86,6 @@ export function buildMolanWebviewHtml(
   ].join("; ");
 
   const html = renderHostHtml({
-    variant: "vscode",
     nonce,
     csp,
     defaultTheme: "night",

@@ -18,7 +18,6 @@
     if (!host) return;
     host.querySelectorAll([
       ".molan-diagram-toolbar",
-      ".molan-ask-section",
       ".molan-block-insert",
       ".molan-insert-menu",
       ".molan-feedback",

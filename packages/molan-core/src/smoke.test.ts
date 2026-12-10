@@ -74,7 +74,7 @@ test("大纲可用快捷键打开并用方向键跳转", () => {
   assert.match(readFileSync(join(root, "src", "molan.css"), "utf8"), /li\.is-pick > span/);
 });
 
-test("Molan 选区格式条预览也可改 Markdown，工作台默认不开", () => {
+test("Molan 选区格式条预览也可改 Markdown", () => {
   const src = editorSrc();
   assert.match(src, /function findCollapsedHits/);
   assert.match(src, /function pickCollapsedSpan/);
@@ -84,11 +84,9 @@ test("Molan 选区格式条预览也可改 Markdown，工作台默认不开", ()
   assert.match(src, /formatHotkeys = \{/);
   assert.match(src, /format: \{[\s\S]*bold\(\)/);
   assert.match(src, /previewFormat: options\.previewFormatBar === true/);
-  assert.match(src, /sectionAsk: options\.sectionAsk === true/);
-  assert.match(src, /opts\.sectionAsk !== true/);
-  const workbench = readFileSync(join(root, "..", "molan-host", "src", "inline-host.ts"), "utf8");
-  assert.doesNotMatch(workbench, /previewFormatBar:\s*true/);
-  assert.match(workbench, /sectionAsk:\s*true/);
+  assert.match(src, /function surroundingFromRange/);
+  assert.match(src, /function clipRangeToRoot/);
+  assert.match(src, /FOCUS_CONTEXT = 240/);
 
   const take = (name) => {
     const start = src.indexOf(`function ${name}`);
@@ -112,21 +110,6 @@ test("Molan 选区格式条预览也可改 Markdown，工作台默认不开", ()
   assert.equal(api.wrapInlineMarkdown(md, hit.start, hit.end, "**", "**"), "hello **world** and **world**");
   const inner = api.pickCollapsedSpan(md, "world", "hello ", " and");
   assert.equal(api.wrapInlineMarkdown(md, inner.start, inner.end, "**", "**"), "hello world and world");
-});
-
-test("预览选区会上报前后文，且点输入框折叠选区不会清焦点", () => {
-  const src = editorSrc();
-  assert.match(src, /function bindPreviewSelection/);
-  assert.match(src, /function surroundingFromRange/);
-  assert.match(src, /function clipRangeToRoot/);
-  assert.match(src, /按下过程中不上报/);
-  assert.match(src, /function decorateSectionAsks/);
-  assert.match(src, /function headingBeforeNode/);
-  assert.match(src, /function headingFromPath/);
-  assert.match(src, /function nodeInsideRoot/);
-  assert.match(src, /不能再用 getSelection 猜标题/);
-  assert.match(src, /FOCUS_CONTEXT = 240/);
-  assert.match(src, /key !== "a"/);
 });
 
 test("顶栏按钮 tooltip 标上常用快捷键", () => {
@@ -514,7 +497,7 @@ test("粘贴截图会交给宿主落盘并插入 Markdown", () => {
   assert.match(src, /saveClipboardImage: options\.saveClipboardImage/);
 });
 
-test("VS Code 里撤销不交给工作台新建文件栈", () => {
+test("VS Code 里撤销不交给宿主新建文件栈", () => {
   const src = editorSrc();
   assert.match(src, /hotkey: ""/);
   assert.match(src, /"bold", "italic", "strike", "inline-code", "link", "table", "undo", "redo"/);

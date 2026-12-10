@@ -1,29 +1,6 @@
 import { z } from "zod";
-import type { DocFocus } from "./docFocus.js";
 
-/** 纸面主题 */
-export const MolanThemeSchema = z.enum([
-  "night",
-  "hack",
-  "rose",
-  "xuan",
-  "slate",
-  "mist",
-  "cinnabar",
-  "nord-dark",
-  "nord-light",
-]);
-export type MolanTheme = z.infer<typeof MolanThemeSchema>;
-
-/** 宿主向 iframe/webview 查询编辑器快照 */
-export const MolanStateSchema = z.object({
-  value: z.string(),
-  dirty: z.boolean(),
-  isPreview: z.boolean(),
-});
-export type MolanState = z.infer<typeof MolanStateSchema>;
-
-/** `MolanEditor.create` 入参（浏览器侧运行时契约） */
+/** `MolanEditor.create` 入参（VS Code webview 运行时契约） */
 export type EditorOptions = {
   elementId?: string;
   cdn?: string;
@@ -32,15 +9,12 @@ export type EditorOptions = {
   lang?: string;
   placeholder?: string;
   previewActions?: unknown[];
-  /** Molan 工作室：预览态选中文字也出格式条。工作台不要开，避免和 AI 引用框抢手势。 */
+  /** 预览态选中文字也出格式条 */
   previewFormatBar?: boolean;
-  /** 工作台：标题旁出「问这一节」。 Molan / VS Code 不要开。 */
-  sectionAsk?: boolean;
   onInput?: () => void;
   onCounter?: () => void;
   onSave?: () => void;
   onReady?: (api: EditorApi) => void;
-  onSelection?: (focus: DocFocus) => void;
   /** VS Code：粘贴剪贴板图片时由宿主落盘，返回要插入的 Markdown 片段 */
   saveClipboardImage?: (file: File) => Promise<string>;
 };
@@ -57,30 +31,23 @@ export type EditorApi = {
   isPreview(): boolean;
   focus(): void;
   onPreviewChange(cb: (previewing: boolean) => void): () => void;
-  onSelection?(cb: (focus: DocFocus) => void): () => void;
-  clearSelection?(): void;
-  expandToSection?(): void;
   getVditor?(): unknown;
 };
 
 const contentPayload = {
   value: z.string(),
   fileName: z.string(),
-  readOnly: z.boolean().optional(),
   dirty: z.boolean().optional(),
   /** 同一篇文档刷新时保住预览滚动位置，避免侧边栏被拉回顶部 */
   keepScroll: z.boolean().optional(),
 };
 
-/** 宿主 → 编辑器 iframe/webview */
+/** 宿主 → 编辑器 webview */
 export const HostToFrameMessageSchema = z.discriminatedUnion("type", [
   /** init 附带上次阅读位置（块序号 + 偏移），webview 渲染完成后滚回原处 */
   z.object({ type: z.literal("init"), ...contentPayload, readPosition: z.string().optional() }),
   z.object({ type: z.literal("setContent"), ...contentPayload }),
-  z.object({ type: z.literal("setReadOnly"), readOnly: z.boolean() }),
   z.object({ type: z.literal("saved") }),
-  z.object({ type: z.literal("getState"), requestId: z.number() }),
-  z.object({ type: z.literal("exitEdit") }),
   z.object({ type: z.literal("find") }),
   z.object({ type: z.literal("findNext") }),
   z.object({ type: z.literal("findPrev") }),
@@ -92,8 +59,6 @@ export const HostToFrameMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("formatLink") }),
   z.object({ type: z.literal("toggleMode") }),
   z.object({ type: z.literal("outlineToggle") }),
-  z.object({ type: z.literal("clearSelection") }),
-  z.object({ type: z.literal("expandSection") }),
   z.object({ type: z.literal("openFeedback") }),
   z.object({
     type: z.literal("setFonts"),
@@ -116,7 +81,7 @@ export const HostToFrameMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type HostToFrameMessage = z.infer<typeof HostToFrameMessageSchema>;
 
-/** 编辑器 iframe/webview → 宿主 */
+/** 编辑器 webview → 宿主 */
 export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
   z.object({ type: z.literal("save"), value: z.string().optional() }),
@@ -124,16 +89,6 @@ export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("change"),
     value: z.string(),
     dirty: z.boolean().optional(),
-  }),
-  z.object({ type: z.literal("previewChange"), isPreview: z.boolean() }),
-  z.object({ type: z.literal("wantEdit") }),
-  z.object({ type: z.literal("theme"), theme: MolanThemeSchema }),
-  z.object({
-    type: z.literal("state"),
-    requestId: z.number(),
-    value: z.string(),
-    dirty: z.boolean(),
-    isPreview: z.boolean(),
   }),
   /** 相对当前文档的本地文件。Markdown 用 Molan 打开，其它文件用编辑器打开，`#L516` 跳到行 */
   z.object({ type: z.literal("openRelative"), value: z.string() }),
@@ -156,22 +111,6 @@ export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
     filename: z.string(),
     text: z.string(),
   }),
-  z.object({
-    type: z.literal("selection"),
-    headingPath: z.array(z.string()),
-    quote: z.string(),
-    before: z.string().optional(),
-    after: z.string().optional(),
-    rect: z
-      .object({
-        top: z.number(),
-        left: z.number(),
-        bottom: z.number(),
-        right: z.number(),
-      })
-      .nullable()
-      .optional(),
-  }),
 ]);
 export type FrameToHostMessage = z.infer<typeof FrameToHostMessageSchema>;
 
@@ -192,18 +131,3 @@ export function isHostToFrameMessage(data: unknown): data is HostToFrameMessage 
 export function isFrameToHostMessage(data: unknown): data is FrameToHostMessage {
   return FrameToHostMessageSchema.safeParse(data).success;
 }
-
-export * from "./run.js";
-export {
-  emptyDocFocus,
-  formatFocusChip,
-  formatFocusPath,
-  headingPathForQuoteInHtml,
-  headingPathFromMarks,
-  sectionForHeadingInHtml,
-  stripPreviewText,
-  surroundingQuote,
-  type DocFocus,
-  type FocusRect,
-  type HeadingMark,
-} from "./docFocus.js";

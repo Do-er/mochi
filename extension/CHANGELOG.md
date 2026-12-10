@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 清理网页工作室残留：删除 iframe/inline 宿主、AG-UI 事件层、选区上报与“问这一节”交互，扩展只保留 VS Code 单端
+
 ## 1.0.0
 
 - 扩展显示名改为 **Molan Markdown**，命令面板与界面文案统一使用 Molan

@@ -11144,60 +11144,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   // ../../node_modules/.pnpm/zod@4.0.0/node_modules/zod/v4/classic/external.js
   config(en_default());
 
-  // ../molan-protocol/dist/run.js
-  var AGUI_EVENT_TYPES = [
-    "RUN_STARTED",
-    "TEXT_MESSAGE_START",
-    "TEXT_MESSAGE_CONTENT",
-    "TEXT_MESSAGE_END",
-    "TOOL_CALL_START",
-    "TOOL_CALL_END",
-    "CUSTOM",
-    "RUN_ERROR",
-    "RUN_FINISHED"
-  ];
-  var AguiEventTypeSchema = external_exports.enum(AGUI_EVENT_TYPES);
-  var AguiRoleSchema = external_exports.enum(["user", "assistant", "system"]);
-  var AguiRunResultSchema = external_exports.enum(["success", "error", "cancelled"]);
-  var AguiEventSchema = external_exports.object({
-    seq: external_exports.number(),
-    type: AguiEventTypeSchema,
-    runId: external_exports.string().optional(),
-    threadId: external_exports.string().optional(),
-    messageId: external_exports.string().optional(),
-    role: AguiRoleSchema.optional(),
-    delta: external_exports.string().optional(),
-    toolCallId: external_exports.string().optional(),
-    toolCallName: external_exports.string().optional(),
-    name: external_exports.string().optional(),
-    value: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
-    message: external_exports.string().optional(),
-    result: AguiRunResultSchema.optional(),
-    mode: external_exports.string().optional()
-  });
-  var AGUI_TYPE_SET = new Set(AGUI_EVENT_TYPES);
-
   // ../molan-protocol/dist/index.js
-  var MolanThemeSchema = external_exports.enum([
-    "night",
-    "hack",
-    "rose",
-    "xuan",
-    "slate",
-    "mist",
-    "cinnabar",
-    "nord-dark",
-    "nord-light"
-  ]);
-  var MolanStateSchema = external_exports.object({
-    value: external_exports.string(),
-    dirty: external_exports.boolean(),
-    isPreview: external_exports.boolean()
-  });
   var contentPayload = {
     value: external_exports.string(),
     fileName: external_exports.string(),
-    readOnly: external_exports.boolean().optional(),
     dirty: external_exports.boolean().optional(),
     /** 同一篇文档刷新时保住预览滚动位置，避免侧边栏被拉回顶部 */
     keepScroll: external_exports.boolean().optional()
@@ -11206,10 +11156,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** init 附带上次阅读位置（块序号 + 偏移），webview 渲染完成后滚回原处 */
     external_exports.object({ type: external_exports.literal("init"), ...contentPayload, readPosition: external_exports.string().optional() }),
     external_exports.object({ type: external_exports.literal("setContent"), ...contentPayload }),
-    external_exports.object({ type: external_exports.literal("setReadOnly"), readOnly: external_exports.boolean() }),
     external_exports.object({ type: external_exports.literal("saved") }),
-    external_exports.object({ type: external_exports.literal("getState"), requestId: external_exports.number() }),
-    external_exports.object({ type: external_exports.literal("exitEdit") }),
     external_exports.object({ type: external_exports.literal("find") }),
     external_exports.object({ type: external_exports.literal("findNext") }),
     external_exports.object({ type: external_exports.literal("findPrev") }),
@@ -11221,8 +11168,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     external_exports.object({ type: external_exports.literal("formatLink") }),
     external_exports.object({ type: external_exports.literal("toggleMode") }),
     external_exports.object({ type: external_exports.literal("outlineToggle") }),
-    external_exports.object({ type: external_exports.literal("clearSelection") }),
-    external_exports.object({ type: external_exports.literal("expandSection") }),
     external_exports.object({ type: external_exports.literal("openFeedback") }),
     external_exports.object({
       type: external_exports.literal("setFonts"),
@@ -11251,16 +11196,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       value: external_exports.string(),
       dirty: external_exports.boolean().optional()
     }),
-    external_exports.object({ type: external_exports.literal("previewChange"), isPreview: external_exports.boolean() }),
-    external_exports.object({ type: external_exports.literal("wantEdit") }),
-    external_exports.object({ type: external_exports.literal("theme"), theme: MolanThemeSchema }),
-    external_exports.object({
-      type: external_exports.literal("state"),
-      requestId: external_exports.number(),
-      value: external_exports.string(),
-      dirty: external_exports.boolean(),
-      isPreview: external_exports.boolean()
-    }),
     /** 相对当前文档的本地文件。Markdown 用 Molan 打开，其它文件用编辑器打开，`#L516` 跳到行 */
     external_exports.object({ type: external_exports.literal("openRelative"), value: external_exports.string() }),
     external_exports.object({ type: external_exports.literal("openExternal"), value: external_exports.string() }),
@@ -11281,19 +11216,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       requestId: external_exports.number(),
       filename: external_exports.string(),
       text: external_exports.string()
-    }),
-    external_exports.object({
-      type: external_exports.literal("selection"),
-      headingPath: external_exports.array(external_exports.string()),
-      quote: external_exports.string(),
-      before: external_exports.string().optional(),
-      after: external_exports.string().optional(),
-      rect: external_exports.object({
-        top: external_exports.number(),
-        left: external_exports.number(),
-        bottom: external_exports.number(),
-        right: external_exports.number()
-      }).nullable().optional()
     })
   ]);
   function parseHostToFrameMessage(data) {
@@ -11390,62 +11312,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       toast,
       countWords,
       ensureEditor,
-      readOnlyFeatures = false,
-      statusRightSuffix = "",
-      readonlyRoot
+      statusRightSuffix = ""
     } = options;
-    const readonlyEl = readonlyRoot ?? (typeof document !== "undefined" ? document.body : null);
-    function setReadonlyClass(on) {
-      readonlyEl?.classList.toggle("is-readonly", on);
-    }
     let editorApi = null;
     let applyingRemote = false;
     let currentFileName = "";
-    let dirty = false;
     let baseline = "";
-    let readOnly = false;
     let editorIdleTimer = 0;
-    function readMolanRuntime() {
-      if (typeof window === "undefined") return void 0;
-      return window.MolanEditor;
-    }
     function syncModeButton() {
       const { modeBtn } = chrome;
       if (!modeBtn) return;
-      const preview = editorApi?.isPreview?.() ?? (readOnlyFeatures ? true : false);
+      const preview = editorApi?.isPreview?.() ?? false;
       modeBtn.classList.toggle("is-preview", preview);
       const base = preview ? "\u7F16\u8F91" : "\u9884\u89C8";
       const label = toolbarShortcut(base, "E");
       modeBtn.title = label;
       modeBtn.setAttribute("aria-label", label);
-      if (readOnlyFeatures) {
-        setReadonlyClass(readOnly);
-      }
     }
     function setChrome(input) {
-      const { fileName, value, isDirty } = input;
+      const { fileName, value } = input;
       if (fileName) {
         currentFileName = fileName;
         if (chrome.readerTitle) {
           chrome.readerTitle.textContent = stripMarkdownExtension(fileName);
         }
       }
-      if (typeof isDirty === "boolean") dirty = isDirty;
-      if (readOnlyFeatures && chrome.readerEyebrow) {
-        chrome.readerEyebrow.classList.toggle("dirty", dirty);
-        chrome.readerEyebrow.textContent = dirty ? "\u672A\u4FDD\u5B58" : readOnly ? "\u53EA\u8BFB" : "\u5DF2\u540C\u6B65";
-      }
       if (chrome.statusLeft) {
         chrome.statusLeft.textContent = currentFileName || "Molan";
       }
       const text = value ?? (editorApi ? editorApi.getValue() : "");
       if (chrome.statusRight) {
-        if (readOnlyFeatures) {
-          const syncLabel = dirty ? "\u672A\u4FDD\u5B58" : readOnly ? "\u53EA\u8BFB" : "\u5DF2\u540C\u6B65";
-          chrome.statusRight.textContent = `${countWords(text)} \u5B57 \xB7 ${syncLabel}`;
-        } else {
-          chrome.statusRight.textContent = statusRightSuffix || `${countWords(text)} \u5B57`;
-        }
+        chrome.statusRight.textContent = statusRightSuffix || `${countWords(text)} \u5B57`;
       }
       syncModeButton();
     }
@@ -11453,15 +11350,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       clearTimeout(editorIdleTimer);
       editorIdleTimer = window.setTimeout(() => {
         if (applyingRemote || !editorApi) return;
-        if (readOnlyFeatures && readOnly) return;
         const value = editorApi.getValue();
-        const isDirty = value !== baseline;
-        setChrome({ value, isDirty });
-        if (isDirty) {
-          post({ type: "change", value, dirty: readOnlyFeatures ? true : void 0 });
-        }
-        if (readOnlyFeatures) {
-          post({ type: "previewChange", isPreview: editorApi.isPreview() });
+        setChrome({ value });
+        if (value !== baseline) {
+          post({ type: "change", value });
         }
       }, 180);
     }
@@ -11471,7 +11363,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       clearTimeout(editorIdleTimer);
       applyingRemote = true;
       const incoming = msg.value ?? "";
-      if (readOnlyFeatures) readOnly = Boolean(msg.readOnly);
       if (!api.isPreview()) {
         const setPreview = api.setPreview;
         await setPreview(true, { skipRender: true });
@@ -11481,72 +11372,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       applyingRemote = false;
       setChrome({
         fileName: msg.fileName || currentFileName,
-        value: incoming,
-        isDirty: !!msg.dirty
+        value: incoming
       });
-      if (readOnlyFeatures) {
-        setReadonlyClass(readOnly);
-        post({ type: "previewChange", isPreview: true });
-      }
-    }
-    async function applyReadOnly(next) {
-      if (!readOnlyFeatures) return;
-      readOnly = Boolean(next);
-      setReadonlyClass(readOnly);
-      if (readOnly && editorApi && !editorApi.isPreview()) {
-        await editorApi.setPreview(true);
-      }
-      setChrome({ value: editorApi ? editorApi.getValue() : void 0 });
-      post({ type: "previewChange", isPreview: editorApi ? editorApi.isPreview() : true });
     }
     async function handleSaved() {
       if (editorApi) baseline = editorApi.getValue();
-      setChrome({ value: baseline, isDirty: false });
+      setChrome({ value: baseline });
       toast("\u5DF2\u4FDD\u5B58");
-      if (readOnlyFeatures) {
-        post({ type: "change", value: baseline, dirty: false });
-      }
-    }
-    function handleGetState(requestId) {
-      const value = editorApi ? editorApi.getValue() : "";
-      post({
-        type: "state",
-        requestId,
-        value,
-        dirty: value !== baseline,
-        isPreview: editorApi ? editorApi.isPreview() : true
-      });
-    }
-    async function handleExitEdit() {
-      if (editorApi && !editorApi.isPreview()) {
-        await editorApi.setPreview(true);
-      }
-      post({ type: "previewChange", isPreview: true });
     }
     function bindEditor(api) {
       editorApi = api;
       api.onPreviewChange?.(() => {
         syncModeButton();
-        if (readOnlyFeatures) {
-          post({ type: "previewChange", isPreview: api.isPreview() });
-        }
-      });
-      api.onSelection?.((focus) => {
-        post({
-          type: "selection",
-          headingPath: focus.headingPath,
-          quote: focus.quote,
-          before: focus.before,
-          after: focus.after,
-          rect: focus.rect ?? null
-        });
       });
     }
     function onEditorInput() {
       if (applyingRemote) return;
-      if (readOnlyFeatures && readOnly) return;
-      const sourceEditing = readMolanRuntime()?.source?.isOpen?.() === true;
-      if (readOnlyFeatures && editorApi?.isPreview?.() && !sourceEditing) return;
       scheduleEditorIdleWork();
     }
     function onEditorCounter() {
@@ -11560,28 +11401,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         await applyHostContent(msg);
         return true;
       }
-      if (msg.type === "setReadOnly") {
-        await applyReadOnly(msg.readOnly);
-        return true;
-      }
       if (msg.type === "saved") {
         await handleSaved();
-        return true;
-      }
-      if (msg.type === "getState") {
-        handleGetState(msg.requestId);
-        return true;
-      }
-      if (msg.type === "exitEdit") {
-        await handleExitEdit();
-        return true;
-      }
-      if (msg.type === "clearSelection") {
-        editorApi?.clearSelection?.();
-        return true;
-      }
-      if (msg.type === "expandSection") {
-        editorApi?.expandToSection?.();
         return true;
       }
       return false;
@@ -11590,17 +11411,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       get editorApi() {
         return editorApi;
       },
-      get readOnly() {
-        return readOnly;
-      },
       setChrome,
       syncModeButton,
       scheduleEditorIdleWork,
       applyHostContent,
-      applyReadOnly,
       handleSaved,
-      handleGetState,
-      handleExitEdit,
       bindEditor,
       onEditorInput,
       onEditorCounter,

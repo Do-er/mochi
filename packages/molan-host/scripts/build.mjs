@@ -18,6 +18,5 @@ async function bundleBridge(entry, outfile) {
   });
 }
 
-await bundleBridge("iframe-bridge.ts", "iframe-bridge.js");
 await bundleBridge("vscode-bridge.ts", "vscode-bridge.js");
-console.log("bundled molan-host bridges");
+console.log("bundled molan-host bridge");

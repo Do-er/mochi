@@ -1,5 +1,3 @@
-export type HostHtmlVariant = "vscode" | "iframe";
-
 export type HostHtmlAssets = {
   molanCss: string;
   vditorCss: string;
@@ -10,12 +8,9 @@ export type HostHtmlAssets = {
   bridgeJs: string;
   vditorCdn: string;
   linkBase?: string;
-  /** iframe 模式可选 Google Fonts */
-  googleFontsHref?: string;
 };
 
 export type RenderHostHtmlOptions = {
-  variant: HostHtmlVariant;
   assets: HostHtmlAssets;
   nonce?: string;
   /** VS Code webview 需传入完整 CSP 字符串 */
@@ -188,12 +183,11 @@ const LIGHTBOX = `
 
 export function renderHostHtml(options: RenderHostHtmlOptions): string {
   const {
-    variant,
     assets,
     nonce,
     csp: cspContent,
-    defaultTheme = variant === "iframe" ? "xuan" : "night",
-    statusRight = variant === "iframe" ? "工作台 · 写回文档仓" : "VS Code · 写回原文件",
+    defaultTheme = "night",
+    statusRight = "VS Code · 写回原文件",
     title = "Molan",
     feedback = { extensionVersion: "", editorVersion: "" },
   } = options;
@@ -207,44 +201,23 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
     `data-theme="night" title="墨夜 · 暗色夜读" aria-label="墨夜" aria-checked="${themeChecked === "night"}"`,
   );
 
-  const readerTitleBlock =
-    variant === "iframe"
-      ? `<div class="reader-title">
-          <div class="eyebrow" id="readerEyebrow">准备就绪</div>
-          <h2 id="readerTitle">${title}</h2>
-        </div>`
-      : `<div class="reader-title">
+  const readerTitleBlock = `<div class="reader-title">
           <h2 id="readerTitle">${title}</h2>
         </div>`;
 
   const headerActions =
     HEADER_ACTIONS_LEAD +
     HEADER_ACTIONS_TRAIL +
-    (variant === "vscode" ? TYPE_PREFS : "") +
+    TYPE_PREFS +
     themeSwitchHtml +
-    (variant === "vscode" ? FEEDBACK_BTN : "");
+    FEEDBACK_BTN;
 
   const cspMeta = cspContent
     ? `<meta http-equiv="Content-Security-Policy" content="${cspContent}" />`
     : "";
 
-  const googleFonts = assets.googleFontsHref
-    ? `<link id="molan-fonts" rel="stylesheet" href="${assets.googleFontsHref}" />`
-    : "";
-
-  const readonlyStyle =
-    variant === "iframe"
-      ? `<style>
-    html, body { height: 100%; margin: 0; }
-    body.is-readonly #modeBtn { opacity: 0.72; }
-  </style>`
-      : "";
-
   const configScript = inlineScript(
-    variant === "iframe"
-      ? `window.__MOLAN_VDITOR_CDN__ = new URL(${JSON.stringify(assets.vditorCdn)}, document.baseURI).href.replace(/\\/$/, "");
-    window.__MOLAN_LINK_BASE__ = ${JSON.stringify(assets.linkBase ?? "")};`
-      : `window.__MOLAN_VDITOR_CDN__ = ${JSON.stringify(assets.vditorCdn)};
+    `window.__MOLAN_VDITOR_CDN__ = ${JSON.stringify(assets.vditorCdn)};
     window.__MOLAN_LINK_BASE__ = ${JSON.stringify(assets.linkBase ?? "")};
     window.__MOLAN_FEEDBACK__ = ${JSON.stringify({
       extensionVersion: feedback.extensionVersion || "",
@@ -277,8 +250,6 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
   <link rel="preload" href="${assets.vditorMethodJs}" as="script" />
   <link rel="stylesheet" href="${assets.vditorCss}" />
   <link rel="stylesheet" href="${assets.molanCss}" />
-  ${googleFonts}
-  ${readonlyStyle}
 </head>
 <body class="molan-host-vscode">
   <div class="app">
@@ -305,7 +276,7 @@ ${headerActions}
   </div>
   <div class="toast" id="toast" role="status"></div>
   ${LIGHTBOX}
-  ${variant === "vscode" ? FEEDBACK_DIALOG : ""}
+  ${FEEDBACK_DIALOG}
   ${configScript}
   ${scriptTag(assets.vditorIconsJs, nonce, "vditorIconScript")}
   ${scriptTag(assets.vditorMethodJs, nonce)}

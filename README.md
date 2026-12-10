@@ -72,7 +72,6 @@ packages/molan-protocol    @molan/protocol — 宿主协议
 packages/molan-core        @molan/core    — 编辑器与纸面样式
 packages/molan-host        @molan/host    — 壳与桥接
 scripts/                   构建、发版、检查工具
-docs/                      人与 AI 的说明
 ```
 
 `extension/media` 由 `packages/molan-core` / `packages/molan-host` 构建同步，不要手改。
@@ -96,12 +95,6 @@ pnpm build && pnpm test && pnpm check
 3. CI 会创建 GitHub Release、上传 `.vsix`，并在配置了 `OVSX_PAT` 时发布到 Open VSX。
 
 日常只发扩展也可用 `pnpm publish:extension`（需要本机 `OVSX_PAT`）。
-
----
-
-## DesignWeave
-
-DesignWeave 工作台通过并列的 `file:../molan` 引用 `@molan/host`。
 
 ---
 

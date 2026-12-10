@@ -85,14 +85,6 @@
     let previewSeq = 0;
     let muteInput = false;
     const previewListeners = [];
-    const previewSelection = bindPreviewSelection({
-      getRoot: () => previewBody,
-      isPreviewing: () => previewing,
-      sectionAsk: options.sectionAsk === true,
-    });
-    previewSelection.onSelection((focus) => {
-      try { options.onSelection?.(focus); } catch (_) { /* ignore */ }
-    });
     let blockInsert = { sync() {}, hide() {}, refreshI18n() {} };
     let lastPreviewSource = null;
     const mermaidBridge = {
@@ -158,7 +150,6 @@
       previewListeners.forEach((cb) => {
         try { cb(previewing); } catch (_) { /* ignore */ }
       });
-      if (!previewing) previewSelection.clear();
       syncHistoryChrome();
     };
 
@@ -185,7 +176,6 @@
         if (spot) keepReadingSpot(true, spot);
         if (findState.open) runFind({ keepIndex: true, reveal: false });
         blockInsert.sync();
-        previewSelection.decorate();
         armPreviewTasks(previewBody);
         scheduleOutlineRefresh();
         attachOutlineScrollTargets();
@@ -586,15 +576,6 @@
           const i = previewListeners.indexOf(cb);
           if (i >= 0) previewListeners.splice(i, 1);
         };
-      },
-      onSelection(cb) {
-        return previewSelection.onSelection(cb);
-      },
-      clearSelection() {
-        previewSelection.clear();
-      },
-      expandToSection() {
-        previewSelection.expandToSection();
       },
       getVditor() {
         return vditor;

@@ -22,7 +22,7 @@ export {
   topLevelReadBlocks,
   type ReadPosition,
 } from "./read-position.js";
-export { renderHostHtml, type HostHtmlAssets, type HostHtmlVariant, type RenderHostHtmlOptions } from "./html.js";
+export { renderHostHtml, type HostHtmlAssets, type RenderHostHtmlOptions } from "./html.js";
 export {
   MOLAN_ISSUES_CHOOSE,
   MOLAN_ISSUES_NEW,
@@ -31,10 +31,3 @@ export {
   type FeedbackEnv,
   type FeedbackKind,
 } from "./feedback.js";
-export { renderInlineShell, type InlineShellOptions } from "./shell.js";
-export { loadMolanRuntime, warmMolanPreviewAssets } from "./load-runtime.js";
-export {
-  mountInlineHost,
-  type InlineHostCallbacks,
-  type InlineHostHandle,
-} from "./inline-host.js";

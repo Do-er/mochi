@@ -3,23 +3,15 @@ import { test } from "node:test";
 import {
   FrameToHostMessageSchema,
   HostToFrameMessageSchema,
-  MolanThemeSchema,
   parseFrameToHostMessage,
   parseHostToFrameMessage,
 } from "./index.js";
-
-test("MolanThemeSchema 只接受四款纸面", () => {
-  assert.equal(MolanThemeSchema.safeParse("night").success, true);
-  assert.equal(MolanThemeSchema.safeParse("xuan").success, true);
-  assert.equal(MolanThemeSchema.safeParse("paper").success, false);
-});
 
 test("HostToFrameMessageSchema init/setContent 正例", () => {
   const init = HostToFrameMessageSchema.parse({
     type: "init",
     value: "# hello",
     fileName: "demo.md",
-    readOnly: false,
     dirty: false,
   });
   assert.equal(init.type, "init");
@@ -31,7 +23,6 @@ test("HostToFrameMessageSchema init/setContent 正例", () => {
     dirty: true,
   });
   assert.equal(setContent.dirty, true);
-  assert.equal(setContent.readOnly, undefined);
   assert.equal(setContent.keepScroll, undefined);
 
   const kept = HostToFrameMessageSchema.parse({
@@ -65,15 +56,13 @@ test("HostToFrameMessageSchema 拒绝缺字段", () => {
 
 test("FrameToHostMessageSchema 正例", () => {
   assert.deepEqual(FrameToHostMessageSchema.parse({ type: "ready" }), { type: "ready" });
-  const state = FrameToHostMessageSchema.parse({
-    type: "state",
-    requestId: 1,
+  const change = FrameToHostMessageSchema.parse({
+    type: "change",
     value: "body",
     dirty: true,
-    isPreview: false,
   });
-  assert.equal(state.requestId, 1);
-  assert.equal(state.isPreview, false);
+  assert.equal(change.value, "body");
+  assert.equal(change.dirty, true);
 });
 
 test("parseHostToFrameMessage / parseFrameToHostMessage 安全解析", () => {
@@ -92,8 +81,6 @@ test("parseHostToFrameMessage / parseFrameToHostMessage 安全解析", () => {
     parseHostToFrameMessage({ type: "setFonts", fontFamily: "LXGW WenKai" })?.type,
     "setFonts",
   );
-  assert.equal(parseFrameToHostMessage({ type: "theme", theme: "hack" })?.theme, "hack");
-  assert.equal(parseFrameToHostMessage({ type: "theme", theme: "bad" }), null);
   assert.equal(parseFrameToHostMessage({ type: "copyText", value: "abc" })?.type, "copyText");
   assert.equal(parseFrameToHostMessage({ type: "quickOpen" })?.type, "quickOpen");
   assert.equal(parseFrameToHostMessage({ type: "saveReadPosition", value: "b2o48" })?.value, "b2o48");
@@ -125,13 +112,4 @@ test("parseHostToFrameMessage / parseFrameToHostMessage 安全解析", () => {
     parseHostToFrameMessage({ type: "savedExport", requestId: 4, status: "nope", path: "" }),
     null,
   );
-  const selection = parseFrameToHostMessage({
-    type: "selection",
-    headingPath: ["用户故事"],
-    quote: "作为用户我想要一键关灯。",
-  });
-  assert.equal(selection?.type, "selection");
-  if (selection?.type === "selection") {
-    assert.deepEqual(selection.headingPath, ["用户故事"]);
-  }
 });

@@ -6,7 +6,7 @@
 extension/                扩展壳、webview media、打包与检查脚本
 packages/molan-protocol   宿主协议与类型
 packages/molan-core       编辑器逻辑与 molan.css（唯一真源）
-packages/molan-host       webview 壳、iframe 桥、VS Code 桥
+packages/molan-host       webview 壳与 VS Code 桥
 scripts/                  构建、检查、发版工具
 ```
 

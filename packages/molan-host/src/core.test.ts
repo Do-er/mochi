@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
-import { test, beforeEach } from "node:test";
+import { test } from "node:test";
 import { createBridgeCore } from "./core.js";
 import type { EditorApi } from "@molan/protocol";
-
-beforeEach(() => {
-  (globalThis as { document?: { body: { classList: { toggle: () => void } } } }).document = {
-    body: { classList: { toggle: () => {} } },
-  };
-});
 
 function mockEl(id: string) {
   return {
@@ -42,22 +36,18 @@ function mockEditor(value = "# hello"): EditorApi {
     isPreview: () => preview,
     focus: () => {},
     onPreviewChange: () => () => {},
-    onSelection: () => () => {},
   };
 }
 
 test("createBridgeCore applyHostContent 同步 baseline 与 chrome", async () => {
-  const posts: unknown[] = [];
   const readerTitle = mockEl("readerTitle");
-  const readerEyebrow = mockEl("readerEyebrow");
   const statusRight = mockEl("statusRight");
 
   const bridge = createBridgeCore({
-    chrome: { readerTitle, readerEyebrow, statusRight },
-    post: (msg) => posts.push(msg),
+    chrome: { readerTitle, statusRight },
+    post: () => {},
     toast: () => {},
     countWords: (t) => t.length,
-    readOnlyFeatures: true,
     ensureEditor: async () => mockEditor("初始"),
   });
 
@@ -65,15 +55,12 @@ test("createBridgeCore applyHostContent 同步 baseline 与 chrome", async () =>
     type: "init",
     value: "# 标题\n\n正文",
     fileName: "demo.md",
-    readOnly: true,
     dirty: false,
   });
 
   assert.equal(readerTitle.textContent, "demo");
-  assert.equal(readerEyebrow.textContent, "只读");
-  assert.match(String(statusRight.textContent), /字 · 只读/);
-  assert.equal(bridge.readOnly, true);
-  assert.ok(posts.some((m) => (m as { type?: string }).type === "previewChange"));
+  assert.match(String(statusRight.textContent), /字/);
+  assert.equal(bridge.getBaseline(), "# 标题\n\n正文");
 });
 
 test("createBridgeCore 把 keepScroll 交给编辑器", async () => {
@@ -100,14 +87,13 @@ test("createBridgeCore 把 keepScroll 交给编辑器", async () => {
   assert.equal(keepScroll, true);
 });
 
-test("createBridgeCore handleSaved 清 dirty", async () => {
-  const readerEyebrow = mockEl("readerEyebrow");
+test("createBridgeCore handleSaved 更新 baseline 并提示", async () => {
+  const toasts: string[] = [];
   const bridge = createBridgeCore({
-    chrome: { readerEyebrow },
+    chrome: {},
     post: () => {},
-    toast: () => {},
+    toast: (msg) => toasts.push(msg),
     countWords: (t) => t.length,
-    readOnlyFeatures: true,
     ensureEditor: async () => mockEditor("saved"),
   });
 
@@ -118,54 +104,6 @@ test("createBridgeCore handleSaved 清 dirty", async () => {
     dirty: true,
   });
   await bridge.handleSaved();
-  assert.equal(readerEyebrow.textContent, "已同步");
-});
-
-test("bindEditor 把预览选区转成 selection 消息", () => {
-  const posts: unknown[] = [];
-  let report: ((focus: { headingPath: string[]; quote: string }) => void) | undefined;
-  const api: EditorApi = {
-    ...mockEditor(),
-    onSelection(cb) {
-      report = cb;
-      return () => undefined;
-    },
-  };
-  const bridge = createBridgeCore({
-    chrome: {},
-    post: (msg) => posts.push(msg),
-    toast: () => {},
-    countWords: (t) => t.length,
-    ensureEditor: async () => api,
-  });
-  bridge.bindEditor(api);
-  report?.({ headingPath: ["用户故事"], quote: "作为用户我想要一键关灯。" });
-  const sel = posts.find((m) => (m as { type?: string }).type === "selection") as {
-    headingPath: string[];
-    quote: string;
-  };
-  assert.ok(sel);
-  assert.deepEqual(sel.headingPath, ["用户故事"]);
-  assert.match(sel.quote, /一键关灯/);
-});
-
-test("handleHostMessage clearSelection 调用编辑器清选区", async () => {
-  let cleared = 0;
-  const api: EditorApi = {
-    ...mockEditor(),
-    clearSelection() {
-      cleared += 1;
-    },
-  };
-  const bridge = createBridgeCore({
-    chrome: {},
-    post: () => {},
-    toast: () => {},
-    countWords: (t) => t.length,
-    ensureEditor: async () => api,
-  });
-  bridge.bindEditor(api);
-  const ok = await bridge.handleHostMessage({ type: "clearSelection" });
-  assert.equal(ok, true);
-  assert.equal(cleared, 1);
+  assert.deepEqual(toasts, ["已保存"]);
+  assert.equal(bridge.getBaseline(), "saved");
 });
