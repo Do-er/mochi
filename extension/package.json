@@ -3,7 +3,7 @@
   "displayName": "Molan Markdown",
   "description": "把 Markdown 放回纸面：开卷即排版，落笔才编辑；公式、表格、图表与导出，都收在字里行间。Reading-first Markdown for VS Code.",
   "version": "1.0.0",
-  "publisher": "doer",
+  "publisher": "Doer",
   "license": "MIT",
   "icon": "icon.png",
   "galleryBanner": {
