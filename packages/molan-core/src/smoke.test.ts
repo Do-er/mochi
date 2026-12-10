@@ -27,7 +27,7 @@ test("编辑器源码按职责拆模块，构建仍产出单文件 IIFE", () => 
 
 test("Vditor 菜单拆到 +、选区条和顶栏，并补齐常用项", () => {
   const src = editorSrc();
-  assert.match(src, /"undo", "redo"/);
+  assert.doesNotMatch(src, /"undo", "redo"/);
   assert.match(src, /data-format="strike"/);
   assert.match(src, /data-format="inline-code"/);
   assert.match(src, /id: "h1"/);
@@ -497,12 +497,12 @@ test("粘贴截图会交给宿主落盘并插入 Markdown", () => {
   assert.match(src, /saveClipboardImage: options\.saveClipboardImage/);
 });
 
-test("VS Code 里撤销不交给宿主新建文件栈", () => {
+test("撤销与重做交给宿主编辑栈", () => {
   const src = editorSrc();
   assert.match(src, /hotkey: ""/);
-  assert.match(src, /"bold", "italic", "strike", "inline-code", "link", "table", "undo", "redo"/);
-  assert.match(src, /e\.stopPropagation\(\)/);
-  assert.match(src, /新建文件还留在那条栈顶/);
+  assert.doesNotMatch(src, /"undo", "redo"/);
+  assert.match(src, /requestHistory/);
+  assert.match(src, /onHistoryRequest/);
   assert.match(src, /history: \{/);
   assert.match(src, /undo\(\) \{ runHistory\("undo"\); \}/);
 });

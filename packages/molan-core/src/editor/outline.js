@@ -59,11 +59,17 @@
     const docRedo = !!outlineCtx?.canRedoDoc?.();
     const editUndo = !previewing && !sourceOpen && !!vditor && nativeHistoryEnabled("undo");
     const editRedo = !previewing && !sourceOpen && !!vditor && nativeHistoryEnabled("redo");
-    if (undoBtn) undoBtn.disabled = !(docUndo || editUndo);
-    if (redoBtn) redoBtn.disabled = !(docRedo || editRedo);
+    const hostHistory = typeof outlineCtx?.requestHistory === "function";
+    if (undoBtn) undoBtn.disabled = hostHistory ? false : !(docUndo || editUndo);
+    if (redoBtn) redoBtn.disabled = hostHistory ? false : !(docRedo || editRedo);
   }
 
   function runHistory(type) {
+    // VS Code 宿主：交给编辑器自己的编辑栈，脏状态才能跟着撤销回到保存点
+    if (typeof outlineCtx?.requestHistory === "function") {
+      outlineCtx.requestHistory(type);
+      return;
+    }
     const previewing = outlineCtx?.getPreviewing?.() ?? true;
     const vditor = outlineCtx?.getVditor?.();
     if (previewing || sourceOpen || !vditor) {
@@ -584,9 +590,8 @@
         const undoKey = key === "z" && !e.shiftKey;
         const redoKey = (key === "z" && e.shiftKey) || (key === "y" && !e.shiftKey);
         if (!undoKey && !redoKey) return;
-        // VS Code 在 webview 窗口上监听 Ctrl/Cmd+Z，preventDefault 后再交给宿主 undo。
-        // 新建文件还留在那条栈顶，第一次撤销就会弹出「是否撤销创建」，确认后整篇被删掉。
-        // 编辑区快捷键改由扩展命令送回；输入框、源码框仍走原生撤销，不能让宿主抢走。
+        // 编辑面的撤销/重做由 webview 拦截后交给 VS Code 编辑栈；
+        // 查找框、流程图编辑框等表单控件保留浏览器原生撤销，不能让宿主抢走。
         if (isVscodeHost()) {
           const field = e.target?.closest?.("input, textarea, select");
           const toggle = field?.matches?.("input[type='checkbox'], input[type='radio']");

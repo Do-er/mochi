@@ -67,8 +67,6 @@ export function activate(context: vscode.ExtensionContext): void {
       MolanEditorProvider.postToActive("formatBold");
     }),
     vscode.commands.registerCommand("mochi.cut", () => MolanEditorProvider.postToActive("cut")),
-    vscode.commands.registerCommand("mochi.undo", () => MolanEditorProvider.postToActive("undo")),
-    vscode.commands.registerCommand("mochi.redo", () => MolanEditorProvider.postToActive("redo")),
     vscode.commands.registerCommand("mochi.formatItalic", () => {
       MolanEditorProvider.postToActive("formatItalic");
     }),

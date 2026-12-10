@@ -185,6 +185,10 @@ function bootVscodeBridge() {
         onInput: () => bridge.onEditorInput(),
         onCounter: () => bridge.onEditorCounter(),
         onSave: () => vscode.postMessage({ type: "save" }),
+        onHistoryRequest: (type) => {
+          bridge.flushInput();
+          vscode.postMessage({ type: "history", value: type });
+        },
       }).then((api) => {
         bridge.bindEditor(api);
         return api;
@@ -192,6 +196,37 @@ function bootVscodeBridge() {
       return editorReady;
     },
   });
+
+  function shouldRouteHistoryKey(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return true;
+    const field = target.closest("input, textarea, select, [contenteditable]");
+    if (!field) return true;
+    if (field.matches("input[type='checkbox'], input[type='radio']")) return true;
+    if (field.matches(".molan-source-view textarea")) return true;
+    if (
+      field.matches("[contenteditable]:not([contenteditable='false'])") &&
+      field.closest("#vditor")
+    ) return true;
+    return false;
+  }
+
+  // 编辑面统一走 VS Code 编辑栈；查找框、流程图编辑框等表单保留原生撤销
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      const undo = key === "z" && !e.shiftKey;
+      const redo = key === "z" ? e.shiftKey : key === "y" && !e.shiftKey;
+      if (!undo && !redo) return;
+      if (!shouldRouteHistoryKey(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      bridge.flushInput();
+      vscode.postMessage({ type: "history", value: undo ? "undo" : "redo" });
+    },
+    true,
+  );
 
   const feedback = bindFeedbackPanel((msg) => vscode.postMessage(msg), toast);
 
@@ -323,14 +358,6 @@ function bootVscodeBridge() {
     }
     if (msg.type === "cut") {
       window.MolanEditor.cut?.();
-      return;
-    }
-    if (msg.type === "undo") {
-      window.MolanEditor.history?.undo();
-      return;
-    }
-    if (msg.type === "redo") {
-      window.MolanEditor.history?.redo();
       return;
     }
     if (msg.type === "formatItalic") {

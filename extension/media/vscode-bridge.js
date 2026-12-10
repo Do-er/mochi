@@ -11150,7 +11150,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     fileName: external_exports.string(),
     dirty: external_exports.boolean().optional(),
     /** 同一篇文档刷新时保住预览滚动位置，避免侧边栏被拉回顶部 */
-    keepScroll: external_exports.boolean().optional()
+    keepScroll: external_exports.boolean().optional(),
+    /** 撤销/重做时保持当前的阅读或编辑模式 */
+    keepMode: external_exports.boolean().optional()
   };
   var HostToFrameMessageSchema = external_exports.discriminatedUnion("type", [
     /** init 附带上次阅读位置（块序号 + 偏移），webview 渲染完成后滚回原处 */
@@ -11162,8 +11164,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     external_exports.object({ type: external_exports.literal("findPrev") }),
     external_exports.object({ type: external_exports.literal("formatBold") }),
     external_exports.object({ type: external_exports.literal("cut") }),
-    external_exports.object({ type: external_exports.literal("undo") }),
-    external_exports.object({ type: external_exports.literal("redo") }),
     external_exports.object({ type: external_exports.literal("formatItalic") }),
     external_exports.object({ type: external_exports.literal("formatLink") }),
     external_exports.object({ type: external_exports.literal("toggleMode") }),
@@ -11190,6 +11190,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ]);
   var FrameToHostMessageSchema = external_exports.discriminatedUnion("type", [
     external_exports.object({ type: external_exports.literal("ready") }),
+    /** webview 的撤销/重做按钮或快捷键，交给宿主执行 VS Code 的编辑栈 */
+    external_exports.object({ type: external_exports.literal("history"), value: external_exports.enum(["undo", "redo"]) }),
     external_exports.object({ type: external_exports.literal("save"), value: external_exports.string().optional() }),
     external_exports.object({
       type: external_exports.literal("change"),
@@ -11346,16 +11348,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       syncModeButton();
     }
+    function flushInput() {
+      clearTimeout(editorIdleTimer);
+      if (applyingRemote || !editorApi) return;
+      const value = editorApi.getValue();
+      setChrome({ value });
+      post({ type: "change", value });
+    }
     function scheduleEditorIdleWork() {
       clearTimeout(editorIdleTimer);
-      editorIdleTimer = window.setTimeout(() => {
-        if (applyingRemote || !editorApi) return;
-        const value = editorApi.getValue();
-        setChrome({ value });
-        if (value !== baseline) {
-          post({ type: "change", value });
-        }
-      }, 180);
+      editorIdleTimer = window.setTimeout(flushInput, 180);
     }
     async function applyHostContent(msg) {
       const api = await ensureEditor();
@@ -11363,7 +11365,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       clearTimeout(editorIdleTimer);
       applyingRemote = true;
       const incoming = msg.value ?? "";
-      if (!api.isPreview()) {
+      if (!msg.keepMode && !api.isPreview()) {
         const setPreview = api.setPreview;
         await setPreview(true, { skipRender: true });
       }
@@ -11414,6 +11416,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       setChrome,
       syncModeButton,
       scheduleEditorIdleWork,
+      flushInput,
       applyHostContent,
       handleSaved,
       bindEditor,
@@ -11709,7 +11712,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           saveClipboardImage,
           onInput: () => bridge.onEditorInput(),
           onCounter: () => bridge.onEditorCounter(),
-          onSave: () => vscode.postMessage({ type: "save" })
+          onSave: () => vscode.postMessage({ type: "save" }),
+          onHistoryRequest: (type) => {
+            bridge.flushInput();
+            vscode.postMessage({ type: "history", value: type });
+          }
         }).then((api) => {
           bridge.bindEditor(api);
           return api;
@@ -11717,6 +11724,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return editorReady;
       }
     });
+    function shouldRouteHistoryKey(target) {
+      if (!(target instanceof Element)) return true;
+      const field = target.closest("input, textarea, select, [contenteditable]");
+      if (!field) return true;
+      if (field.matches("input[type='checkbox'], input[type='radio']")) return true;
+      if (field.matches(".molan-source-view textarea")) return true;
+      if (field.matches("[contenteditable]:not([contenteditable='false'])") && field.closest("#vditor")) return true;
+      return false;
+    }
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        const key = e.key.toLowerCase();
+        const undo = key === "z" && !e.shiftKey;
+        const redo = key === "z" ? e.shiftKey : key === "y" && !e.shiftKey;
+        if (!undo && !redo) return;
+        if (!shouldRouteHistoryKey(e.target)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        bridge.flushInput();
+        vscode.postMessage({ type: "history", value: undo ? "undo" : "redo" });
+      },
+      true
+    );
     const feedback = bindFeedbackPanel((msg) => vscode.postMessage(msg), toast);
     let pastedImageNextId = 1;
     const pastedImageWaiters = /* @__PURE__ */ new Map();
@@ -11832,14 +11864,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       if (msg.type === "cut") {
         window.MolanEditor.cut?.();
-        return;
-      }
-      if (msg.type === "undo") {
-        window.MolanEditor.history?.undo();
-        return;
-      }
-      if (msg.type === "redo") {
-        window.MolanEditor.history?.redo();
         return;
       }
       if (msg.type === "formatItalic") {

@@ -33,6 +33,14 @@ test("HostToFrameMessageSchema init/setContent 正例", () => {
   });
   assert.equal(kept.keepScroll, true);
 
+  const keptMode = HostToFrameMessageSchema.parse({
+    type: "setContent",
+    value: "next",
+    fileName: "demo.md",
+    keepMode: true,
+  });
+  assert.equal(keptMode.keepMode, true);
+
   const initWithPosition = HostToFrameMessageSchema.parse({
     type: "init",
     value: "# hello",
@@ -70,8 +78,6 @@ test("parseHostToFrameMessage / parseFrameToHostMessage 安全解析", () => {
   assert.equal(parseHostToFrameMessage({ type: "find" })?.type, "find");
   assert.equal(parseHostToFrameMessage({ type: "formatBold" })?.type, "formatBold");
   assert.equal(parseHostToFrameMessage({ type: "cut" })?.type, "cut");
-  assert.equal(parseHostToFrameMessage({ type: "undo" })?.type, "undo");
-  assert.equal(parseHostToFrameMessage({ type: "redo" })?.type, "redo");
   assert.equal(parseHostToFrameMessage({ type: "formatItalic" })?.type, "formatItalic");
   assert.equal(parseHostToFrameMessage({ type: "formatLink" })?.type, "formatLink");
   assert.equal(parseHostToFrameMessage({ type: "toggleMode" })?.type, "toggleMode");
@@ -82,6 +88,11 @@ test("parseHostToFrameMessage / parseFrameToHostMessage 安全解析", () => {
     "setFonts",
   );
   assert.equal(parseFrameToHostMessage({ type: "copyText", value: "abc" })?.type, "copyText");
+  assert.deepEqual(parseFrameToHostMessage({ type: "history", value: "undo" }), {
+    type: "history",
+    value: "undo",
+  });
+  assert.equal(parseFrameToHostMessage({ type: "history", value: "jump" }), null);
   assert.equal(parseFrameToHostMessage({ type: "quickOpen" })?.type, "quickOpen");
   assert.equal(parseFrameToHostMessage({ type: "saveReadPosition", value: "b2o48" })?.value, "b2o48");
   assert.equal(parseFrameToHostMessage({ type: "saveReadPosition" }), null);

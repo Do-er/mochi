@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createBridgeCore } from "./core.js";
-import type { EditorApi } from "@molan/protocol";
+import type { EditorApi, FrameToHostMessage } from "@molan/protocol";
 
 function mockEl(id: string) {
   return {
@@ -106,4 +106,54 @@ test("createBridgeCore handleSaved 更新 baseline 并提示", async () => {
   await bridge.handleSaved();
   assert.deepEqual(toasts, ["已保存"]);
   assert.equal(bridge.getBaseline(), "saved");
+});
+
+test("createBridgeCore flushInput 回到基线也会上报", async () => {
+  const posts: FrameToHostMessage[] = [];
+  const bridge = createBridgeCore({
+    chrome: {},
+    post: (msg) => posts.push(msg),
+    toast: () => {},
+    countWords: (t) => t.length,
+    ensureEditor: async () => mockEditor("same"),
+  });
+
+  await bridge.applyHostContent({
+    type: "init",
+    value: "same",
+    fileName: "a.md",
+  });
+  posts.length = 0;
+  bridge.flushInput();
+  assert.deepEqual(posts, [{ type: "change", value: "same" }]);
+});
+
+test("createBridgeCore keepMode 不强制切回预览", async () => {
+  let preview = false;
+  let setPreviewCalls = 0;
+  const bridge = createBridgeCore({
+    chrome: {},
+    post: () => {},
+    toast: () => {},
+    countWords: (t) => t.length,
+    ensureEditor: async () => ({
+      ...mockEditor("old"),
+      isPreview: () => preview,
+      setPreview: async (next: boolean) => {
+        setPreviewCalls += 1;
+        preview = next;
+        return preview;
+      },
+    }),
+  });
+
+  await bridge.applyHostContent({
+    type: "setContent",
+    value: "new",
+    fileName: "a.md",
+    keepMode: true,
+  });
+
+  assert.equal(setPreviewCalls, 0);
+  assert.equal(preview, false);
 });

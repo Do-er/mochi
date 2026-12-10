@@ -14,6 +14,8 @@ export type EditorOptions = {
   onInput?: () => void;
   onCounter?: () => void;
   onSave?: () => void;
+  /** VS Code：撤销/重做交给宿主编辑栈 */
+  onHistoryRequest?: (type: "undo" | "redo") => void;
   onReady?: (api: EditorApi) => void;
   /** VS Code：粘贴剪贴板图片时由宿主落盘，返回要插入的 Markdown 片段 */
   saveClipboardImage?: (file: File) => Promise<string>;
@@ -40,6 +42,8 @@ const contentPayload = {
   dirty: z.boolean().optional(),
   /** 同一篇文档刷新时保住预览滚动位置，避免侧边栏被拉回顶部 */
   keepScroll: z.boolean().optional(),
+  /** 撤销/重做时保持当前的阅读或编辑模式 */
+  keepMode: z.boolean().optional(),
 };
 
 /** 宿主 → 编辑器 webview */
@@ -53,8 +57,6 @@ export const HostToFrameMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("findPrev") }),
   z.object({ type: z.literal("formatBold") }),
   z.object({ type: z.literal("cut") }),
-  z.object({ type: z.literal("undo") }),
-  z.object({ type: z.literal("redo") }),
   z.object({ type: z.literal("formatItalic") }),
   z.object({ type: z.literal("formatLink") }),
   z.object({ type: z.literal("toggleMode") }),
@@ -84,6 +86,8 @@ export type HostToFrameMessage = z.infer<typeof HostToFrameMessageSchema>;
 /** 编辑器 webview → 宿主 */
 export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("ready") }),
+  /** webview 的撤销/重做按钮或快捷键，交给宿主执行 VS Code 的编辑栈 */
+  z.object({ type: z.literal("history"), value: z.enum(["undo", "redo"]) }),
   z.object({ type: z.literal("save"), value: z.string().optional() }),
   z.object({
     type: z.literal("change"),

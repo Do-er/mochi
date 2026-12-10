@@ -67,16 +67,18 @@ export function createBridgeCore(options: BridgeCoreOptions) {
     syncModeButton();
   }
 
+  function flushInput() {
+    clearTimeout(editorIdleTimer);
+    if (applyingRemote || !editorApi) return;
+    const value = editorApi.getValue();
+    setChrome({ value });
+    // 一律上报：撤销回上次保存点也要让宿主知道，才能同步内容与脏状态
+    post({ type: "change", value });
+  }
+
   function scheduleEditorIdleWork() {
     clearTimeout(editorIdleTimer);
-    editorIdleTimer = window.setTimeout(() => {
-      if (applyingRemote || !editorApi) return;
-      const value = editorApi.getValue();
-      setChrome({ value });
-      if (value !== baseline) {
-        post({ type: "change", value });
-      }
-    }, 180);
+    editorIdleTimer = window.setTimeout(flushInput, 180);
   }
 
   async function applyHostContent(msg: Extract<HostToFrameMessage, { type: "init" | "setContent" }>) {
@@ -86,7 +88,7 @@ export function createBridgeCore(options: BridgeCoreOptions) {
     applyingRemote = true;
     const incoming = msg.value ?? "";
     // 已在预览则只 setValue 一次；从编辑退出时跳过「先渲旧文」再渲新文
-    if (!api.isPreview()) {
+    if (!msg.keepMode && !api.isPreview()) {
       const setPreview = api.setPreview as (
         on: boolean,
         opts?: { skipRender?: boolean }
@@ -147,6 +149,7 @@ export function createBridgeCore(options: BridgeCoreOptions) {
     setChrome,
     syncModeButton,
     scheduleEditorIdleWork,
+    flushInput,
     applyHostContent,
     handleSaved,
     bindEditor,

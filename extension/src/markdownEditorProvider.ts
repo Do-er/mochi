@@ -14,13 +14,15 @@ import {
 export class MolanDocument implements vscode.CustomDocument {
   readonly uri: vscode.Uri;
   content: string;
+  savedContent: string;
   restoredFromBackup = false;
   private readonly _onDidDispose = new vscode.EventEmitter<void>();
   readonly onDidDispose = this._onDidDispose.event;
 
-  constructor(uri: vscode.Uri, content: string) {
+  constructor(uri: vscode.Uri, content: string, savedContent = content) {
     this.uri = uri;
     this.content = content;
+    this.savedContent = savedContent;
   }
 
   static async create(
@@ -30,7 +32,16 @@ export class MolanDocument implements vscode.CustomDocument {
     const source = backupId ? vscode.Uri.parse(backupId) : uri;
     const data = await vscode.workspace.fs.readFile(source);
     const content = new TextDecoder("utf-8").decode(data);
-    const document = new MolanDocument(uri, content);
+    let savedContent = content;
+    if (backupId) {
+      try {
+        const saved = await vscode.workspace.fs.readFile(uri);
+        savedContent = new TextDecoder("utf-8").decode(saved);
+      } catch {
+        /* 原文件已删除时，撤销只能退回备份内容 */
+      }
+    }
+    const document = new MolanDocument(uri, content, savedContent);
     document.restoredFromBackup = Boolean(backupId);
     return document;
   }
@@ -46,7 +57,7 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
   private static instance: MolanEditorProvider | undefined;
 
   private readonly _onDidChangeCustomDocument =
-    new vscode.EventEmitter<vscode.CustomDocumentContentChangeEvent<MolanDocument>>();
+    new vscode.EventEmitter<vscode.CustomDocumentEditEvent<MolanDocument>>();
   readonly onDidChangeCustomDocument = this._onDidChangeCustomDocument.event;
 
   private readonly panels = new Map<string, vscode.WebviewPanel>();
@@ -73,8 +84,6 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       | "openFeedback"
       | "formatBold"
       | "cut"
-      | "undo"
-      | "redo"
       | "formatItalic"
       | "formatLink"
       | "toggleMode"
@@ -102,9 +111,36 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
   ): Promise<MolanDocument> {
     const document = await MolanDocument.create(uri, openContext.backupId);
     if (document.restoredFromBackup) {
-      queueMicrotask(() => this._onDidChangeCustomDocument.fire({ document }));
+      const backupContent = document.content;
+      const savedContent = document.savedContent;
+      queueMicrotask(() => {
+        this._onDidChangeCustomDocument.fire({
+          document,
+          label: "恢复备份",
+          undo: async () => {
+            this.applyContent(document, savedContent);
+          },
+          redo: async () => {
+            this.applyContent(document, backupContent);
+          },
+        });
+      });
     }
     return document;
+  }
+
+  private applyContent(document: MolanDocument, value: string): void {
+    document.content = value;
+    const panel = this.panels.get(document.uri.toString());
+    if (!panel) return;
+    const msg: HostToFrameMessage = {
+      type: "setContent",
+      value,
+      fileName: fileNameFromUri(document.uri),
+      dirty: false,
+      keepMode: true,
+    };
+    void panel.webview.postMessage(msg);
   }
 
   async resolveCustomEditor(
@@ -125,6 +161,17 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
 
     const fileName = fileNameFromUri(document.uri);
     let ready = false;
+
+    const postContent = (value: string) => {
+      const msg: HostToFrameMessage = {
+        type: "setContent",
+        value,
+        fileName,
+        dirty: false,
+        keepMode: true,
+      };
+      void webviewPanel.webview.postMessage(msg);
+    };
 
     const sendInit = () => {
       const msg: HostToFrameMessage = {
@@ -148,9 +195,26 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       }
       if (msg.type === "change") {
         // Vditor setValue/getValue 往返可能规范化 Markdown；webview 已过滤，这里再挡一层。
-        if (msg.value === document.content) return;
-        document.content = msg.value;
-        this._onDidChangeCustomDocument.fire({ document });
+        const previous = document.content;
+        const next = msg.value;
+        if (next === previous) return;
+        document.content = next;
+        this._onDidChangeCustomDocument.fire({
+          document,
+          label: "编辑",
+          undo: async () => {
+            document.content = previous;
+            postContent(previous);
+          },
+          redo: async () => {
+            document.content = next;
+            postContent(next);
+          },
+        });
+        return;
+      }
+      if (msg.type === "history") {
+        await vscode.commands.executeCommand(msg.value);
         return;
       }
       if (msg.type === "save") {
@@ -226,12 +290,14 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
         });
       if (dirty) return;
       document.content = text;
+      document.savedContent = text;
       if (ready) {
         const msg: HostToFrameMessage = {
           type: "setContent",
           value: text,
           fileName,
           dirty: false,
+          keepMode: true,
         };
         void panel.webview.postMessage(msg);
       }
@@ -256,6 +322,7 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
     _cancellation: vscode.CancellationToken,
   ): Promise<void> {
     await this.writeFile(document.uri, document.content);
+    document.savedContent = document.content;
     const panel = this.panels.get(document.uri.toString());
     if (panel) {
       const msg: HostToFrameMessage = { type: "saved" };
@@ -269,6 +336,7 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
     _cancellation: vscode.CancellationToken,
   ): Promise<void> {
     await this.writeFile(destination, document.content);
+    document.savedContent = document.content;
   }
 
   async revertCustomDocument(
@@ -277,6 +345,7 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
   ): Promise<void> {
     const data = await vscode.workspace.fs.readFile(document.uri);
     document.content = new TextDecoder("utf-8").decode(data);
+    document.savedContent = document.content;
     const panel = this.panels.get(document.uri.toString());
     if (panel) {
       const msg: HostToFrameMessage = {
@@ -284,6 +353,7 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
         value: document.content,
         fileName: fileNameFromUri(document.uri),
         dirty: false,
+        keepMode: true,
       };
       void panel.webview.postMessage(msg);
     }

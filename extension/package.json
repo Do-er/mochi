@@ -171,16 +171,6 @@
         "category": "Mochi"
       },
       {
-        "command": "mochi.undo",
-        "title": "撤销",
-        "category": "Mochi"
-      },
-      {
-        "command": "mochi.redo",
-        "title": "重做",
-        "category": "Mochi"
-      },
-      {
         "command": "mochi.formatItalic",
         "title": "斜体",
         "category": "Mochi"
@@ -248,24 +238,6 @@
         "key": "ctrl+x",
         "mac": "cmd+x",
         "when": "activeCustomEditorId == 'mochi.markdownEditor'"
-      },
-      {
-        "command": "mochi.undo",
-        "key": "ctrl+z",
-        "mac": "cmd+z",
-        "when": "activeCustomEditorId == 'mochi.markdownEditor' && !inputFocus"
-      },
-      {
-        "command": "mochi.redo",
-        "key": "ctrl+y",
-        "mac": "cmd+shift+z",
-        "when": "activeCustomEditorId == 'mochi.markdownEditor' && !inputFocus"
-      },
-      {
-        "command": "mochi.redo",
-        "key": "ctrl+shift+z",
-        "mac": "cmd+y",
-        "when": "activeCustomEditorId == 'mochi.markdownEditor' && !inputFocus"
       },
       {
         "command": "mochi.formatItalic",
@@ -339,14 +311,6 @@
         },
         {
           "command": "mochi.cut",
-          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
-        },
-        {
-          "command": "mochi.undo",
-          "when": "activeCustomEditorId == 'mochi.markdownEditor'"
-        },
-        {
-          "command": "mochi.redo",
           "when": "activeCustomEditorId == 'mochi.markdownEditor'"
         },
         {

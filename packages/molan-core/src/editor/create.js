@@ -278,13 +278,13 @@
           hint: { delay: 400 },
           // VS Code 会把 B/I/K/G/Z 再交给扩展。这些热键留空，避免和 Vditor 各做一次。
           toolbar: (isVscodeHost()
-            ? ["bold", "italic", "strike", "inline-code", "link", "table", "undo", "redo", "edit-mode", "outline"]
+            ? ["bold", "italic", "strike", "inline-code", "link", "table", "edit-mode", "outline"]
               .map((name) => (
                 name === "strike" || name === "table" || name === "edit-mode" || name === "outline"
                   ? name
                   : { name, hotkey: "" }
               ))
-            : ["bold", "italic", "strike", "inline-code", "link", "table", "undo", "redo", "edit-mode", "outline"]),
+            : ["bold", "italic", "strike", "inline-code", "link", "table", "edit-mode", "outline"]),
           toolbarConfig: { pin: true, hide: false },
           preview: {
             delay: 800,
@@ -592,6 +592,11 @@
       getVditorRoot: () => vditorRoot,
       getPreviewing: () => previewing,
       canUndoDoc: () => docUndo.length > 0,
+      requestHistory: typeof options.onHistoryRequest === "function"
+        ? (type) => {
+            try { options.onHistoryRequest(type); } catch (_) { /* ignore */ }
+          }
+        : undefined,
       canRedoDoc: () => docRedo.length > 0,
       undoDoc,
       redoDoc,

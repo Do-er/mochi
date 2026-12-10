@@ -216,7 +216,9 @@ assert(editorSource.includes("mermaidCopySource(shell, getVditor)"), "mermaid ed
 
 const bridge = readFileSync(join(root, "media/vscode-bridge.js"), "utf8");
 assert(bridge.includes("await setPreview(true, { skipRender: true })"), "defaults to preview on init");
-assert(bridge.includes("value !== baseline"), "ignores Vditor setValue round-trip");
+assert(bridge.includes("onHistoryRequest"), "undo/redo requests go to the host edit stack");
+assert(bridge.includes("flushInput"), "webview flushes pending edits before undo/redo");
+assert(bridge.includes("keepMode"), "undo/redo keeps the current reading or editing mode");
 assert(bridge.includes("openRelative"), "webview opens relative markdown links");
 assert(bridge.includes("isLocalResourceHref"), "webview opens local file links in the editor");
 assert(bridge.includes("scrollPreviewToFragment"), "webview scrolls to in-doc heading anchors");
