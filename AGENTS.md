@@ -10,6 +10,27 @@ packages/molan-host       webview 壳与 VS Code 桥
 scripts/                  构建、检查、发版工具
 ```
 
+## 命名
+
+产品名 **Mochi MD**，扩展显示名 `Mochi Markdown`，扩展 ID `doer.mochi-md`。改名按三层区分，看到 `molan` 不代表残留：
+
+- **可见层用 Mochi**：`displayName`、视图标题、`configuration.title`、命令 `title` / `category`、通知与界面文案、README、商店关键词。
+- **契约层用 `mochi`**：`viewType`（`mochi.markdownEditor`）、命令 ID（`mochi.*`）、配置键（`mochi.*`）、视图 ID（`mochi-side-preview` / `mochi.sidePreview`）、阅读位置 `mochi.readPosition:`、webview 存储键 `mochi-*`。新增代码不要再引入 `molan.*` 标识。
+- **源码层保留 Molan**：`packages/molan-*`、`@molan/*`、`molan.css` / `molan-editor.js`、`MolanEditorProvider` 等类与函数名、`window.MolanEditor` / `MolanI18n` / `__MOLAN_*`、CSS 类 `.molan-*`。这些是内部实现名，不为品牌统一而改。
+
+旧标识与新标识的对照，改代码时按此替换：
+
+| 旧 | 新 |
+| --- | --- |
+| `molan.markdownEditor` | `mochi.markdownEditor` |
+| `molan.sidePreview` | `mochi.sidePreview` |
+| `molan-side-preview` | `mochi-side-preview` |
+| `molan.*`（命令、配置） | `mochi.*` |
+| `molan.readPosition:` | `mochi.readPosition:` |
+| `molan-theme` / `molan-type` / `molan-flow-curve` 等 | `mochi-theme` / `mochi-type` / `mochi-flow-curve` 等 |
+
+上游是 `fengshihao/molan`（MIT），README 的上游链接与 `CHANGELOG` 历史条目保留，不算旧名残留。
+
 ## 命令
 
 ```bash
