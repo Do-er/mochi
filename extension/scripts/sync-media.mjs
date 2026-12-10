@@ -2,13 +2,13 @@ import { createRequire } from "node:module";
 import { cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ensureMolanPackagesBuilt } from "../../../scripts/ensure-molan-build.mjs";
+import { ensureMolanPackagesBuilt } from "../../scripts/ensure-molan-build.mjs";
 
 ensureMolanPackagesBuilt();
 
 const require = createRequire(import.meta.url);
 const extRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = join(extRoot, "..", "..");
+const repoRoot = join(extRoot, "..");
 const coreDist = join(repoRoot, "packages", "molan-core", "dist");
 const hostDist = join(repoRoot, "packages", "molan-host", "dist");
 const media = join(extRoot, "media");

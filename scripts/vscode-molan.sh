@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 本地编译墨览 VS Code / Cursor 扩展（apps/vscode-molan）
+# 本地编译墨览 VS Code / Cursor 扩展（extension）
 # 兼容 macOS / Linux / Windows Git Bash
 # 用法：
 #   bash scripts/vscode-molan.sh            # 同步媒体并编译 TypeScript
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-EXT_DIR="${ROOT}/apps/vscode-molan"
+EXT_DIR="${ROOT}/extension"
 ACTION="${1:-compile}"
 
 cd "${ROOT}"

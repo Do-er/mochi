@@ -8,7 +8,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-EXT_DIR="${ROOT}/apps/vscode-molan"
+EXT_DIR="${ROOT}/extension"
 MARKET_URL="https://marketplace.visualstudio.com/manage/publishers/fengshihao"
 
 for arg in "$@"; do

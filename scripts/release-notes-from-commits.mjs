@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
-const extPkg = path.join(root, "apps/vscode-molan/package.json");
+const extPkg = path.join(root, "extension/package.json");
 
 function git(args) {
   return execSync(`git ${args}`, { encoding: "utf8", cwd: root }).trim();

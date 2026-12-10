@@ -5,11 +5,11 @@
 #   pnpm release
 #   pnpm release --dry-run
 #
-# 发版前请已在 main 上合并功能，且 apps/vscode-molan/package.json 版本号已递增。
+# 发版前请已在 main 上合并功能，且 extension/package.json 版本号已递增。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-EXT_DIR="${ROOT}/apps/vscode-molan"
+EXT_DIR="${ROOT}/extension"
 DRY_RUN=0
 
 for arg in "$@"; do

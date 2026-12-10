@@ -11,4 +11,4 @@
 
 功能统计只在编辑器打开了「使用情况」遥测时发送，内容是功能名，不含路径和正文。设置项 `molan.usageTelemetry` 可单独关掉。  
 
-源码一期仍在 DesignWeave 的 `apps/vscode-molan`。
+源码一期仍在 DesignWeave 的 `apps`。

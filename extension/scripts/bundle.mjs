@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { ensureZod } from "./ensure-deps.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = join(root, "..", "..");
+const repoRoot = join(root, "..");
 const watch = process.argv.includes("--watch");
 
 function loadEsbuild() {

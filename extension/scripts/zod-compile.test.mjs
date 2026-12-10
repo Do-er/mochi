@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = join(root, "..", "..");
+const repoRoot = join(root, "..");
 const protocol = join(repoRoot, "packages", "molan-protocol");
 const hideDir = join("/tmp", "molan-zod-compile-test");
 const zodPaths = [

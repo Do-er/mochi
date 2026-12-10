@@ -35,13 +35,13 @@ jobs:
         with:
           name: 墨览 ${{ github.ref_name }}
           body_path: release-notes.md
-          files: apps/vscode-molan/molan-markdown-*.vsix
+          files: extension/molan-markdown-*.vsix
           make_latest: true
       - name: Upload vsix
         uses: actions/upload-artifact@v5
         with:
           name: molan-markdown-vsix
-          path: apps/vscode-molan/molan-markdown-*.vsix
+          path: extension/molan-markdown-*.vsix
       - name: Publish Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
@@ -50,7 +50,7 @@ jobs:
             echo "OVSX_PAT not set; skip Open VSX publish."
             exit 0
           fi
-          VSIX="$(ls -t apps/vscode-molan/molan-markdown-*.vsix | head -n 1)"
+          VSIX="$(ls -t extension/molan-markdown-*.vsix | head -n 1)"
           npx --yes ovsx publish "$VSIX" -p "$OVSX_PAT"
       - name: Reminder
         run: |

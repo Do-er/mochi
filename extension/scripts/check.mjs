@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = join(root, "..", "..");
+const repoRoot = join(root, "..");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const editor = pkg.contributes.customEditors[0];
 

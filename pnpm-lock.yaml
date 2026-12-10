@@ -8,14 +8,14 @@ importers:
 
   .: {}
 
-  apps/vscode-molan:
+  extension:
     dependencies:
       '@molan/host':
         specifier: workspace:*
-        version: link:../../packages/molan-host
+        version: link:../packages/molan-host
       '@molan/protocol':
         specifier: workspace:*
-        version: link:../../packages/molan-protocol
+        version: link:../packages/molan-protocol
       vditor:
         specifier: 3.10.9
         version: 3.10.9

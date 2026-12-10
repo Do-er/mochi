@@ -13,7 +13,7 @@
 |------|------|
 | `packages/**` | 协议 / 核心 / 宿主 |
 | `apps/studio/**` | 浏览器工作室 |
-| `apps/vscode-molan/**` | 扩展（勿提交 `.vsix`） |
+| `extension/**` | 扩展（勿提交 `.vsix`） |
 | `site/**` | 官网（`site/try` 多为 sync 生成） |
 | `docs/**`、`.github/**`、`scripts/**`、`bin/**`、根文档 | 门户与工具 |
 

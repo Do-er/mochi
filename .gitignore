@@ -7,8 +7,8 @@ node_modules/
 .vscode/
 .idea/
 /packages/**/dist/
-apps/vscode-molan/out/
-apps/vscode-molan/media/vditor/
+extension/out/
+extension/media/vditor/
 .cache/
 *.vsix
 .sync-cache/

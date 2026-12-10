@@ -42,8 +42,8 @@ for (const rel of [
   "docs/ai/START.md",
   "docs/ai/CHECKLIST.md",
   "docs/ai/PR_PLAYBOOK.md",
-  "apps/vscode-molan/package.json",
-  "apps/vscode-molan/test/fixtures/实例演示.md",
+  "extension/package.json",
+  "extension/test/fixtures/实例演示.md",
 ]) {
   if (!exists(rel)) errors.push(`missing required file: ${rel}`);
 }

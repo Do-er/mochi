@@ -52,10 +52,10 @@ pnpm molan:publish
 3. 本机或交给 Agent 发布：
 
 ```bash
-cd apps/vscode-molan
+cd extension
 pnpm compile
 # 有令牌后：
-npx @vscode/vsce publish --no-dependencies --baseContentUrl https://github.com/fengshihao/DesignWeave/blob/main/apps/vscode-molan --baseImagesUrl https://molan.guoyoutech.cn -p "$VSCE_PAT"
+npx @vscode/vsce publish --no-dependencies --baseContentUrl https://github.com/fengshihao/DesignWeave/blob/main/apps --baseImagesUrl https://molan.guoyoutech.cn -p "$VSCE_PAT"
 ```
 
 只打包不发布：

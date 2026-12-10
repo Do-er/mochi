@@ -79,7 +79,7 @@ packages/molan-protocol   @molan/protocol
 packages/molan-core       @molan/core
 packages/molan-host       @molan/host
 apps/studio               Browser studio
-apps/vscode-molan         VS Code / Cursor extension
+extension    VS Code / Cursor extension
 site/                     Website (GitHub Pages)
 ```
 

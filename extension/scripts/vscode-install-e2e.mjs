@@ -33,7 +33,7 @@ function packageVsix() {
       "package",
       "--no-dependencies",
       "--baseContentUrl",
-      "https://github.com/fengshihao/molan/blob/main/apps/vscode-molan",
+      "https://github.com/fengshihao/molan/blob/main/extension",
       "--baseImagesUrl",
       "https://fengshihao.github.io/molan",
     ],
