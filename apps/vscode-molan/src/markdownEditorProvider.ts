@@ -8,6 +8,7 @@ import {
   fileNameFromUri,
   getMolanLocalRoots,
   openRelativeLink,
+  readMolanFontConfig,
   savePrintableHtml,
 } from "./webviewHelpers.js";
 
@@ -144,6 +145,7 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       if (msg.type === "ready") {
         ready = true;
         sendInit();
+        void webviewPanel.webview.postMessage(readMolanFontConfig());
         return;
       }
       if (msg.type === "change") {
@@ -251,10 +253,16 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       }
     };
     watcher.onDidChange(() => { void reloadIfClean(); });
+    const cfgSub = vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration("molan")) {
+        void webviewPanel.webview.postMessage(readMolanFontConfig());
+      }
+    });
 
     webviewPanel.onDidDispose(() => {
       changeSub.dispose();
       watcher.dispose();
+      cfgSub.dispose();
       this.panels.delete(key);
     });
   }

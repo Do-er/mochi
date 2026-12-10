@@ -82,6 +82,21 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "在编辑器允许「使用情况」遥测时，向墨览发送匿名功能事件（激活、打开、编辑、大纲、查找、格式、表格、流程图、公式、纸面）。不包含文件路径和正文。关闭后不再发送。"
+        },
+        "molan.fontFamily": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "正文字体（支持本地已安装字体，如 `\"LXGW WenKai\", \"PingFang SC\"`）。留空则默认跟随 IDE 字体生态（`--vscode-font-family` / `--vscode-editor-font-family`）。"
+        },
+        "molan.headingFontFamily": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "标题字体（支持本地已安装字体）。留空则跟随正文/IDE 字体。"
+        },
+        "molan.monoFontFamily": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "代码块与行内代码等宽字体（支持本地已安装字体）。留空则默认跟随 IDE 编辑器等宽字体（`--vscode-editor-font-family`）。"
         }
       }
     },

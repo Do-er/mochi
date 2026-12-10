@@ -85,7 +85,7 @@
       || "").toLowerCase();
     let dark = scheme.includes("dark");
     if (!scheme) {
-      dark = themeName === "night" || themeName === "hack" || themeName === "slate";
+      dark = themeName === "night" || themeName === "hack" || themeName === "slate" || themeName === "nord-dark";
     }
     const c = diagramPaperColors();
     return {

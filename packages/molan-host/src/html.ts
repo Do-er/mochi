@@ -141,6 +141,12 @@ const THEME_PREFS = `
                 <button type="button" role="radio" data-theme="cinnabar" title="朱砂 · 赭石纸面" aria-label="朱砂" aria-checked="false">
                   <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
                 </button>
+                <button type="button" role="radio" data-theme="nord-dark" title="Nord Dark · 极夜北冰" aria-label="Nord Dark" aria-checked="false">
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                </button>
+                <button type="button" role="radio" data-theme="nord-light" title="Nord Light · 极昼雪原" aria-label="Nord Light" aria-checked="false">
+                  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
+                </button>
               </div>
             </div>
           </div>`;

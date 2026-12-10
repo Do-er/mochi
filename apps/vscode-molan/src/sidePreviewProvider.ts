@@ -8,6 +8,7 @@ import {
   getMolanLocalRoots,
   isMarkdownUri,
   openRelativeLink,
+  readMolanFontConfig,
   savePrintableHtml,
 } from "./webviewHelpers.js";
 
@@ -108,6 +109,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
       if (msg.type === "ready") {
         this.ready = true;
         await this.pushContent("init");
+        void webviewView.webview.postMessage(readMolanFontConfig());
         return;
       }
       if (msg.type === "usage") {
@@ -147,6 +149,11 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
         void this.sync(this.currentUri ?? getActiveMarkdownUri());
       }
     });
+    const cfgSub = vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration("molan")) {
+        void webviewView.webview.postMessage(readMolanFontConfig());
+      }
+    });
 
     webviewView.onDidDispose(() => {
       if (this.updateTimer) {
@@ -155,6 +162,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
       }
       msgSub.dispose();
       visSub.dispose();
+      cfgSub.dispose();
       this.view = undefined;
       this.ready = false;
       this.currentDirKey = "";

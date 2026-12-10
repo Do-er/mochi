@@ -354,6 +354,18 @@ function bootVscodeBridge() {
     }
     if (msg.type === "openFeedback") {
       feedback.open();
+      return;
+    }
+    if (msg.type === "setFonts") {
+      const root = document.documentElement.style;
+      const applyVar = (name: string, val: unknown) => {
+        const s = typeof val === "string" ? val.trim() : "";
+        if (s) root.setProperty(name, s);
+        else root.removeProperty(name);
+      };
+      applyVar("--molan-ide-font", msg.fontFamily);
+      applyVar("--molan-ide-heading-font", msg.headingFontFamily);
+      applyVar("--molan-ide-mono-font", msg.monoFontFamily);
     }
   });
 

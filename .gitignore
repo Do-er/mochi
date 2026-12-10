@@ -12,3 +12,4 @@ apps/vscode-molan/media/vditor/
 .cache/
 *.vsix
 .sync-cache/
+TMP*

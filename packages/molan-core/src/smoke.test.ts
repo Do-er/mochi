@@ -307,6 +307,7 @@ test("molan-editor.js 导出 MolanEditor.create", () => {
   assert.match(src, /data-type-font/);
   assert.match(src, /type-row-fonts/);
   assert.match(src, /function scheduleTypeFontPreviews/);
+  assert.match(src, /addEventListener\("wheel"/);
   assert.doesNotMatch(src, /function afterTypeMenuOpened/);
   assert.doesNotMatch(src, /TYPE_FONT_ORDER\.forEach\(loadReaderFont\)/);
   assert.doesNotMatch(src, /editModeBtn/);
@@ -314,7 +315,7 @@ test("molan-editor.js 导出 MolanEditor.create", () => {
 
 test("molan.css 含七主题变量", () => {
   const css = readFileSync(join(root, "src", "molan.css"), "utf8");
-  for (const theme of ["night", "hack", "rose", "xuan", "slate", "mist", "cinnabar"]) {
+  for (const theme of ["night", "hack", "rose", "xuan", "slate", "mist", "cinnabar", "nord-dark", "nord-light"]) {
     assert.match(css, new RegExp(`data-theme="${theme}"|\\[data-theme=${theme}\\]`));
   }
   assert.match(css, /\.theme-tweak/);

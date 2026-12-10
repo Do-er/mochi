@@ -1,8 +1,18 @@
 import { z } from "zod";
 import type { DocFocus } from "./docFocus.js";
 
-/** 四款纸面主题 */
-export const MolanThemeSchema = z.enum(["night", "hack", "rose", "xuan"]);
+/** 纸面主题 */
+export const MolanThemeSchema = z.enum([
+  "night",
+  "hack",
+  "rose",
+  "xuan",
+  "slate",
+  "mist",
+  "cinnabar",
+  "nord-dark",
+  "nord-light",
+]);
 export type MolanTheme = z.infer<typeof MolanThemeSchema>;
 
 /** 宿主向 iframe/webview 查询编辑器快照 */
@@ -85,6 +95,12 @@ export const HostToFrameMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("clearSelection") }),
   z.object({ type: z.literal("expandSection") }),
   z.object({ type: z.literal("openFeedback") }),
+  z.object({
+    type: z.literal("setFonts"),
+    fontFamily: z.string().optional(),
+    headingFontFamily: z.string().optional(),
+    monoFontFamily: z.string().optional(),
+  }),
   z.object({
     type: z.literal("pastedImage"),
     requestId: z.number(),

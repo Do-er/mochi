@@ -6,15 +6,24 @@
     gap: 0.65,
     tracking: 0,
     font: "theme",
+    customFont: "",
   };
   const TYPE_RANGES = {
-    size: { min: 0.85, max: 1.5, step: 0.01 },
+    size: { min: 0.75, max: 2.0, step: 0.01 },
     leading: { min: 1.3, max: 2.2, step: 0.02 },
     gap: { min: 0.25, max: 1.4, step: 0.05 },
     tracking: { min: -0.03, max: 0.12, step: 0.005 },
   };
   const TYPE_FONTS = {
     theme: null,
+    ide: {
+      ui: 'var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif))',
+      display: 'var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif))',
+    },
+    custom: {
+      ui: "var(--font-ui)",
+      display: "var(--font-display)",
+    },
     sans: {
       ui: '"PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif',
       display: '"PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif',
@@ -67,12 +76,14 @@
     },
   };
   const TYPE_FONT_ORDER = [
-    "theme", "sans", "serif", "fang", "kai",
+    "theme", "ide", "custom", "sans", "serif", "fang", "kai",
     "notoSans", "notoSerif", "xiaowei", "mashan",
     "cormorant", "plex", "mono",
   ];
   const TYPE_FONT_I18N = {
     theme: "typeFontTheme",
+    ide: "typeFontIde",
+    custom: "typeFontLocal",
     sans: "typeFontSans",
     serif: "typeFontSerif",
     fang: "typeFontFang",
@@ -106,6 +117,31 @@
     return Object.prototype.hasOwnProperty.call(TYPE_FONTS, id) ? id : TYPE_DEFAULTS.font;
   }
 
+  const LOCAL_FONT_SUGGESTIONS = [
+    "LXGW WenKai",
+    "霞鹜文楷",
+    "PingFang SC",
+    "Microsoft YaHei",
+    "Sarasa Gothic SC",
+    "Maple Mono",
+    "JetBrains Mono",
+    "Fira Code",
+    "Cascadia Code",
+    "Source Han Sans SC",
+    "Source Han Serif SC",
+    "Noto Sans SC",
+    "Noto Serif SC",
+  ];
+
+  function formatCustomFontStack(raw) {
+    const trimmed = String(raw || "").trim();
+    if (!trimmed) return "";
+    if (trimmed.includes(",") || trimmed.startsWith('"') || trimmed.startsWith("'")) {
+      return `${trimmed}, var(--font-ui)`;
+    }
+    return `"${trimmed.replace(/"/g, '\\"')}", var(--font-ui)`;
+  }
+
   function readStoredType() {
     try {
       const raw = JSON.parse(localStorage.getItem(TYPE_KEY) || "null");
@@ -116,6 +152,7 @@
         gap: clampType("gap", raw.gap ?? TYPE_DEFAULTS.gap),
         tracking: clampType("tracking", raw.tracking ?? TYPE_DEFAULTS.tracking),
         font: normalizeTypeFont(raw.font ?? TYPE_DEFAULTS.font),
+        customFont: typeof raw.customFont === "string" ? raw.customFont.trim() : "",
       };
     } catch (_) {
       return { ...TYPE_DEFAULTS };
@@ -169,6 +206,17 @@
     root.setProperty("--reader-leading", String(values.leading));
     root.setProperty("--reader-gap", `${values.gap}em`);
     root.setProperty("--reader-tracking", `${values.tracking}em`);
+    if (values.font === "custom") {
+      const stack = formatCustomFontStack(values.customFont);
+      if (stack) {
+        root.setProperty("--reader-font", stack);
+        root.setProperty("--reader-heading", stack);
+      } else {
+        root.removeProperty("--reader-font");
+        root.removeProperty("--reader-heading");
+      }
+      return;
+    }
     const preset = TYPE_FONTS[values.font];
     if (preset) {
       root.setProperty("--reader-font", preset.ui);
@@ -204,6 +252,9 @@
   }
 
   function typeFontLabel(id) {
+    if (id === "custom" && typeState.values.customFont) {
+      return typeState.values.customFont;
+    }
     const key = TYPE_FONT_I18N[normalizeTypeFont(id)];
     return key ? t(key) : id;
   }
@@ -254,11 +305,44 @@
     const ids = TYPE_FONT_ORDER.filter((id) => Object.prototype.hasOwnProperty.call(TYPE_FONTS, id));
     const existing = Array.from(box.querySelectorAll("[data-type-font]"), (el) => el.getAttribute("data-type-font"));
     if (existing.join() !== ids.join()) {
-      box.innerHTML = ids.map((id) => {
+      const buttonsHtml = ids.map((id) => {
         const key = TYPE_FONT_I18N[id];
         const label = key ? t(key) : id;
         return `<button type="button" role="radio" data-type-font="${id}" aria-checked="false">${label}</button>`;
       }).join("");
+      const optionsHtml = LOCAL_FONT_SUGGESTIONS.map((name) => `<option value="${name}"></option>`).join("");
+      box.innerHTML = `${buttonsHtml}
+        <div class="type-font-custom">
+          <input type="text" id="typeCustomFontInput" list="molanLocalFonts" placeholder="${t("typeFontLocalPlaceholder")}" aria-label="${t("typeFontLocal")}" />
+          <datalist id="molanLocalFonts">${optionsHtml}</datalist>
+          <button type="button" id="typeCustomFontApply">${t("typeFontLocal")}</button>
+        </div>`;
+      const input = box.querySelector("#typeCustomFontInput");
+      const applyBtn = box.querySelector("#typeCustomFontApply");
+      const commitCustomFont = () => {
+        if (!input) return;
+        const val = input.value.trim();
+        typeState.values.customFont = val;
+        if (val) setTypeFont("custom");
+        else {
+          persistType();
+          if (typeState.values.font === "custom") setTypeFont("theme");
+        }
+      };
+      applyBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        commitCustomFont();
+      });
+      input?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitCustomFont();
+        }
+      });
+    }
+    const input = box.querySelector("#typeCustomFontInput");
+    if (input && document.activeElement !== input) {
+      input.value = typeState.values.customFont || "";
     }
     paintTypeFontFaces(box);
   }
@@ -558,4 +642,12 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeType();
     });
+    document.addEventListener("wheel", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (!e.deltaY) return;
+      if (e.target?.closest?.("#lightbox, .molan-mermaid-editor")) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.04 : -0.04;
+      setTypeValue("size", typeState.values.size + delta, true);
+    }, { passive: false });
   }

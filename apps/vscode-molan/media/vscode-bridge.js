@@ -11178,7 +11178,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var AGUI_TYPE_SET = new Set(AGUI_EVENT_TYPES);
 
   // ../molan-protocol/dist/index.js
-  var MolanThemeSchema = external_exports.enum(["night", "hack", "rose", "xuan"]);
+  var MolanThemeSchema = external_exports.enum([
+    "night",
+    "hack",
+    "rose",
+    "xuan",
+    "slate",
+    "mist",
+    "cinnabar",
+    "nord-dark",
+    "nord-light"
+  ]);
   var MolanStateSchema = external_exports.object({
     value: external_exports.string(),
     dirty: external_exports.boolean(),
@@ -11214,6 +11224,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     external_exports.object({ type: external_exports.literal("clearSelection") }),
     external_exports.object({ type: external_exports.literal("expandSection") }),
     external_exports.object({ type: external_exports.literal("openFeedback") }),
+    external_exports.object({
+      type: external_exports.literal("setFonts"),
+      fontFamily: external_exports.string().optional(),
+      headingFontFamily: external_exports.string().optional(),
+      monoFontFamily: external_exports.string().optional()
+    }),
     external_exports.object({
       type: external_exports.literal("pastedImage"),
       requestId: external_exports.number(),
@@ -12036,6 +12052,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       if (msg.type === "openFeedback") {
         feedback.open();
+        return;
+      }
+      if (msg.type === "setFonts") {
+        const root = document.documentElement.style;
+        const applyVar = (name, val) => {
+          const s = typeof val === "string" ? val.trim() : "";
+          if (s) root.setProperty(name, s);
+          else root.removeProperty(name);
+        };
+        applyVar("--molan-ide-font", msg.fontFamily);
+        applyVar("--molan-ide-heading-font", msg.headingFontFamily);
+        applyVar("--molan-ide-mono-font", msg.monoFontFamily);
       }
     });
     document.getElementById("copyBtn")?.addEventListener("click", async () => {

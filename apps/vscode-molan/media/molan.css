@@ -436,6 +436,146 @@
       --scroll-thumb: rgba(58, 36, 24, 0.22);
     }
 
+    /* Nord Dark：极夜北冰，源自 Obsidian Nord */
+    html[data-theme="nord-dark"] {
+      color-scheme: dark;
+      --nord-red: #bf616a;
+      --nord-orange: #d08770;
+      --nord-yellow: #ebcb8b;
+      --nord-green: #a3be8c;
+      --nord-purple: #b48ead;
+      --nord-frost0: #8fbcbb;
+      --nord-frost1: #88c0d0;
+      --nord-frost2: #81a1c1;
+      --nord-frost3: #5e81ac;
+      --ink: #eceff4;
+      --ink-soft: #e5e9f0;
+      --ink-muted: #d8dee9;
+      --paper: #2e3440;
+      --paper-deep: #3b4252;
+      --paper-lift: #434c5e;
+      --sidebar: #252a34;
+      --sidebar-lift: #2e3440;
+      --sidebar-edge: #434c5e;
+      --accent: #bf616a;
+      --accent-soft: #d08770;
+      --accent-deep: #a54e57;
+      --accent-glow: rgba(191, 97, 106, 0.3);
+      --moss: #a3be8c;
+      --danger: #bf616a;
+      --shadow: 0 24px 60px rgba(15, 18, 24, 0.45);
+      --font-display: var(--font-ui);
+      --code-bg: #3b4252;
+      --code-fg: #eceff4;
+      --sidebar-fg: #eceff4;
+      --sidebar-fg-dim: rgba(236, 239, 244, 0.6);
+      --sidebar-fg-mute: rgba(236, 239, 244, 0.42);
+      --sidebar-line: rgba(216, 222, 233, 0.1);
+      --sidebar-fill: rgba(216, 222, 233, 0.06);
+      --sidebar-fill-strong: rgba(216, 222, 233, 0.12);
+      --sidebar-search-bg: rgba(0, 0, 0, 0.25);
+      --sidebar-active-bg: rgba(191, 97, 106, 0.18);
+      --sidebar-active-border: rgba(191, 97, 106, 0.36);
+      --on-accent: #eceff4;
+      --link: #b48ead;
+      --strong: #ebcb8b;
+      --inline-code: #88c0d0;
+      --hairline: rgba(216, 222, 233, 0.1);
+      --hairline-strong: rgba(216, 222, 233, 0.18);
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.09);
+      --surface-solid: #3b4252;
+      --header-bg: linear-gradient(180deg, rgba(59, 66, 82, 0.96), rgba(46, 52, 64, 0.85));
+      --toolbar-bg: rgba(46, 52, 64, 0.96);
+      --toolbar-fg: #d8dee9;
+      --status-bg: rgba(46, 52, 64, 0.92);
+      --page-glow-1: rgba(136, 192, 208, 0.1);
+      --page-glow-2: rgba(191, 97, 106, 0.08);
+      --page-wash: #292e39;
+      --page-wash-end: #242933;
+      --noise-opacity: 0.18;
+      --noise-blend: overlay;
+      --table-bg: #2e3440;
+      --table-line: #3b4252;
+      --table-stripe: hsl(220, 16%, 20%);
+      --blockquote-tint: rgba(129, 161, 193, 0.1);
+      --row-hover: #4c566a;
+      --diagram-card: #3b4252;
+      --code-border: rgba(216, 222, 233, 0.14);
+      --lightbox-dim: rgba(15, 18, 24, 0.8);
+      --scroll-thumb: rgba(216, 222, 233, 0.24);
+    }
+
+    /* Nord Light：极昼雪原，源自 Obsidian Nord */
+    html[data-theme="nord-light"] {
+      color-scheme: light;
+      --nord-red: #bf616a;
+      --nord-orange: #d08770;
+      --nord-yellow: #ebcb8b;
+      --nord-green: #a3be8c;
+      --nord-purple: #b48ead;
+      --nord-frost0: #8fbcbb;
+      --nord-frost1: #88c0d0;
+      --nord-frost2: #81a1c1;
+      --nord-frost3: #5e81ac;
+      --ink: #434c5e;
+      --ink-soft: #3b4252;
+      --ink-muted: #2e3440;
+      --paper: #ffffff;
+      --paper-deep: #eceff4;
+      --paper-lift: #ffffff;
+      --sidebar: #2e3440;
+      --sidebar-lift: #3b4252;
+      --sidebar-edge: #434c5e;
+      --accent: #bf616a;
+      --accent-soft: #d08770;
+      --accent-deep: #a54e57;
+      --accent-glow: rgba(191, 97, 106, 0.22);
+      --moss: #a3be8c;
+      --danger: #bf616a;
+      --shadow: 0 24px 60px rgba(46, 52, 64, 0.1);
+      --font-display: var(--font-ui);
+      --code-bg: #eceff4;
+      --code-fg: #2e3440;
+      --sidebar-fg: #eceff4;
+      --sidebar-fg-dim: rgba(236, 239, 244, 0.62);
+      --sidebar-fg-mute: rgba(236, 239, 244, 0.42);
+      --sidebar-line: rgba(255, 255, 255, 0.08);
+      --sidebar-fill: rgba(255, 255, 255, 0.06);
+      --sidebar-fill-strong: rgba(255, 255, 255, 0.12);
+      --sidebar-search-bg: rgba(0, 0, 0, 0.18);
+      --sidebar-active-bg: rgba(191, 97, 106, 0.16);
+      --sidebar-active-border: rgba(191, 97, 106, 0.34);
+      --on-accent: #ffffff;
+      --link: #b48ead;
+      --strong: #a3be8c;
+      --inline-code: #88c0d0;
+      --hairline: rgba(46, 52, 64, 0.08);
+      --hairline-strong: rgba(46, 52, 64, 0.14);
+      --surface: rgba(236, 239, 244, 0.6);
+      --surface-hover: rgba(229, 233, 240, 0.9);
+      --surface-solid: #ffffff;
+      --header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(236, 239, 244, 0.8));
+      --toolbar-bg: rgba(255, 255, 255, 0.96);
+      --toolbar-fg: #3b4252;
+      --status-bg: rgba(236, 239, 244, 0.9);
+      --page-glow-1: rgba(136, 192, 208, 0.12);
+      --page-glow-2: rgba(191, 97, 106, 0.08);
+      --page-wash: #eceff4;
+      --page-wash-end: #e5e9f0;
+      --noise-opacity: 0.14;
+      --noise-blend: multiply;
+      --table-bg: #ffffff;
+      --table-line: #eceff4;
+      --table-stripe: rgba(236, 239, 244, 0.4);
+      --blockquote-tint: rgba(129, 161, 193, 0.1);
+      --row-hover: #81a1c1;
+      --diagram-card: #eceff4;
+      --code-border: rgba(46, 52, 64, 0.12);
+      --lightbox-dim: rgba(46, 52, 64, 0.72);
+      --scroll-thumb: rgba(46, 52, 64, 0.22);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
@@ -854,6 +994,8 @@
     .theme-switch [data-theme="slate"] .theme-fill { fill: #6b9fd4; }
     .theme-switch [data-theme="mist"] .theme-fill { fill: #c5ced8; }
     .theme-switch [data-theme="cinnabar"] .theme-fill { fill: #c23b22; }
+    .theme-switch [data-theme="nord-dark"] .theme-fill { fill: #5e81ac; }
+    .theme-switch [data-theme="nord-light"] .theme-fill { fill: #d8dee9; }
 
     .theme-tweak {
       margin-top: 14px;
@@ -2052,6 +2194,24 @@
       color: #fff8f6;
     }
 
+    html[data-theme="nord-dark"] ::highlight(molan-find) {
+      background-color: rgba(191, 97, 106, 0.35);
+    }
+
+    html[data-theme="nord-dark"] ::highlight(molan-find-current) {
+      background-color: #88c0d0;
+      color: #2e3440;
+    }
+
+    html[data-theme="nord-light"] ::highlight(molan-find) {
+      background-color: rgba(191, 97, 106, 0.3);
+    }
+
+    html[data-theme="nord-light"] ::highlight(molan-find-current) {
+      background-color: #ebcb8b;
+      color: #2e3440;
+    }
+
     body.molan-host-vscode .molan-find-bar {
       top: 8px;
       right: 14px;
@@ -2384,6 +2544,39 @@
     .type-fonts button:focus-visible {
       outline: 2px solid var(--accent-glow);
       outline-offset: 1px;
+    }
+
+    .type-font-custom {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .type-font-custom input {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 6px 8px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 7px;
+      background: var(--paper-lift);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .type-font-custom input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .type-font-custom button {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      text-align: center;
+      font-size: 0.76rem;
     }
 
     .type-menu input[type="range"] {
@@ -4485,6 +4678,9 @@
     html.molan-host-vscode,
     body.molan-host-vscode {
       background: var(--paper);
+      --font-ui: var(--molan-ide-font, var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif)));
+      --font-display: var(--molan-ide-heading-font, var(--molan-ide-font, var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif))));
+      --font-mono: var(--molan-ide-mono-font, var(--vscode-editor-font-family, "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace));
     }
 
     body.molan-host-vscode::before { opacity: 0.22; }
@@ -4663,6 +4859,169 @@
     html[data-theme="rose"] .vditor-reset h1,
     html[data-theme="rose"] .vditor-reset h2 {
       font-weight: 600;
+    }
+
+    /* Nord Dark & Nord Light：保留 theme.css 的彩色分级标题、粗斜体高亮与语义着色（预览态 + 编辑态） */
+    html[data-theme="nord-dark"] .molan-preview h1,
+    html[data-theme="nord-dark"] .vditor-reset h1,
+    html[data-theme="nord-light"] .molan-preview h1,
+    html[data-theme="nord-light"] .vditor-reset h1 {
+      color: var(--nord-red) !important;
+      font-weight: 600 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview h2,
+    html[data-theme="nord-dark"] .vditor-reset h2,
+    html[data-theme="nord-light"] .molan-preview h2,
+    html[data-theme="nord-light"] .vditor-reset h2 {
+      color: var(--nord-yellow) !important;
+      font-weight: 600 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview h3,
+    html[data-theme="nord-dark"] .vditor-reset h3,
+    html[data-theme="nord-light"] .molan-preview h3,
+    html[data-theme="nord-light"] .vditor-reset h3 {
+      color: var(--nord-green) !important;
+      font-weight: 600 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview h4,
+    html[data-theme="nord-dark"] .vditor-reset h4,
+    html[data-theme="nord-light"] .molan-preview h4,
+    html[data-theme="nord-light"] .vditor-reset h4 {
+      color: var(--nord-purple) !important;
+      font-weight: 600 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview h5,
+    html[data-theme="nord-dark"] .vditor-reset h5,
+    html[data-theme="nord-light"] .molan-preview h5,
+    html[data-theme="nord-light"] .vditor-reset h5 {
+      color: var(--nord-frost0) !important;
+      font-weight: 600 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview h6,
+    html[data-theme="nord-dark"] .vditor-reset h6,
+    html[data-theme="nord-light"] .molan-preview h6,
+    html[data-theme="nord-light"] .vditor-reset h6 {
+      color: var(--nord-frost2) !important;
+      font-weight: 600 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview strong,
+    html[data-theme="nord-dark"] .molan-preview em,
+    html[data-theme="nord-dark"] .vditor-reset strong,
+    html[data-theme="nord-dark"] .vditor-reset em {
+      color: var(--nord-yellow) !important;
+    }
+
+    html[data-theme="nord-light"] .molan-preview strong,
+    html[data-theme="nord-light"] .molan-preview em,
+    html[data-theme="nord-light"] .vditor-reset strong,
+    html[data-theme="nord-light"] .vditor-reset em {
+      color: var(--nord-green) !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview strong,
+    html[data-theme="nord-dark"] .vditor-reset strong,
+    html[data-theme="nord-light"] .molan-preview strong,
+    html[data-theme="nord-light"] .vditor-reset strong {
+      font-weight: 600 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview a,
+    html[data-theme="nord-dark"] .vditor-reset a,
+    html[data-theme="nord-light"] .molan-preview a,
+    html[data-theme="nord-light"] .vditor-reset a {
+      color: var(--nord-purple) !important;
+      text-decoration: none;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview a:hover,
+    html[data-theme="nord-dark"] .vditor-reset a:hover,
+    html[data-theme="nord-light"] .molan-preview a:hover,
+    html[data-theme="nord-light"] .vditor-reset a:hover {
+      color: var(--nord-frost2) !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview mark,
+    html[data-theme="nord-dark"] .vditor-reset mark {
+      background-color: var(--nord-frost1) !important;
+      color: #2e3440 !important;
+    }
+
+    html[data-theme="nord-light"] .molan-preview mark,
+    html[data-theme="nord-light"] .vditor-reset mark {
+      background-color: var(--nord-yellow) !important;
+      color: #2e3440 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview mark a,
+    html[data-theme="nord-dark"] .vditor-reset mark a,
+    html[data-theme="nord-light"] .molan-preview mark a,
+    html[data-theme="nord-light"] .vditor-reset mark a {
+      color: var(--nord-red) !important;
+      font-weight: 600 !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview :not(pre) > code,
+    html[data-theme="nord-dark"] .vditor-reset :not(pre) > code,
+    html[data-theme="nord-light"] .molan-preview :not(pre) > code,
+    html[data-theme="nord-light"] .vditor-reset :not(pre) > code {
+      background: var(--code-bg) !important;
+      color: var(--nord-frost1) !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview th,
+    html[data-theme="nord-dark"] .vditor-reset th {
+      background: hsl(220, 16%, 16%) !important;
+      color: var(--ink) !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview tbody tr:nth-child(odd) td,
+    html[data-theme="nord-dark"] .vditor-reset tbody tr:nth-child(odd) td {
+      background: hsl(220, 16%, 24%) !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview tbody tr:nth-child(even) td,
+    html[data-theme="nord-dark"] .vditor-reset tbody tr:nth-child(even) td {
+      background: hsl(220, 16%, 20%) !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview tbody tr:hover td,
+    html[data-theme="nord-dark"] .vditor-reset tbody tr:hover td {
+      background: #4c566a !important;
+    }
+
+    html[data-theme="nord-light"] .molan-preview th,
+    html[data-theme="nord-light"] .vditor-reset th {
+      background: rgba(236, 239, 244, 0.2) !important;
+      color: var(--ink) !important;
+    }
+
+    html[data-theme="nord-light"] .molan-preview tbody tr:nth-child(odd) td,
+    html[data-theme="nord-light"] .vditor-reset tbody tr:nth-child(odd) td {
+      background: rgba(236, 239, 244, 0.8) !important;
+    }
+
+    html[data-theme="nord-light"] .molan-preview tbody tr:nth-child(even) td,
+    html[data-theme="nord-light"] .vditor-reset tbody tr:nth-child(even) td {
+      background: rgba(236, 239, 244, 0.4) !important;
+    }
+
+    html[data-theme="nord-light"] .molan-preview tbody tr:hover td,
+    html[data-theme="nord-light"] .vditor-reset tbody tr:hover td {
+      background: #81a1c1 !important;
+      color: #ffffff !important;
+    }
+
+    html[data-theme="nord-dark"] .molan-preview ::selection,
+    html[data-theme="nord-dark"] .vditor-reset ::selection,
+    html[data-theme="nord-light"] .molan-preview ::selection,
+    html[data-theme="nord-light"] .vditor-reset ::selection {
+      background: rgba(191, 97, 106, 0.45);
     }
 
     body.molan-host-vscode .welcome { display: none; }

@@ -1,5 +1,5 @@
   /* --- theme: 纸面主题、色调微调 UI、顶栏偏好、轻量预览 DOM --- */
-  const THEMES = ["xuan", "night", "hack", "rose", "slate", "mist", "cinnabar"];
+  const THEMES = ["xuan", "night", "hack", "rose", "slate", "mist", "cinnabar", "nord-dark", "nord-light"];
   const THEME_KEY = "molan-theme";
   const THEME_TWEAK_KEY = "molan-theme-tweak";
   const THEME_I18N = {
@@ -10,6 +10,8 @@
     slate: "themeSlate",
     mist: "themeMist",
     cinnabar: "themeCinnabar",
+    "nord-dark": "themeNordDark",
+    "nord-light": "themeNordLight",
   };
   const THEME_TITLE = {
     xuan: "themeXuanTitle",
@@ -19,6 +21,8 @@
     slate: "themeSlateTitle",
     mist: "themeMistTitle",
     cinnabar: "themeCinnabarTitle",
+    "nord-dark": "themeNordDarkTitle",
+    "nord-light": "themeNordLightTitle",
   };
   const THEME_FONTS = {
     night: "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500",
@@ -28,6 +32,8 @@
     slate: "family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500",
     mist: "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
     cinnabar: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
+    "nord-dark": "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
+    "nord-light": "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
   };
 
   const headerPrefsState = {
