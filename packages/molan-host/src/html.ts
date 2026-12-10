@@ -254,6 +254,7 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
 <body class="molan-host-vscode">
   <div class="app">
     <main class="main">
+      <button class="molan-header-dot" id="headerDot" type="button" title="显示工具栏" aria-label="显示工具栏"></button>
       <header class="reader-header">
         ${readerTitleBlock}
         <div class="reader-actions">

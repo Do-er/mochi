@@ -34,6 +34,7 @@ export function createBridgeCore(options: BridgeCoreOptions) {
   let currentFileName = "";
   let baseline = "";
   let editorIdleTimer = 0;
+  let lastReportedWords = -1;
 
   function syncModeButton() {
     const { modeBtn } = chrome;
@@ -60,8 +61,13 @@ export function createBridgeCore(options: BridgeCoreOptions) {
     }
 
     const text = value ?? (editorApi ? editorApi.getValue() : "");
+    const words = countWords(text);
     if (chrome.statusRight) {
-      chrome.statusRight.textContent = statusRightSuffix || `${countWords(text)} 字`;
+      chrome.statusRight.textContent = statusRightSuffix || `${words} 字`;
+    }
+    if (!statusRightSuffix && words !== lastReportedWords) {
+      lastReportedWords = words;
+      post({ type: "wordCount", count: words });
     }
 
     syncModeButton();

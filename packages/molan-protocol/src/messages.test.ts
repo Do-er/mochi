@@ -96,6 +96,11 @@ test("parseHostToFrameMessage / parseFrameToHostMessage 安全解析", () => {
   assert.equal(parseFrameToHostMessage({ type: "quickOpen" })?.type, "quickOpen");
   assert.equal(parseFrameToHostMessage({ type: "saveReadPosition", value: "b2o48" })?.value, "b2o48");
   assert.equal(parseFrameToHostMessage({ type: "saveReadPosition" }), null);
+  assert.deepEqual(parseFrameToHostMessage({ type: "wordCount", count: 128 }), {
+    type: "wordCount",
+    count: 128,
+  });
+  assert.equal(parseFrameToHostMessage({ type: "wordCount", count: -1 }), null);
   assert.equal(
     parseFrameToHostMessage({ type: "savePastedImage", requestId: 2, mime: "image/png", data: "abc" })
       ?.type,

@@ -42,10 +42,11 @@ function mockEditor(value = "# hello"): EditorApi {
 test("createBridgeCore applyHostContent 同步 baseline 与 chrome", async () => {
   const readerTitle = mockEl("readerTitle");
   const statusRight = mockEl("statusRight");
+  const posted: FrameToHostMessage[] = [];
 
   const bridge = createBridgeCore({
     chrome: { readerTitle, statusRight },
-    post: () => {},
+    post: (msg) => posted.push(msg),
     toast: () => {},
     countWords: (t) => t.length,
     ensureEditor: async () => mockEditor("初始"),
@@ -61,6 +62,7 @@ test("createBridgeCore applyHostContent 同步 baseline 与 chrome", async () =>
   assert.equal(readerTitle.textContent, "demo");
   assert.match(String(statusRight.textContent), /字/);
   assert.equal(bridge.getBaseline(), "# 标题\n\n正文");
+  assert.deepEqual(posted, [{ type: "wordCount", count: 8 }]);
 });
 
 test("createBridgeCore 把 keepScroll 交给编辑器", async () => {

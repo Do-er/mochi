@@ -461,6 +461,78 @@ function bootVscodeBridge() {
     }
   });
 
+  function initFloatingHeader() {
+    if (!document.body.classList.contains("molan-host-vscode")) return;
+    const main = document.querySelector(".main");
+    const header = document.querySelector(".reader-header");
+    const dot = document.getElementById("headerDot");
+    if (!main || !header) return;
+
+    let closeTimer = 0;
+    let pointerInTopZone = false;
+
+    const hasOpenMenu = () =>
+      ["typeMenu", "headerPrefsMenu", "exportMenu"].some((id) => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.hidden);
+      });
+
+    const isPinned = () =>
+      header.classList.contains("is-finding") ||
+      Boolean(document.getElementById("outlineBtn")?.classList.contains("is-on")) ||
+      hasOpenMenu();
+
+    const openHeader = () => {
+      window.clearTimeout(closeTimer);
+      main.classList.add("is-header-open");
+    };
+
+    const scheduleClose = () => {
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => {
+        if (pointerInTopZone || isPinned()) return;
+        main.classList.remove("is-header-open");
+      }, 420);
+    };
+
+    const syncPinnedState = () => {
+      if (isPinned()) {
+        openHeader();
+      } else if (!pointerInTopZone) {
+        scheduleClose();
+      }
+    };
+
+    document.addEventListener("mousemove", (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const inControls = Boolean(target?.closest(".reader-header, .molan-header-dot"));
+      pointerInTopZone = e.clientY <= 44 || inControls;
+      if (pointerInTopZone) {
+        openHeader();
+      } else {
+        scheduleClose();
+      }
+    });
+
+    document.addEventListener("mouseleave", () => {
+      pointerInTopZone = false;
+      scheduleClose();
+    });
+
+    dot?.addEventListener("mouseenter", openHeader);
+    dot?.addEventListener("click", openHeader);
+    dot?.addEventListener("focus", openHeader);
+
+    const observer = new MutationObserver(syncPinnedState);
+    observer.observe(header, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["class", "hidden"],
+    });
+  }
+
+  initFloatingHeader();
+
   vscode.postMessage({ type: "ready" });
 
   document.getElementById("editorWrap")?.addEventListener(

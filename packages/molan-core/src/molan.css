@@ -4613,6 +4613,10 @@
       }
     }
 
+    .molan-header-dot {
+      display: none;
+    }
+
     /* VSCode webview：无侧栏，铺满编辑器窗口 */
     html.molan-host-vscode,
     body.molan-host-vscode {
@@ -4638,34 +4642,130 @@
     }
 
     body.molan-host-vscode .reader-header {
-      min-height: 48px;
-      padding: 8px 16px;
+      position: absolute;
+      top: 10px;
+      left: 16px;
+      right: 16px;
+      z-index: 30;
+      min-height: 0;
+      padding: 0;
+      border-bottom: none;
+      background: transparent;
+      backdrop-filter: none;
       flex-direction: row;
       flex-wrap: nowrap;
       align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      overflow: visible;
     }
 
-    body.molan-host-vscode .reader-title .eyebrow {
+    body.molan-host-vscode .reader-title {
       display: none;
     }
 
-    body.molan-host-vscode .reader-title h2 {
-      font-size: 1.2rem;
+    body.molan-host-vscode .status-bar {
+      display: none;
     }
 
+    body.molan-host-vscode #feedbackBtn {
+      display: none;
+    }
+
+    body.molan-host-vscode .molan-header-dot {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      z-index: 29;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      transition: opacity 0.22s var(--ease), transform 0.24s var(--ease);
+    }
+
+    body.molan-host-vscode .molan-header-dot::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--ink) 26%, transparent);
+      transition: transform 0.22s var(--ease), background 0.22s var(--ease);
+    }
+
+    body.molan-host-vscode .molan-header-dot:hover::after,
+    body.molan-host-vscode .molan-header-dot:focus-visible::after {
+      background: color-mix(in srgb, var(--ink) 62%, transparent);
+      transform: scale(1.25);
+    }
+
+    body.molan-host-vscode .main.is-header-open .molan-header-dot,
+    body.molan-host-vscode .main:has(.reader-header.is-finding) .molan-header-dot {
+      opacity: 0;
+      transform: scale(0.5);
+      pointer-events: none;
+    }
+
+    body.molan-host-vscode .reader-header > .molan-outline-prefs,
     body.molan-host-vscode .reader-actions {
       position: relative;
       z-index: 1;
       flex-shrink: 0;
       overflow: visible;
+      border-radius: 999px;
+      padding: 3px;
+      background: color-mix(in srgb, var(--header-bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.22s var(--ease), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body.molan-host-vscode .reader-header {
-      overflow: visible;
+    body.molan-host-vscode .main.is-header-open .reader-header > .molan-outline-prefs,
+    body.molan-host-vscode .main.is-header-open .reader-actions,
+    body.molan-host-vscode .reader-header.is-finding .reader-actions {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
     }
 
-    body.molan-host-vscode #feedbackBtn {
-      margin-left: 2px;
+    body.molan-host-vscode .reader-header > .molan-outline-prefs .icon-btn,
+    body.molan-host-vscode .reader-actions .icon-btn {
+      width: 34px;
+      height: 34px;
+    }
+
+    body.molan-host-vscode .reader-header > .molan-outline-prefs .icon-btn svg,
+    body.molan-host-vscode .reader-actions .icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    body.molan-host-vscode .reader-actions .type-prefs {
+      margin-inline-start: 6px;
+    }
+
+    body.molan-host-vscode .reader-actions .type-prefs::before {
+      inset-inline-start: -4px;
+      top: 7px;
+      bottom: 7px;
+    }
+
+    body.molan-host-vscode .vditor-ir pre.vditor-reset,
+    body.molan-host-vscode .vditor-wysiwyg pre.vditor-reset,
+    body.molan-host-vscode .vditor-wysiwyg > .vditor-reset,
+    body.molan-host-vscode .vditor-sv .vditor-reset,
+    body.molan-host-vscode .vditor-preview .vditor-reset {
+      padding-top: 28px !important;
+      padding-bottom: 48px !important;
     }
 
     .molan-feedback {

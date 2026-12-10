@@ -102,6 +102,8 @@ export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("quickOpen") }),
   /** webview 滚动后上报当前阅读位置，宿主按文档持久化 */
   z.object({ type: z.literal("saveReadPosition"), value: z.string() }),
+  /** webview 上报当前字数统计，供宿主状态栏展示 */
+  z.object({ type: z.literal("wordCount"), count: z.number().int().nonnegative() }),
   z.object({
     type: z.literal("savePastedImage"),
     requestId: z.number(),

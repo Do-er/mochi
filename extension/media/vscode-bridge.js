@@ -11206,6 +11206,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     external_exports.object({ type: external_exports.literal("quickOpen") }),
     /** webview 滚动后上报当前阅读位置，宿主按文档持久化 */
     external_exports.object({ type: external_exports.literal("saveReadPosition"), value: external_exports.string() }),
+    /** webview 上报当前字数统计，供宿主状态栏展示 */
+    external_exports.object({ type: external_exports.literal("wordCount"), count: external_exports.number().int().nonnegative() }),
     external_exports.object({
       type: external_exports.literal("savePastedImage"),
       requestId: external_exports.number(),
@@ -11321,6 +11323,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     let currentFileName = "";
     let baseline = "";
     let editorIdleTimer = 0;
+    let lastReportedWords = -1;
     function syncModeButton() {
       const { modeBtn } = chrome;
       if (!modeBtn) return;
@@ -11343,8 +11346,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         chrome.statusLeft.textContent = currentFileName || "Mochi";
       }
       const text = value ?? (editorApi ? editorApi.getValue() : "");
+      const words = countWords(text);
       if (chrome.statusRight) {
-        chrome.statusRight.textContent = statusRightSuffix || `${countWords(text)} \u5B57`;
+        chrome.statusRight.textContent = statusRightSuffix || `${words} \u5B57`;
+      }
+      if (!statusRightSuffix && words !== lastReportedWords) {
+        lastReportedWords = words;
+        post({ type: "wordCount", count: words });
       }
       syncModeButton();
     }
@@ -11958,6 +11966,62 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         vscode.postMessage({ type: "quickOpen" });
       }
     });
+    function initFloatingHeader() {
+      if (!document.body.classList.contains("molan-host-vscode")) return;
+      const main = document.querySelector(".main");
+      const header = document.querySelector(".reader-header");
+      const dot = document.getElementById("headerDot");
+      if (!main || !header) return;
+      let closeTimer = 0;
+      let pointerInTopZone = false;
+      const hasOpenMenu = () => ["typeMenu", "headerPrefsMenu", "exportMenu"].some((id) => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.hidden);
+      });
+      const isPinned = () => header.classList.contains("is-finding") || Boolean(document.getElementById("outlineBtn")?.classList.contains("is-on")) || hasOpenMenu();
+      const openHeader = () => {
+        window.clearTimeout(closeTimer);
+        main.classList.add("is-header-open");
+      };
+      const scheduleClose = () => {
+        window.clearTimeout(closeTimer);
+        closeTimer = window.setTimeout(() => {
+          if (pointerInTopZone || isPinned()) return;
+          main.classList.remove("is-header-open");
+        }, 420);
+      };
+      const syncPinnedState = () => {
+        if (isPinned()) {
+          openHeader();
+        } else if (!pointerInTopZone) {
+          scheduleClose();
+        }
+      };
+      document.addEventListener("mousemove", (e) => {
+        const target = e.target instanceof Element ? e.target : null;
+        const inControls = Boolean(target?.closest(".reader-header, .molan-header-dot"));
+        pointerInTopZone = e.clientY <= 44 || inControls;
+        if (pointerInTopZone) {
+          openHeader();
+        } else {
+          scheduleClose();
+        }
+      });
+      document.addEventListener("mouseleave", () => {
+        pointerInTopZone = false;
+        scheduleClose();
+      });
+      dot?.addEventListener("mouseenter", openHeader);
+      dot?.addEventListener("click", openHeader);
+      dot?.addEventListener("focus", openHeader);
+      const observer = new MutationObserver(syncPinnedState);
+      observer.observe(header, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ["class", "hidden"]
+      });
+    }
+    initFloatingHeader();
     vscode.postMessage({ type: "ready" });
     document.getElementById("editorWrap")?.addEventListener(
       "click",

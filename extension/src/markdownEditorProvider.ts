@@ -61,11 +61,16 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
   readonly onDidChangeCustomDocument = this._onDidChangeCustomDocument.event;
 
   private readonly panels = new Map<string, vscode.WebviewPanel>();
+  private readonly wordCounts = new Map<string, number>();
+  private readonly statusBarItem: vscode.StatusBarItem | undefined;
   private readonly readPositionStore: ReadPositionStore;
 
   static register(context: vscode.ExtensionContext): vscode.Disposable {
     const provider = new MolanEditorProvider(context);
     MolanEditorProvider.instance = provider;
+    if (provider.statusBarItem) {
+      context.subscriptions.push(provider.statusBarItem);
+    }
     return vscode.window.registerCustomEditorProvider(
       MolanEditorProvider.viewType,
       provider,
@@ -102,6 +107,27 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
 
   constructor(private readonly context: vscode.ExtensionContext) {
     this.readPositionStore = new ReadPositionStore(context.workspaceState);
+    if (typeof vscode.window?.createStatusBarItem === "function") {
+      this.statusBarItem = vscode.window.createStatusBarItem(
+        vscode.StatusBarAlignment?.Right ?? 2,
+        100,
+      );
+      this.statusBarItem.tooltip = "Mochi Markdown 字数统计";
+    }
+  }
+
+  private syncStatusBar(): void {
+    if (!this.statusBarItem) return;
+    for (const [key, panel] of this.panels.entries()) {
+      if (!panel.active) continue;
+      const count = this.wordCounts.get(key);
+      if (count !== undefined) {
+        this.statusBarItem.text = `${count.toLocaleString()} 字`;
+        this.statusBarItem.show();
+        return;
+      }
+    }
+    this.statusBarItem.hide();
   }
 
   async openCustomDocument(
@@ -242,6 +268,11 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
         void this.readPositionStore.set(document.uri, msg.value);
         return;
       }
+      if (msg.type === "wordCount") {
+        this.wordCounts.set(key, msg.count);
+        this.syncStatusBar();
+        return;
+      }
       if (msg.type === "saveExport") {
         void savePrintableHtml(webviewPanel.webview, document.uri, msg);
         return;
@@ -309,11 +340,18 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       }
     });
 
+    const viewStateSub = webviewPanel.onDidChangeViewState(() => {
+      this.syncStatusBar();
+    });
+
     webviewPanel.onDidDispose(() => {
       changeSub.dispose();
+      viewStateSub.dispose();
       watcher.dispose();
       cfgSub.dispose();
       this.panels.delete(key);
+      this.wordCounts.delete(key);
+      this.syncStatusBar();
     });
   }
 
