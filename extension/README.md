@@ -1,49 +1,77 @@
 # Molan Markdown
 
-留一页纸给阅读，留一片白给写作。改动仍写回原文件。
+**留一页纸给阅读，留一片白给写作。**
 
-A page for reading, a margin for writing. Edits still go back to the file.
+*A page for reading, a margin for writing.*
 
-Una página para leer, un margen para escribir. Los cambios vuelven al archivo.
+Molan 把 Markdown 排成一页纸，放进 VS Code。
+
+打开 `.md`，纸已经铺好。标题、段落、引用，都落在该在的位置；公式、表格、流程图，安静地待在文中。所见即所得，想添一句，就添一句。
 
 ![Molan：留一页纸给阅读，留一片白给写作](https://raw.githubusercontent.com/Do-er/molan/main/extension/media/intro.gif)
 
+---
+
 ## 中文
 
-类 Typora 的所见即所得：纸面先出现，落笔时才见源码。`Cmd/Ctrl+S` 写回原文件；没改过就关掉，不会问是否保存。
+### 纸面
 
-- **纸面**：宣纸、墨夜（默认）、终端、胭脂、青石、薄雾、朱砂、Nord Dark、Nord Light；可在设置里微调亮度 / 对比 / 强调色
-- **排版**：预览可调字号、行距、段距、字距，记在本机
-- **内容**：表格（Tab 跳到下一格，最后一格再 Tab 加一行）、数学公式、任务列表、代码块；预览时悬停行首「+」可插入标题、列表、代码、表格等
-- **流程图**：Mermaid，可放大拖动、滚轮缩放，也可复制源码或图片
-- **导出**：PDF 或图片
-- **查找**：`Cmd/Ctrl+F`
-- **侧边栏预览**：左边改源码或看代码，右边纸面留在原地。点文档里的代码链接时，左边跳到那一行，右边不换
+九种纸面：宣纸、墨夜、终端、胭脂、青石、薄雾、朱砂，以及 Nord 的昼与夜。字号、行距、段距、字距都能调，调到顺眼为止。
+
+### 读长文
+
+标题、正文、引用、列表、代码块，按阅读的节奏排好。`Cmd/Ctrl+F` 查找替换，`Cmd/Ctrl+Shift+O` 拉出大纲；文内链接点得动，上次读到哪儿，下次接着读。
+
+### 改一处
+
+`Cmd/Ctrl+E` 在阅读与编辑之间切换。表格里按 `Tab` 走格，最后一格再按一次就多一行；任务列表在预览里直接勾选，Markdown 随之更新。
+
+### 图与式
+
+Mermaid 流程图可以放大、拖动、滚轮缩放，也能复制源码或图片。数学公式照常排版，长文里的推导不会散架。
+
+### 对照源码
+
+侧边栏预览把源码和纸面并排放。左边改，右边留在原处；点文档里的代码链接，只有左边跳过去。
+
+### 带走
+
+PDF、图片，或者一份可打印的 HTML。
+
+---
 
 ## English
 
-Typora-style WYSIWYG: the page comes first, the source appears when you write. `Cmd/Ctrl+S` writes back to the file. Close without edits and it will not ask to save.
+Molan sets Markdown as a page and puts it inside VS Code.
 
-- **Papers**: Xuan, Ink night (default), Terminal, Rouge, Slate, Mist, Cinnabar, Nord Dark, Nord Light; brightness / contrast / accent fine-tuning in settings
-- **Type**: size, line height, paragraph spacing, and letter spacing in preview; remembered on this machine
-- **Content**: tables (Tab moves to the next cell; Tab in the last cell adds a row), math, task lists, code blocks; hover the leading **+** in preview to insert headings, lists, code, tables
-- **Diagrams**: Mermaid, zoom and pan, copy source or image
-- **Export**: PDF or image
-- **Find**: `Cmd/Ctrl+F`
-- **Side preview**: source or code stays on the left, the paper preview stays on the right. A code link jumps the left editor to that line and leaves the preview where it was
+Open a `.md` and the paper is already laid out: headings, paragraphs, and quotes sit where they belong, while math, tables, and diagrams wait quietly in the text. WYSIWYG: add a sentence if you feel like it.
 
-## Español
+### Paper
 
-WYSIWYG al estilo Typora: primero la página, el código aparece al escribir. `Cmd/Ctrl+S` escribe el archivo original. Si no has cambiado nada, al cerrar no pregunta si guardar.
+Nine papers: Xuan, Ink Night, Terminal, Rouge, Slate, Mist, Cinnabar, and the two faces of Nord. Type size, line height, paragraph spacing, and letter spacing are all yours to tune.
 
-- **Papeles**: xuan, noche de tinta (predeterminado), terminal, carmín, pizarra, niebla, cinabrio, Nord Dark, Nord Light
-- **Texto**: tamaño, interlineado, espacio entre párrafos y letras en la vista previa; se recuerda en este equipo
-- **Contenido**: tablas (Tab pasa a la siguiente celda; Tab en la última añade una fila), fórmulas, listas de tareas, bloques de código; en la vista previa, el **+** a la izquierda inserta títulos, listas, código y tablas
-- **Diagramas**: Mermaid, ampliar y arrastrar, copiar código o imagen
-- **Exportar**: PDF o imagen
-- **Buscar**: `Cmd/Ctrl+F`
-- **Vista lateral**: el código queda a la izquierda y la vista de papel a la derecha. Un enlace a código salta a esa línea a la izquierda y la vista no se mueve
+### Long reads
 
-https://github.com/Do-er/molan
+Headings, body text, quotes, lists, and code blocks settle into a reading rhythm. `Cmd/Ctrl+F` finds and replaces; `Cmd/Ctrl+Shift+O` opens the outline. In-page links work, and your last reading position is waiting next time.
+
+### A single change
+
+`Cmd/Ctrl+E` toggles between reading and editing. In a table, `Tab` walks to the next cell, and one more `Tab` at the end adds a row. Tick tasks in the preview and the Markdown follows.
+
+### Diagrams and math
+
+Mermaid flowcharts zoom, pan, and copy as source or image. Math is typeset as it should be, so long derivations hold together.
+
+### Source alongside
+
+Side preview puts source and paper next to each other. Edit on the left; the right stays where it is. A code link moves only the left editor.
+
+### Take it with you
+
+PDF, an image, or a printable HTML file.
+
+---
+
+[GitHub](https://github.com/Do-er/molan) · 基于 [fengshihao/molan](https://github.com/fengshihao/molan)（MIT）的 fork，只留 VS Code 一端
 
 `.md` · `.markdown` · `.mdown` · `.mdx`

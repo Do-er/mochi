@@ -230,7 +230,6 @@ assert(
 );
 assert(readme.includes("留一页纸给阅读"), "store copy has Chinese");
 assert(readme.includes("A page for reading"), "store copy has English");
-assert(readme.includes("Una página para leer"), "store copy has Spanish");
 assert(readme.includes("所见即所得"), "store copy mentions WYSIWYG");
 assert(readme.includes("Mermaid"), "store copy mentions Mermaid");
 assert(readme.includes("字号"), "store copy mentions type size");
