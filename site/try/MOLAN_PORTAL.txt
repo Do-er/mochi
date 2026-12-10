@@ -1,1 +1,0 @@
-Synced from apps/studio. Edit the studio, then ./molan sync.

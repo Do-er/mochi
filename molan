@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-# molan CLI — open site / try / install / check
-set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
-exec node "$ROOT/bin/molan.mjs" "$@"
