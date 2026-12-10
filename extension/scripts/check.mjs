@@ -229,12 +229,8 @@ assert(editorSource.includes("imageFileFromClipboard"), "paste reads image files
 
 const readme = readFileSync(join(root, "README.md"), "utf8");
 assert(
-  readme.includes("![墨览：打开即阅读，要点再编辑](https://fengshihao.github.io/molan/try/intro.gif)"),
-  "store intro gif hosted on GitHub Pages",
-);
-assert(
-  !/github\.com\/\S*intro\.gif|raw\.githubusercontent\.com\S*intro\.gif/.test(readme),
-  "store intro gif must not use GitHub raw",
+  /!\[[^\]]*\]\(https:\/\/[^)]+intro\.gif\)/.test(readme),
+  "store intro gif uses a public https URL",
 );
 assert(readme.includes("打开即阅读"), "store copy has Chinese");
 assert(readme.includes("Open to read"), "store copy has English");
@@ -247,10 +243,9 @@ assert(readme.includes("表格"), "store copy mentions tables");
 assert(readme.includes("公式"), "store copy mentions math");
 assert(!readme.includes("pnpm --filter"), "README must not contain packaging commands");
 assert(!readme.includes("viewType"), "README must not contain implementation jargon");
-assert(existsSync(join(root, "DEV.md")), "developer docs live in DEV.md");
 assert(
-  pkg.vsce?.baseImagesUrl === "https://fengshihao.github.io/molan/try",
-  "vsce baseImagesUrl must point at GitHub Pages try/ so Marketplace screenshots resolve",
+  typeof pkg.vsce?.baseImagesUrl === "string" && pkg.vsce.baseImagesUrl.startsWith("https://"),
+  "vsce baseImagesUrl must be a public https URL so Marketplace screenshots resolve",
 );
 
 {

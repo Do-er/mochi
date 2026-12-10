@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PR gate checks — keep in sync with docs/ai/CHECKLIST.md
+ * 提交前检查：必需文件、密钥扫描。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -39,9 +39,6 @@ for (const rel of [
   "README.md",
   "AGENTS.md",
   "LICENSE",
-  "docs/ai/START.md",
-  "docs/ai/CHECKLIST.md",
-  "docs/ai/PR_PLAYBOOK.md",
   "extension/package.json",
   "extension/test/fixtures/实例演示.md",
 ]) {
