@@ -173,7 +173,7 @@ assert(editorSource.includes("function buildTableMarkdown"), "custom table markd
 assert(editorSource.includes("initTheme"), "reader theme controls");
 assert(editorSource.includes("mochi-type"), "persists type settings");
 assert(editorSource.includes("mochi-theme"), "persists theme");
-assert(editorSource.includes("loadThemeFonts"), "loads theme fonts on demand");
+assert(editorSource.includes("MONO_FONT_SUGGESTIONS"), "mono font configurable in floating panel");
 assert(editorSource.includes("global.MolanEditor"), "exports MolanEditor");
 assert(editorSource.includes("function exportPdf"), "exports PDF via print dialog");
 assert(editorSource.includes("function exportPng"), "exports preview as png");

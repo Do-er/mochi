@@ -24,18 +24,6 @@
     "nord-dark": "themeNordDarkTitle",
     "nord-light": "themeNordLightTitle",
   };
-  const THEME_FONTS = {
-    night: "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500",
-    hack: "family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400",
-    xuan: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    rose: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    slate: "family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500",
-    mist: "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    cinnabar: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    "nord-dark": "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    "nord-light": "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-  };
-
   const headerPrefsState = {
     open: false,
     animToken: 0,
@@ -48,21 +36,6 @@
   function isVscodeHost() {
     return document.documentElement.classList.contains("molan-host-vscode")
       || document.body.classList.contains("molan-host-vscode");
-  }
-
-  function loadThemeFonts(theme) {
-    if (isVscodeHost()) return;
-    const query = THEME_FONTS[theme] || THEME_FONTS.night;
-    const href = "https://fonts.googleapis.com/css2?" + query + "&display=swap";
-    let link = document.getElementById("molan-fonts");
-    if (!link) {
-      link = document.createElement("link");
-      link.id = "molan-fonts";
-      link.rel = "stylesheet";
-      document.head.appendChild(link);
-    }
-    if (link.getAttribute("href") === href) return;
-    link.href = href;
   }
 
   function readStoredThemeTweaks() {
@@ -274,7 +247,6 @@
     const next = THEMES.includes(theme) ? theme : "nord-dark";
     clearThemeTweakStyles();
     document.documentElement.setAttribute("data-theme", next);
-    loadThemeFonts(next);
     if (persist !== false) {
       try { localStorage.setItem(THEME_KEY, next); } catch (_) { /* ignore */ }
     }
@@ -315,9 +287,6 @@
     panels.forEach((panel) => {
       panel.hidden = panel.getAttribute("data-prefs-panel") !== next;
     });
-    if (next === "font" && typeof scheduleTypeFontPreviews === "function") {
-      scheduleTypeFontPreviews();
-    }
   }
 
   function applyThemeI18n() {

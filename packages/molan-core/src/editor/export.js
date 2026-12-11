@@ -441,7 +441,6 @@
       clearThemeTweakStyles();
       if (prevTheme !== "xuan") {
         document.documentElement.setAttribute("data-theme", "xuan");
-        loadThemeFonts("xuan");
       }
       applyPrintSurface();
       if (prevTheme !== "xuan" || whitePrintPaper()) applyMermaidTheme();
@@ -514,7 +513,6 @@
       clearThemeTweakStyles();
       if (prevTheme !== "xuan") {
         document.documentElement.setAttribute("data-theme", "xuan");
-        loadThemeFonts("xuan");
       }
       applyPrintSurface();
       if (prevTheme !== "xuan" || whitePrintPaper()) applyMermaidTheme();

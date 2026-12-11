@@ -3336,9 +3336,9 @@
     html.molan-host-vscode,
     body.molan-host-vscode {
       background: var(--paper);
-      --font-ui: var(--molan-ide-font, var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif)));
-      --font-display: var(--molan-ide-heading-font, var(--molan-ide-font, var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif))));
-      --font-mono: var(--molan-ide-mono-font, var(--vscode-editor-font-family, "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace));
+      --font-ui: var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif));
+      --font-display: var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif));
+      --font-mono: var(--vscode-editor-font-family, "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace);
     }
 
     body.molan-host-vscode::before { opacity: 0.22; }

@@ -132,20 +132,14 @@
       typeTracking: "字距",
       typeFont: "字体",
       typeFontTheme: "跟随主题",
-      typeFontIde: "IDE 字体",
       typeFontLocal: "本地字体",
       typeFontLocalPlaceholder: "输入本地字体名，如 LXGW WenKai",
       typeFontSans: "黑体",
       typeFontSerif: "宋体",
       typeFontFang: "仿宋",
       typeFontKai: "楷体",
-      typeFontNotoSans: "思源黑体",
-      typeFontNotoSerif: "思源宋体",
-      typeFontXiaowei: "站酷小薇",
-      typeFontMashan: "马善政楷",
-      typeFontCormorant: "Cormorant",
-      typeFontPlex: "IBM Plex",
-      typeFontMono: "等宽",
+      typeMonoFont: "代码等宽",
+      typeMonoFontPlaceholder: "输入等宽字体名，如 JetBrains Mono",
       typeReset: "恢复默认",
       prefsTheme: "纸面",
       flowCurve: "连线",
@@ -4530,6 +4524,7 @@
     tracking: 0,
     font: "theme",
     customFont: "",
+    monoFont: "",
   };
   const TYPE_RANGES = {
     size: { min: 0.75, max: 2.0, step: 0.01 },
@@ -4539,10 +4534,6 @@
   };
   const TYPE_FONTS = {
     theme: null,
-    ide: {
-      ui: 'var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif))',
-      display: 'var(--vscode-font-family, var(--vscode-editor-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif))',
-    },
     custom: {
       ui: "var(--font-ui)",
       display: "var(--font-display)",
@@ -4563,61 +4554,15 @@
       ui: '"Kaiti SC", "STKaiti", KaiTi, "KaiTi_GB2312", serif',
       display: '"Kaiti SC", "STKaiti", KaiTi, "KaiTi_GB2312", serif',
     },
-    notoSans: {
-      ui: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-      display: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-      google: "family=Noto+Sans+SC:wght@400;500;700",
-    },
-    notoSerif: {
-      ui: '"Noto Serif SC", "Songti SC", SimSun, Georgia, serif',
-      display: '"Noto Serif SC", "Songti SC", SimSun, Georgia, serif',
-      google: "family=Noto+Serif+SC:wght@400;600;700",
-    },
-    xiaowei: {
-      ui: '"ZCOOL XiaoWei", "Noto Serif SC", "Songti SC", SimSun, serif',
-      display: '"ZCOOL XiaoWei", "Noto Serif SC", "Songti SC", SimSun, serif',
-      google: "family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600",
-    },
-    mashan: {
-      ui: '"Ma Shan Zheng", "Kaiti SC", KaiTi, serif',
-      display: '"Ma Shan Zheng", "Kaiti SC", KaiTi, serif',
-      google: "family=Ma+Shan+Zheng",
-    },
-    cormorant: {
-      ui: '"Cormorant Garamond", "Songti SC", SimSun, Georgia, serif',
-      display: '"Cormorant Garamond", "Songti SC", SimSun, Georgia, serif',
-      google: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600",
-    },
-    plex: {
-      ui: '"IBM Plex Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-      display: '"IBM Plex Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-      google: "family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400",
-    },
-    mono: {
-      ui: '"JetBrains Mono", "Cascadia Code", "IBM Plex Mono", Menlo, Consolas, ui-monospace, monospace, "PingFang SC", "Microsoft YaHei"',
-      display: '"JetBrains Mono", "Cascadia Code", "IBM Plex Mono", Menlo, Consolas, ui-monospace, monospace, "PingFang SC", "Microsoft YaHei"',
-    },
   };
-  const TYPE_FONT_ORDER = [
-    "theme", "ide", "custom", "sans", "serif", "fang", "kai",
-    "notoSans", "notoSerif", "xiaowei", "mashan",
-    "cormorant", "plex", "mono",
-  ];
+  const TYPE_FONT_ORDER = ["theme", "custom", "sans", "serif", "fang", "kai"];
   const TYPE_FONT_I18N = {
     theme: "typeFontTheme",
-    ide: "typeFontIde",
     custom: "typeFontLocal",
     sans: "typeFontSans",
     serif: "typeFontSerif",
     fang: "typeFontFang",
     kai: "typeFontKai",
-    notoSans: "typeFontNotoSans",
-    notoSerif: "typeFontNotoSerif",
-    xiaowei: "typeFontXiaowei",
-    mashan: "typeFontMashan",
-    cormorant: "typeFontCormorant",
-    plex: "typeFontPlex",
-    mono: "typeFontMono",
   };
   const TYPE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19L8.2 5.5h1.7L14.5 19"/><path d="M5.4 13.6h7.2"/><path d="M16.4 19l2.6-8h1.1L22.6 19"/><path d="M17.5 15.6h4.1"/></svg>';
 
@@ -4650,10 +4595,18 @@
     "JetBrains Mono",
     "Fira Code",
     "Cascadia Code",
-    "Source Han Sans SC",
-    "Source Han Serif SC",
-    "Noto Sans SC",
-    "Noto Serif SC",
+  ];
+
+  const MONO_FONT_SUGGESTIONS = [
+    "JetBrains Mono",
+    "Fira Code",
+    "Cascadia Code",
+    "Maple Mono",
+    "Sarasa Mono SC",
+    "IBM Plex Mono",
+    "Source Code Pro",
+    "Consolas",
+    "Menlo",
   ];
 
   function formatCustomFontStack(raw) {
@@ -4663,6 +4616,16 @@
       return `${trimmed}, var(--font-ui)`;
     }
     return `"${trimmed.replace(/"/g, '\\"')}", var(--font-ui)`;
+  }
+
+  function formatMonoFontStack(raw) {
+    const trimmed = String(raw || "").trim();
+    if (!trimmed) return "";
+    const fallback = 'var(--vscode-editor-font-family, "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace)';
+    if (trimmed.includes(",") || trimmed.startsWith('"') || trimmed.startsWith("'")) {
+      return `${trimmed}, ${fallback}`;
+    }
+    return `"${trimmed.replace(/"/g, '\\"')}", ${fallback}`;
   }
 
   function readStoredType() {
@@ -4676,6 +4639,7 @@
         tracking: clampType("tracking", raw.tracking ?? TYPE_DEFAULTS.tracking),
         font: normalizeTypeFont(raw.font ?? TYPE_DEFAULTS.font),
         customFont: typeof raw.customFont === "string" ? raw.customFont.trim() : "",
+        monoFont: typeof raw.monoFont === "string" ? raw.monoFont.trim() : "",
       };
     } catch (_) {
       return { ...TYPE_DEFAULTS };
@@ -4688,42 +4652,7 @@
     } catch (_) { /* ignore */ }
   }
 
-  let typeFontPreviewToken = 0;
-
-  function loadReaderFont(id, onReady) {
-    const preset = TYPE_FONTS[id];
-    const done = (ok) => {
-      if (typeof onReady === "function") onReady(ok);
-    };
-    if (!preset?.google) {
-      done(false);
-      return;
-    }
-    if (isVscodeHost()) {
-      done(false);
-      return;
-    }
-    const linkId = "molan-reader-font-" + id;
-    const existing = document.getElementById(linkId);
-    if (existing) {
-      done(true);
-      return;
-    }
-    if (!document.head) {
-      done(false);
-      return;
-    }
-    const link = document.createElement("link");
-    link.id = linkId;
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?" + preset.google + "&display=swap";
-    link.addEventListener("load", () => done(true), { once: true });
-    link.addEventListener("error", () => done(false), { once: true });
-    document.head.appendChild(link);
-  }
-
   function applyTypeVars(values) {
-    loadReaderFont(values.font);
     const root = document.documentElement.style;
     root.setProperty("--reader-size", `${values.size}rem`);
     root.setProperty("--reader-leading", String(values.leading));
@@ -4738,15 +4667,20 @@
         root.removeProperty("--reader-font");
         root.removeProperty("--reader-heading");
       }
-      return;
-    }
-    const preset = TYPE_FONTS[values.font];
-    if (preset) {
-      root.setProperty("--reader-font", preset.ui);
-      root.setProperty("--reader-heading", preset.display);
     } else {
-      root.removeProperty("--reader-font");
-      root.removeProperty("--reader-heading");
+      const preset = TYPE_FONTS[values.font];
+      if (preset) {
+        root.setProperty("--reader-font", preset.ui);
+        root.setProperty("--reader-heading", preset.display);
+      } else {
+        root.removeProperty("--reader-font");
+        root.removeProperty("--reader-heading");
+      }
+    }
+    if (values.monoFont) {
+      root.setProperty("--font-mono", formatMonoFontStack(values.monoFont));
+    } else {
+      root.removeProperty("--font-mono");
     }
   }
 
@@ -4782,20 +4716,6 @@
     return key ? t(key) : id;
   }
 
-  function paintTypeFontFaces(box) {
-    if (!box) return;
-    box.querySelectorAll("[data-type-font]").forEach((btn) => {
-      const id = btn.getAttribute("data-type-font");
-      const preset = TYPE_FONTS[id];
-      if (!preset) {
-        btn.style.fontFamily = "";
-        return;
-      }
-      if (preset.google && !document.getElementById("molan-reader-font-" + id)) return;
-      btn.style.fontFamily = preset.ui;
-    });
-  }
-
   function getPrefsTypePanel() {
     return document.querySelector('#headerPrefsMenu [data-prefs-panel="type"]');
   }
@@ -4814,31 +4734,6 @@
       : document.getElementById("typeMenu");
   }
 
-  function scheduleTypeFontPreviews() {
-    if (!typeState.fontsOpen || isVscodeHost()) return;
-    const token = ++typeFontPreviewToken;
-    const ids = TYPE_FONT_ORDER.filter((id) => TYPE_FONTS[id]?.google);
-    let i = 0;
-    const run = () => {
-      if (token !== typeFontPreviewToken || !typeIsOpen() || !typeState.fontsOpen) return;
-      const id = ids[i++];
-      if (!id) return;
-      loadReaderFont(id, () => {
-        if (token !== typeFontPreviewToken) return;
-        const btn = getTypeRoot()?.querySelector(`[data-type-font="${id}"]`);
-        const preset = TYPE_FONTS[id];
-        if (btn && preset) btn.style.fontFamily = preset.ui;
-        next();
-      });
-    };
-    const next = () => {
-      if (token !== typeFontPreviewToken || !typeIsOpen() || !typeState.fontsOpen) return;
-      if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 400 });
-      else setTimeout(run, 80);
-    };
-    next();
-  }
-
   function ensureTypeFontButtons(menu) {
     if (!typeState.fontsOpen) return;
     const box = menu?.querySelector(".type-fonts");
@@ -4852,11 +4747,17 @@
         return `<button type="button" role="radio" data-type-font="${id}" aria-checked="false">${label}</button>`;
       }).join("");
       const optionsHtml = LOCAL_FONT_SUGGESTIONS.map((name) => `<option value="${name}"></option>`).join("");
+      const monoOptionsHtml = MONO_FONT_SUGGESTIONS.map((name) => `<option value="${name}"></option>`).join("");
       box.innerHTML = `${buttonsHtml}
         <div class="type-font-custom">
           <input type="text" id="typeCustomFontInput" list="molanLocalFonts" placeholder="${t("typeFontLocalPlaceholder")}" aria-label="${t("typeFontLocal")}" />
           <datalist id="molanLocalFonts">${optionsHtml}</datalist>
           <button type="button" id="typeCustomFontApply">${t("typeFontLocal")}</button>
+        </div>
+        <div class="type-font-custom">
+          <input type="text" id="typeMonoFontInput" list="molanMonoFonts" placeholder="${t("typeMonoFontPlaceholder")}" aria-label="${t("typeMonoFont")}" />
+          <datalist id="molanMonoFonts">${monoOptionsHtml}</datalist>
+          <button type="button" id="typeMonoFontApply">${t("typeMonoFont")}</button>
         </div>`;
       const input = box.querySelector("#typeCustomFontInput");
       const applyBtn = box.querySelector("#typeCustomFontApply");
@@ -4880,24 +4781,40 @@
           commitCustomFont();
         }
       });
+      const monoInput = box.querySelector("#typeMonoFontInput");
+      const monoApplyBtn = box.querySelector("#typeMonoFontApply");
+      const commitMonoFont = () => {
+        if (!monoInput) return;
+        typeState.values.monoFont = monoInput.value.trim();
+        applyTypeVars(typeState.values);
+        persistType();
+      };
+      monoApplyBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        commitMonoFont();
+      });
+      monoInput?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitMonoFont();
+        }
+      });
     }
     const input = box.querySelector("#typeCustomFontInput");
     if (input && document.activeElement !== input) {
       input.value = typeState.values.customFont || "";
     }
-    paintTypeFontFaces(box);
+    const monoInput = box.querySelector("#typeMonoFontInput");
+    if (monoInput && document.activeElement !== monoInput) {
+      monoInput.value = typeState.values.monoFont || "";
+    }
   }
 
   function setTypeFontsOpen(open) {
     const next = !!open;
-    if (typeState.fontsOpen === next) {
-      if (next) scheduleTypeFontPreviews();
-      return;
-    }
+    if (typeState.fontsOpen === next) return;
     typeState.fontsOpen = next;
-    if (!next) typeFontPreviewToken += 1;
     paintTypeControls();
-    if (next) scheduleTypeFontPreviews();
   }
 
   function paintTypeControls() {
@@ -5066,7 +4983,6 @@
   }
 
   function closeType() {
-    typeFontPreviewToken += 1;
     if (isUnifiedPrefs()) return;
     typeState.fontsOpen = false;
     const menu = document.getElementById("typeMenu");
@@ -5485,18 +5401,6 @@
     "nord-dark": "themeNordDarkTitle",
     "nord-light": "themeNordLightTitle",
   };
-  const THEME_FONTS = {
-    night: "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500",
-    hack: "family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400",
-    xuan: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    rose: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    slate: "family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500",
-    mist: "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    cinnabar: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    "nord-dark": "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-    "nord-light": "family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500",
-  };
-
   const headerPrefsState = {
     open: false,
     animToken: 0,
@@ -5509,21 +5413,6 @@
   function isVscodeHost() {
     return document.documentElement.classList.contains("molan-host-vscode")
       || document.body.classList.contains("molan-host-vscode");
-  }
-
-  function loadThemeFonts(theme) {
-    if (isVscodeHost()) return;
-    const query = THEME_FONTS[theme] || THEME_FONTS.night;
-    const href = "https://fonts.googleapis.com/css2?" + query + "&display=swap";
-    let link = document.getElementById("molan-fonts");
-    if (!link) {
-      link = document.createElement("link");
-      link.id = "molan-fonts";
-      link.rel = "stylesheet";
-      document.head.appendChild(link);
-    }
-    if (link.getAttribute("href") === href) return;
-    link.href = href;
   }
 
   function readStoredThemeTweaks() {
@@ -5735,7 +5624,6 @@
     const next = THEMES.includes(theme) ? theme : "nord-dark";
     clearThemeTweakStyles();
     document.documentElement.setAttribute("data-theme", next);
-    loadThemeFonts(next);
     if (persist !== false) {
       try { localStorage.setItem(THEME_KEY, next); } catch (_) { /* ignore */ }
     }
@@ -5776,9 +5664,6 @@
     panels.forEach((panel) => {
       panel.hidden = panel.getAttribute("data-prefs-panel") !== next;
     });
-    if (next === "font" && typeof scheduleTypeFontPreviews === "function") {
-      scheduleTypeFontPreviews();
-    }
   }
 
   function applyThemeI18n() {
@@ -10333,7 +10218,6 @@
       clearThemeTweakStyles();
       if (prevTheme !== "xuan") {
         document.documentElement.setAttribute("data-theme", "xuan");
-        loadThemeFonts("xuan");
       }
       applyPrintSurface();
       if (prevTheme !== "xuan" || whitePrintPaper()) applyMermaidTheme();
@@ -10406,7 +10290,6 @@
       clearThemeTweakStyles();
       if (prevTheme !== "xuan") {
         document.documentElement.setAttribute("data-theme", "xuan");
-        loadThemeFonts("xuan");
       }
       applyPrintSurface();
       if (prevTheme !== "xuan" || whitePrintPaper()) applyMermaidTheme();

@@ -7,7 +7,6 @@ import {
   fileNameFromUri,
   getMolanLocalRoots,
   openRelativeLink,
-  readMolanFontConfig,
   savePrintableHtml,
 } from "./webviewHelpers.js";
 import { isDefaultSourceMode } from "./defaultOpenMode.js";
@@ -225,7 +224,6 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       if (msg.type === "ready") {
         ready = true;
         sendInit();
-        void webviewPanel.webview.postMessage(readMolanFontConfig());
         void webviewPanel.webview.postMessage({
           type: "setDefaultSourceMode",
           enabled: isDefaultSourceMode(),
@@ -351,11 +349,6 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       }
     };
     watcher.onDidChange(() => { void reloadIfClean(); });
-    const cfgSub = vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("molan")) {
-        void webviewPanel.webview.postMessage(readMolanFontConfig());
-      }
-    });
 
     const viewStateSub = webviewPanel.onDidChangeViewState(() => {
       this.syncStatusBar();
@@ -365,7 +358,6 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
       changeSub.dispose();
       viewStateSub.dispose();
       watcher.dispose();
-      cfgSub.dispose();
       this.panels.delete(key);
       this.wordCounts.delete(key);
       this.syncStatusBar();

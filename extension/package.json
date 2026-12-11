@@ -90,21 +90,6 @@
     "configuration": {
       "title": "Mochi",
       "properties": {
-        "mochi.fontFamily": {
-          "type": "string",
-          "default": "",
-          "markdownDescription": "正文字体（支持本地已安装字体，如 `\"LXGW WenKai\", \"PingFang SC\"`）。留空则默认跟随 IDE 字体生态（`--vscode-font-family` / `--vscode-editor-font-family`）。"
-        },
-        "mochi.headingFontFamily": {
-          "type": "string",
-          "default": "",
-          "markdownDescription": "标题字体（支持本地已安装字体）。留空则跟随正文/IDE 字体。"
-        },
-        "mochi.monoFontFamily": {
-          "type": "string",
-          "default": "",
-          "markdownDescription": "代码块与行内代码等宽字体（支持本地已安装字体）。留空则默认跟随 IDE 编辑器等宽字体（`--vscode-editor-font-family`）。"
-        },
         "mochi.defaultOpenMode": {
           "type": "string",
           "enum": [

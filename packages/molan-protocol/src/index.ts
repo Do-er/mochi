@@ -64,12 +64,6 @@ export const HostToFrameMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("openFeedback") }),
   z.object({ type: z.literal("setDefaultSourceMode"), enabled: z.boolean() }),
   z.object({
-    type: z.literal("setFonts"),
-    fontFamily: z.string().optional(),
-    headingFontFamily: z.string().optional(),
-    monoFontFamily: z.string().optional(),
-  }),
-  z.object({
     type: z.literal("pastedImage"),
     requestId: z.number(),
     markdown: z.string(),

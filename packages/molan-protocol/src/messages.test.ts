@@ -83,10 +83,6 @@ test("parseHostToFrameMessage / parseFrameToHostMessage 安全解析", () => {
   assert.equal(parseHostToFrameMessage({ type: "toggleMode" })?.type, "toggleMode");
   assert.equal(parseHostToFrameMessage({ type: "outlineToggle" })?.type, "outlineToggle");
   assert.equal(parseHostToFrameMessage({ type: "openFeedback" })?.type, "openFeedback");
-  assert.equal(
-    parseHostToFrameMessage({ type: "setFonts", fontFamily: "LXGW WenKai" })?.type,
-    "setFonts",
-  );
   assert.equal(parseFrameToHostMessage({ type: "copyText", value: "abc" })?.type, "copyText");
   assert.deepEqual(parseFrameToHostMessage({ type: "history", value: "undo" }), {
     type: "history",
