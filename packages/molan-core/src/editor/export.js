@@ -274,7 +274,6 @@
     try { closeFind(); } catch (_) { /* ignore */ }
     try { closeType(); } catch (_) { /* ignore */ }
     try { closeHeaderPrefs(); } catch (_) { /* ignore */ }
-    try { closeSourceView(); } catch (_) { /* ignore */ }
     try { closeOutline(true); } catch (_) { /* ignore */ }
     try { hideFormatBar(); } catch (_) { /* ignore */ }
     try { hideTableToolbar(document.getElementById("molanTableToolbar")); } catch (_) { /* ignore */ }
@@ -618,12 +617,6 @@
     outline: {
       close: closeOutline,
       toggle: toggleOutlineHotkey,
-    },
-    source: {
-      open: openSourceView,
-      close: closeSourceView,
-      toggle: toggleSourceView,
-      isOpen: () => sourceOpen,
     },
   };
 

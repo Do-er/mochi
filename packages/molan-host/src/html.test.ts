@@ -27,8 +27,9 @@ test("renderHostHtml 含外观三 Tab 与 nonce", () => {
   assert.match(html, /data-prefs-panel="font"/);
   assert.match(html, /nonce="abc123"/);
   assert.match(html, /vscode-bridge\.js/);
-  assert.match(html, /id="feedbackBtn"/);
   assert.match(html, /id="molanFeedback"/);
+  assert.doesNotMatch(html, /id="feedbackBtn"/);
+  assert.doesNotMatch(html, /id="molanFindBtn"/);
   assert.match(html, /__MOLAN_FEEDBACK__/);
   assert.match(html, /0\.1\.28/);
   assert.doesNotMatch(html, /readerEyebrow/);

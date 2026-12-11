@@ -12,7 +12,6 @@ export const EDITOR_MODULES = [
   "svg-export.js",
   "mermaid-preview.js",
   "table.js",
-  "source.js",
   "outline.js",
   "format-bar.js",
   "mermaid-bind.js",

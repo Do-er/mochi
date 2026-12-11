@@ -34,25 +34,11 @@ function inlineScript(body: string, nonce?: string): string {
 }
 
 const HEADER_ACTIONS_LEAD = `
-          <button class="icon-btn molan-find-btn" id="molanFindBtn" type="button" title="在文档中查找" aria-label="在文档中查找">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
-              <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </button>
           <button class="icon-btn" id="copyBtn" type="button" title="复制原文" aria-label="复制原文">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/><rect x="4" y="8" width="12" height="12" rx="2"/></svg>
           </button>
           <button class="icon-btn" id="defaultSourceBtn" type="button" title="设为默认用源码打开" aria-label="设为默认用源码打开" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 7.5 4.5 12 9 16.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7.5 19.5 12 15 16.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>`;
-
-const FEEDBACK_BTN = `
-          <button class="icon-btn" id="feedbackBtn" type="button" title="反馈问题" aria-label="反馈问题" aria-haspopup="dialog" aria-controls="molanFeedback">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M4.5 6.5h15A1.5 1.5 0 0 1 21 8v7.5a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 3v-3H4.5A1.5 1.5 0 0 1 3 15.5V8A1.5 1.5 0 0 1 4.5 6.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-              <path d="M8 10.2h8M8 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
           </button>`;
 
 const HEADER_ACTIONS_TRAIL = `
@@ -221,8 +207,7 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
   const headerActions =
     HEADER_ACTIONS_LEAD +
     HEADER_ACTIONS_TRAIL +
-    themeSwitchHtml +
-    FEEDBACK_BTN;
+    themeSwitchHtml;
 
   const cspMeta = cspContent
     ? `<meta http-equiv="Content-Security-Policy" content="${cspContent}" />`

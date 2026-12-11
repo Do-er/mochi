@@ -26,22 +26,14 @@
     const docRedo = [];
 
     const readLiveMarkdown = () => {
-      if (sourceOpen) {
-        const { text } = sourceEls();
-        if (text) return text.value;
-      }
       if (previewing || !vditor) return markdown;
       try { return vditor.getValue(); } catch (_) { return markdown; }
     };
 
     const writeLiveMarkdown = (next) => {
       markdown = String(next ?? "");
-      if (sourceOpen) {
-        const { text } = sourceEls();
-        if (text && text.value !== markdown) text.value = markdown;
-      }
       if (previewing) {
-        const spot = sourceOpen ? captureSourceReadingSpot() : captureReadingSpot(true);
+        const spot = captureReadingSpot(true);
         renderLitePreview(markdown, spot);
       } else if (vditor) {
         try { vditor.setValue(markdown, false); } catch (_) { /* ignore */ }
@@ -57,7 +49,6 @@
       if (docUndo.length > 80) docUndo.shift();
       docRedo.length = 0;
       writeLiveMarkdown(value);
-      syncHistoryChrome();
       return true;
     };
 
@@ -65,7 +56,6 @@
       if (!docUndo.length) return false;
       docRedo.push(readLiveMarkdown());
       writeLiveMarkdown(docUndo.pop());
-      syncHistoryChrome();
       return true;
     };
 
@@ -73,14 +63,12 @@
       if (!docRedo.length) return false;
       docUndo.push(readLiveMarkdown());
       writeLiveMarkdown(docRedo.pop());
-      syncHistoryChrome();
       return true;
     };
 
     const clearDocHistory = () => {
       docUndo.length = 0;
       docRedo.length = 0;
-      syncHistoryChrome();
     };
     let previewSeq = 0;
     let muteInput = false;
@@ -104,10 +92,6 @@
       previewFormat: options.previewFormatBar === true,
       getPreviewRoot: () => previewBody,
       getMarkdown: () => {
-        if (sourceOpen) {
-          const { text } = sourceEls();
-          if (text) return text.value;
-        }
         if (previewing || !vditor) return markdown;
         try { return vditor.getValue(); } catch (_) { return markdown; }
       },
@@ -150,7 +134,6 @@
       previewListeners.forEach((cb) => {
         try { cb(previewing); } catch (_) { /* ignore */ }
       });
-      syncHistoryChrome();
     };
 
     const syncLiteClass = () => {
@@ -233,7 +216,6 @@
       if (docUndo.length > 80) docUndo.shift();
       docRedo.length = 0;
       markdown = next;
-      syncHistoryChrome();
       if (previewing) {
         const spot = captureReadingSpot(true);
         renderLitePreview(markdown, spot);
@@ -307,7 +289,6 @@
             if (previewing || muteInput) return;
             scheduleFitTables(vditorRoot);
             scheduleOutlineRefresh();
-            syncHistoryChrome();
             try {
               options.onInput?.();
             } catch (_) { /* ignore */ }
@@ -331,7 +312,6 @@
             revealVditorIcons();
             blockInsert.sync();
             scheduleOutlineRefresh();
-            syncHistoryChrome();
             resolve(vditor);
           },
         });
@@ -404,7 +384,6 @@
             docUndo.push(before);
             if (docUndo.length > 80) docUndo.shift();
             docRedo.length = 0;
-            syncHistoryChrome();
           }
           releasePreviewOverlay();
         });
@@ -444,13 +423,11 @@
             renderLitePreview._scrollTop = previewBody.scrollTop;
           }
           renderLitePreview(markdown);
-          if (sourceOpen) fillSourceText();
           return;
         }
         muteInput = true;
         await bootEditor();
         vditor.setValue(markdown, clearStack);
-        if (sourceOpen) fillSourceText();
         applyMermaidTheme();
         setTimeout(() => {
           muteInput = false;
@@ -463,10 +440,6 @@
         }, 400);
       },
       getValue() {
-        if (sourceOpen) {
-          const { text } = sourceEls();
-          if (text) return text.value;
-        }
         if (previewing || !vditor) return markdown;
         clearMolanTableLayout(vditorRoot);
         sweepOrphanIrNodes(irRootOf(vditor));
@@ -505,15 +478,7 @@
           hideTablePicker();
           hideTableToolbar(document.getElementById("molanTableToolbar"));
           hideFormatBar();
-          let fromSource = false;
-          if (sourceOpen) {
-            fromSource = true;
-            commitSourceFromTextarea();
-            spot = captureSourceReadingSpot() || spot;
-            closeSourceView({ restorePreview: false });
-          }
-          if (!fromSource && vditor) {
-            // 原文提交时 markdown 已是最新值；此时 IR DOM 可能滞后，不能回读覆盖
+          if (vditor) {
             try { markdown = api.getValue(); } catch (_) { /* ignore */ }
           }
           previewing = true;
@@ -523,14 +488,8 @@
           } else {
             syncLiteClass();
           }
-          if (sourceOpen) fillSourceText();
           notifyPreview();
           return true;
-        }
-        if (sourceOpen) {
-          commitSourceFromTextarea();
-          spot = captureSourceReadingSpot() || spot;
-          closeSourceView({ restorePreview: false });
         }
         const hold = Boolean(opts.holdPreview);
         const previewY = typeof opts.previewScrollTop === "number"
@@ -605,21 +564,15 @@
       undoDoc,
       redoDoc,
       getMarkdown: () => {
-        if (sourceOpen) {
-          const { text } = sourceEls();
-          if (text) return text.value;
-        }
         if (previewing || !vditor) return markdown;
         try { return vditor.getValue(); } catch (_) { return markdown; }
       },
       applyMarkdown: (next, opts = {}) => {
         markdown = String(next ?? "");
         if (opts.live && previewing) {
-          const spot = sourceOpen ? captureSourceReadingSpot() : captureReadingSpot(true);
+          const spot = captureReadingSpot(true);
           renderLitePreview(markdown, spot);
         } else if (!opts.live && !previewing && vditor) {
-          // 原文面板提交（live: false）时把内容同步回 IR DOM；
-          // 否则编辑模式下关闭面板后，编辑器与 getValue 都会读回旧内容
           try { vditor.setValue(markdown, false); } catch (_) { /* ignore */ }
         }
       },

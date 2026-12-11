@@ -19,27 +19,73 @@
     return el.style.display === "block" && !el.classList.contains("is-out");
   }
 
-  const UNDO_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 8H4V4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.4 13A8 8 0 1 0 6 6.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-  const REDO_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 8h4V4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.6 13A8 8 0 1 1 18 6.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  const OUTLINE_PIN_KEY = "mochi-outline-pin";
+
+  function scrollToHeading(index) {
+    const wrap = document.getElementById("editorWrap") || document.querySelector(".editor-wrap");
+    if (!wrap || index == null || index < 0) return;
+    const el = wrap.querySelector(".molan-preview h1, .molan-preview h2, .molan-preview h3, .molan-preview h4, .molan-preview h5, .molan-preview h6")
+      ?.parentElement?.closest(".molan-preview")
+      ? [...wrap.querySelectorAll(".molan-preview h1, .molan-preview h2, .molan-preview h3, .molan-preview h4, .molan-preview h5, .molan-preview h6")][index]
+      : null;
+    el?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function scrollToEditHeading(span, index) {
+    const id = span?.getAttribute?.("data-target-id");
+    let el = id ? document.getElementById(id) : null;
+    if (!el && index >= 0) {
+      const root = outlineCtx?.getVditorRoot?.();
+      const heads = root
+        ? [...root.querySelectorAll(".vditor-ir h1, .vditor-ir h2, .vditor-ir h3, .vditor-ir h4, .vditor-ir h5, .vditor-ir h6, .vditor-wysiwyg h1, .vditor-wysiwyg h2, .vditor-wysiwyg h3, .vditor-wysiwyg h4, .vditor-wysiwyg h5, .vditor-wysiwyg h6")]
+        : [];
+      el = heads[index] || null;
+    }
+    el?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function outlineIsPinned() {
+    try { return localStorage.getItem(OUTLINE_PIN_KEY) === "on"; }
+    catch (_) { return false; }
+  }
+
+  function syncOutlinePinUi() {
+    const pinned = outlineIsPinned();
+    const wrap = document.getElementById("editorWrap") || document.querySelector(".editor-wrap");
+    wrap?.classList.toggle("is-outline-pinned", pinned);
+    const pinBtn = document.getElementById("outlinePinBtn");
+    if (!pinBtn) return;
+    pinBtn.classList.toggle("is-on", pinned);
+    pinBtn.setAttribute("aria-pressed", pinned ? "true" : "false");
+    const open = typeof outlineIsOpen === "function" && outlineIsOpen();
+    pinBtn.tabIndex = open ? 0 : -1;
+    pinBtn.setAttribute("aria-hidden", open ? "false" : "true");
+    const label = pinned ? "取消固定" : "固定到右侧";
+    pinBtn.title = label;
+    pinBtn.setAttribute("aria-label", label);
+  }
+
+  function bindOutlinePinBtn(root) {
+    const pinBtn = (root || document).querySelector("#outlinePinBtn");
+    if (!pinBtn || pinBtn.dataset.bound) return;
+    pinBtn.dataset.bound = "1";
+    pinBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = !outlineIsPinned();
+      try {
+        if (next) localStorage.setItem(OUTLINE_PIN_KEY, "on");
+        else localStorage.removeItem(OUTLINE_PIN_KEY);
+      } catch (_) { /* ignore */ }
+      syncOutlinePinUi();
+    });
+  }
 
   function applyEditorChromeI18n() {
-    applySourceViewI18n();
     const outlineBtn = document.getElementById("outlineBtn");
     if (outlineBtn) {
       const base = t(outlineBtn.classList.contains("is-on") ? "outlineCloseAria" : "outlineAria");
       labelToolbarButton(outlineBtn, toolbarShortcut(base, "Shift+O"));
-    }
-    const undoBtn = document.getElementById("undoBtn");
-    if (undoBtn) {
-      const label = t("undo");
-      undoBtn.title = label;
-      undoBtn.setAttribute("aria-label", label);
-    }
-    const redoBtn = document.getElementById("redoBtn");
-    if (redoBtn) {
-      const label = t("redo");
-      redoBtn.title = label;
-      redoBtn.setAttribute("aria-label", label);
     }
   }
 
@@ -50,21 +96,6 @@
     return !native.classList.contains("vditor-menu--disabled");
   }
 
-  function syncHistoryChrome() {
-    const undoBtn = document.getElementById("undoBtn");
-    const redoBtn = document.getElementById("redoBtn");
-    if (!undoBtn && !redoBtn) return;
-    const previewing = outlineCtx?.getPreviewing?.() ?? true;
-    const vditor = outlineCtx?.getVditor?.();
-    const docUndo = !!outlineCtx?.canUndoDoc?.();
-    const docRedo = !!outlineCtx?.canRedoDoc?.();
-    const editUndo = !previewing && !sourceOpen && !!vditor && nativeHistoryEnabled("undo");
-    const editRedo = !previewing && !sourceOpen && !!vditor && nativeHistoryEnabled("redo");
-    const hostHistory = typeof outlineCtx?.requestHistory === "function";
-    if (undoBtn) undoBtn.disabled = hostHistory ? false : !(docUndo || editUndo);
-    if (redoBtn) redoBtn.disabled = hostHistory ? false : !(docRedo || editRedo);
-  }
-
   function runHistory(type) {
     // VS Code 宿主：交给编辑器自己的编辑栈，脏状态才能跟着撤销回到保存点
     if (typeof outlineCtx?.requestHistory === "function") {
@@ -73,7 +104,7 @@
     }
     const previewing = outlineCtx?.getPreviewing?.() ?? true;
     const vditor = outlineCtx?.getVditor?.();
-    if (previewing || sourceOpen || !vditor) {
+    if (previewing || !vditor) {
       if (type === "undo") outlineCtx?.undoDoc?.();
       else outlineCtx?.redoDoc?.();
       return;
@@ -82,7 +113,6 @@
       const root = outlineCtx?.getVditorRoot?.();
       const native = root?.querySelector(`.vditor-toolbar [data-type="${type}"]`);
       native?.click();
-      window.setTimeout(syncHistoryChrome, 80);
       return;
     }
     // 编辑态撤销栈已经空了。不要退回去撤预览记录，否则会把当前稿子整篇换掉。
@@ -305,8 +335,7 @@
     const items = outlineItemSpans();
     const index = items.indexOf(span);
     if (index < 0) return;
-    if (sourceOpen) scrollSourceToHeading(index, span.textContent);
-    else if (outlineCtx?.getPreviewing?.()) scrollToHeading(index);
+    if (outlineCtx?.getPreviewing?.()) scrollToHeading(index);
     else scrollToEditHeading(span, index);
     if (!outlineIsPinned()) closeOutline();
   }
@@ -448,50 +477,7 @@
   }
 
   function ensureEditorChrome(ctx) {
-    const actions = document.querySelector(".reader-actions");
     const editorWrap = document.getElementById("editorWrap") || document.querySelector(".editor-wrap");
-    const modeBtn = document.getElementById("modeBtn");
-    const anchor = actions && modeBtn && modeBtn.parentElement === actions
-      ? modeBtn.nextSibling
-      : (document.getElementById("typePrefs") || document.getElementById("headerPrefs") || null);
-
-    document.getElementById("editModePrefs")?.remove();
-
-    if (actions) {
-      let historyWrap = document.getElementById("historyPrefs");
-      if (!historyWrap) {
-        historyWrap = document.createElement("div");
-        historyWrap.id = "historyPrefs";
-        historyWrap.className = "molan-chrome-prefs";
-        historyWrap.innerHTML = `
-          <button type="button" class="icon-btn" id="undoBtn" disabled>${UNDO_ICON}</button>
-          <button type="button" class="icon-btn" id="redoBtn" disabled>${REDO_ICON}</button>
-        `;
-      }
-      const findBtn = document.getElementById("molanFindBtn");
-      const copyBtn = document.getElementById("copyBtn");
-      if (historyWrap.parentElement !== actions) {
-        if (findBtn && findBtn.parentElement === actions) findBtn.after(historyWrap);
-        else if (copyBtn && copyBtn.parentElement === actions) actions.insertBefore(historyWrap, copyBtn);
-        else actions.insertBefore(historyWrap, actions.firstChild);
-      }
-
-      let sourceWrap = document.getElementById("sourceViewPrefs");
-      if (!sourceWrap) {
-        sourceWrap = document.createElement("div");
-        sourceWrap.id = "sourceViewPrefs";
-        sourceWrap.className = "molan-chrome-prefs";
-        sourceWrap.innerHTML = `
-          <button type="button" class="icon-btn" id="sourceViewBtn" aria-pressed="false">${SOURCE_ICON}</button>
-        `;
-      }
-      const afterCopy = copyBtn && copyBtn.parentElement === actions ? copyBtn.nextSibling : null;
-      if (sourceWrap.parentElement !== actions) {
-        if (afterCopy) actions.insertBefore(sourceWrap, afterCopy);
-        else if (anchor) actions.insertBefore(sourceWrap, anchor);
-        else actions.appendChild(sourceWrap);
-      }
-    }
 
     {
       let outlineWrap = document.getElementById("outlinePrefs");
@@ -507,31 +493,8 @@
     }
 
     outlineCtx = ctx;
-    sourceCtx = ctx;
-    ensureSourcePanel();
-    const sourceBtn = document.getElementById("sourceViewBtn");
     const outlineBtn = document.getElementById("outlineBtn");
     applyEditorChromeI18n();
-    syncHistoryChrome();
-    if (sourceOpen) fillSourceText();
-
-    for (const [id, op] of [["undoBtn", "undo"], ["redoBtn", "redo"]]) {
-      const btn = document.getElementById(id);
-      if (!btn || btn.dataset.bound) continue;
-      btn.dataset.bound = "1";
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        runHistory(op);
-      });
-    }
-
-    if (sourceBtn && !sourceBtn.dataset.bound) {
-      sourceBtn.dataset.bound = "1";
-      sourceBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleSourceView();
-      });
-    }
 
     if (outlineBtn && !outlineBtn.dataset.bound) {
       outlineBtn.dataset.bound = "1";
@@ -553,11 +516,7 @@
         const index = items.indexOf(span);
         if (index >= 0) outlinePickIndex = index;
         paintOutlinePick();
-        if (sourceOpen) {
-          e.preventDefault();
-          e.stopPropagation();
-          scrollSourceToHeading(index, span.textContent);
-        } else if (outlineCtx?.getPreviewing?.()) {
+        if (outlineCtx?.getPreviewing?.()) {
           e.preventDefault();
           e.stopPropagation();
           scrollToHeading(index);
@@ -584,11 +543,6 @@
       });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        if (sourceOpen) {
-          e.preventDefault();
-          closeSourceView();
-          return;
-        }
         closeOutline();
       });
       document.addEventListener("keydown", (e) => {
@@ -607,7 +561,7 @@
         }
         if (key !== "z") return;
         if (e.target?.closest?.("input, textarea")) return;
-        if (!outlineCtx?.getPreviewing?.() && !sourceOpen) return;
+        if (!outlineCtx?.getPreviewing?.()) return;
         const wantRedo = !!e.shiftKey;
         if (wantRedo ? !outlineCtx?.canRedoDoc?.() : !outlineCtx?.canUndoDoc?.()) return;
         e.preventDefault();

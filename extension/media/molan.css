@@ -2613,7 +2613,6 @@
 
     #headerPrefsBtn.is-on,
     #typeBtn.is-on,
-    #sourceViewBtn.is-on,
     #outlineBtn.is-on,
     #modeBtn.is-on,
     #defaultSourceBtn.is-on {
@@ -3578,115 +3577,6 @@
 
     .editor-wrap.is-lite-preview .molan-preview {
       display: flex;
-    }
-
-    .editor-wrap.is-source-open .molan-block-insert,
-    .editor-wrap.is-source-open .molan-insert-menu {
-      display: none !important;
-    }
-
-    .molan-source-view {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      background: var(--paper-lift);
-      color: var(--ink);
-    }
-
-    .editor-wrap.is-source-open > .vditor-outline {
-      position: relative;
-      z-index: 21;
-    }
-
-    .editor-wrap.is-source-open.is-outline-open .molan-source-view {
-      left: 0;
-    }
-
-    .editor-wrap.is-source-open.is-outline-open.is-outline-pinned .molan-source-view {
-      left: 0;
-      right: var(--molan-outline-w);
-    }
-
-    html[dir="rtl"] .editor-wrap.is-source-open.is-outline-open.is-outline-pinned .molan-source-view {
-      right: 0;
-      left: var(--molan-outline-w);
-    }
-
-    .molan-source-view[hidden] {
-      display: none;
-    }
-
-    .molan-source-view__bar {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 25;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: max-content;
-      max-width: calc(100% - 32px);
-      padding: 5px 8px 5px 14px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--header-bg) 88%, transparent);
-      backdrop-filter: blur(14px);
-      border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
-    }
-
-    .molan-source-view__title {
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      font-weight: 600;
-      color: var(--ink-muted);
-      white-space: nowrap;
-    }
-
-    .molan-source-view__hint {
-      font-size: 0.76rem;
-      color: var(--ink-soft);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .molan-source-view__bar .icon-btn {
-      flex: 0 0 auto;
-      margin-inline-start: 2px;
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-    }
-
-    .molan-source-view__bar .icon-btn svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    .molan-source-view textarea {
-      flex: 1 1 auto;
-      min-height: 0;
-      width: 100%;
-      border: 0;
-      resize: none;
-      outline: none;
-      background: transparent;
-      color: var(--ink);
-      caret-color: var(--accent);
-      font-family: var(--font-mono);
-      font-size: 0.86rem;
-      line-height: 1.65;
-      letter-spacing: 0;
-      padding: 28px 40px 64px;
-      tab-size: 2;
-    }
-
-    .molan-source-view textarea::selection {
-      background: color-mix(in srgb, var(--accent) 28%, transparent);
     }
 
     .editor-wrap.is-lite-preview #vditor {
@@ -4943,13 +4833,6 @@
       display: none;
     }
 
-    body.molan-host-vscode #feedbackBtn,
-    body.molan-host-vscode #molanFindBtn,
-    body.molan-host-vscode #historyPrefs,
-    body.molan-host-vscode #sourceViewPrefs {
-      display: none;
-    }
-
     body.molan-host-vscode .molan-header-dot {
       display: grid;
       place-items: center;
@@ -5887,7 +5770,6 @@
       .molan-outline-prefs,
       .molan-outline-panel,
       .editor-wrap > .vditor-outline,
-      .molan-source-view,
       .molan-mermaid-editor-mask,
       .molan-image-url-mask,
       .prefs-menu,

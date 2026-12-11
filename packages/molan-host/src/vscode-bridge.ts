@@ -62,7 +62,6 @@ function bindFeedbackPanel(post: (msg: unknown) => void, toast: (msg: string) =>
   const bodyEl = document.getElementById("molanFeedbackBody") as HTMLTextAreaElement | null;
   const envEl = document.getElementById("molanFeedbackEnv");
   const submitBtn = document.getElementById("molanFeedbackSubmit");
-  const openBtn = document.getElementById("feedbackBtn");
 
   const syncEnvLabel = () => {
     const env = readFeedbackEnv();
@@ -78,7 +77,6 @@ function bindFeedbackPanel(post: (msg: unknown) => void, toast: (msg: string) =>
     if (!root) return;
     root.hidden = true;
     root.setAttribute("aria-hidden", "true");
-    openBtn?.setAttribute("aria-expanded", "false");
   };
 
   const open = () => {
@@ -86,14 +84,8 @@ function bindFeedbackPanel(post: (msg: unknown) => void, toast: (msg: string) =>
     syncEnvLabel();
     root.hidden = false;
     root.setAttribute("aria-hidden", "false");
-    openBtn?.setAttribute("aria-expanded", "true");
     queueMicrotask(() => titleEl?.focus());
   };
-
-  openBtn?.addEventListener("click", () => {
-    if (root && !root.hidden) close();
-    else open();
-  });
 
   root?.querySelectorAll("[data-feedback-close]").forEach((el) => {
     el.addEventListener("click", () => close());
@@ -202,7 +194,6 @@ function bootVscodeBridge() {
     const field = target.closest("input, textarea, select, [contenteditable]");
     if (!field) return true;
     if (field.matches("input[type='checkbox'], input[type='radio']")) return true;
-    if (field.matches(".molan-source-view textarea")) return true;
     if (
       field.matches("[contenteditable]:not([contenteditable='false'])") &&
       field.closest("#vditor")

@@ -1,6 +1,6 @@
   /* --- paste-image: 粘贴剪贴板截图，交给宿主落盘并插入相对路径 --- */
   const PASTE_IMAGE_SKIP =
-    ".molan-find-bar input, .molan-find-bar textarea, .molan-image-url-input, .molan-source-view textarea, .molan-mermaid-editor textarea, #molanFeedback input, #molanFeedback textarea";
+    ".molan-find-bar input, .molan-find-bar textarea, .molan-image-url-input, .molan-mermaid-editor textarea, #molanFeedback input, #molanFeedback textarea";
 
   function imageFileFromClipboard(dataTransfer) {
     const items = dataTransfer?.items;

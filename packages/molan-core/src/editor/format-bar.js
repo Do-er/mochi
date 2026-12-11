@@ -489,7 +489,7 @@
       }
       if (typeof isPrimaryModKey === "function" && !isPrimaryModKey(e, key)) return;
       const blocked = e.target?.closest?.(
-        ".molan-find-bar, .molan-format-bar__link, .molan-image-url-mask, .molan-source-view, .molan-feedback, .molan-mermaid-editor, .lightbox",
+        ".molan-find-bar, .molan-format-bar__link, .molan-image-url-mask, .molan-feedback, .molan-mermaid-editor, .lightbox",
       );
       if (blocked) return;
       if (e.target?.closest?.("input, textarea, select")) return;

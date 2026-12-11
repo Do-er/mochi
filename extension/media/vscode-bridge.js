@@ -11616,7 +11616,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const bodyEl = document.getElementById("molanFeedbackBody");
     const envEl = document.getElementById("molanFeedbackEnv");
     const submitBtn = document.getElementById("molanFeedbackSubmit");
-    const openBtn = document.getElementById("feedbackBtn");
     const syncEnvLabel = () => {
       const env = readFeedbackEnv();
       if (!envEl) return;
@@ -11630,20 +11629,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (!root) return;
       root.hidden = true;
       root.setAttribute("aria-hidden", "true");
-      openBtn?.setAttribute("aria-expanded", "false");
     };
     const open = () => {
       if (!root) return;
       syncEnvLabel();
       root.hidden = false;
       root.setAttribute("aria-hidden", "false");
-      openBtn?.setAttribute("aria-expanded", "true");
       queueMicrotask(() => titleEl?.focus());
     };
-    openBtn?.addEventListener("click", () => {
-      if (root && !root.hidden) close();
-      else open();
-    });
     root?.querySelectorAll("[data-feedback-close]").forEach((el) => {
       el.addEventListener("click", () => close());
     });
@@ -11741,7 +11734,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       const field = target.closest("input, textarea, select, [contenteditable]");
       if (!field) return true;
       if (field.matches("input[type='checkbox'], input[type='radio']")) return true;
-      if (field.matches(".molan-source-view textarea")) return true;
       if (field.matches("[contenteditable]:not([contenteditable='false'])") && field.closest("#vditor")) return true;
       return false;
     }

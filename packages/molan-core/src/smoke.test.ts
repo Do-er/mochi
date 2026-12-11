@@ -33,8 +33,9 @@ test("Vditor 菜单拆到 +、选区条和顶栏，并补齐常用项", () => {
   assert.match(src, /id: "h1"/);
   assert.match(src, /id: "quote"/);
   assert.match(src, /id: "ul"/);
-  assert.match(src, /id="undoBtn"/);
-  assert.match(src, /function syncHistoryChrome/);
+  assert.doesNotMatch(src, /id="undoBtn"/);
+  assert.doesNotMatch(src, /id="historyPrefs"/);
+  assert.doesNotMatch(src, /id="molanFindBtn"/);
   assert.match(src, /const applyDocChange = /);
   assert.match(src, /const undoDoc = /);
   assert.match(src, /canUndoDoc:/);
@@ -52,6 +53,11 @@ test("大纲按钮在顶栏标题左侧，不浮在纸面上", () => {
   assert.doesNotMatch(src, /pinOutlineDock/);
   assert.doesNotMatch(src, /molan-outline-fab/);
   assert.doesNotMatch(src, /dock\.style\.position = "absolute"/);
+  assert.match(src, /function scrollToHeading\(/);
+  assert.match(src, /function scrollToEditHeading\(/);
+  assert.match(src, /function outlineIsPinned\(/);
+  assert.match(src, /function syncOutlinePinUi\(/);
+  assert.match(src, /function bindOutlinePinBtn\(/);
 });
 
 test("预览滚动时大纲高亮当前节", () => {
@@ -115,7 +121,6 @@ test("Mochi 选区格式条预览也可改 Markdown", () => {
 test("顶栏按钮 tooltip 标上常用快捷键", () => {
   const src = editorSrc();
   assert.match(src, /function toolbarShortcut\(/);
-  assert.match(src, /toolbarShortcut\(t\("findAria"\), "F"\)/);
   assert.match(src, /toolbarShortcut\(base, "Shift\+O"\)/);
   assert.match(src, /toolbarShortcut\(label, "P"\)/);
   const host = readFileSync(join(root, "..", "molan-host", "src", "core.ts"), "utf8");
@@ -267,8 +272,6 @@ test("molan-editor.js 导出 MolanEditor.create", () => {
   assert.match(src, /exportPdfSaved/);
   assert.match(src, /molan-print-doc/);
   assert.match(src, /function isolatePreviewForPrint\(/);
-  assert.match(src, /M9 7\.5 4\.5 12 9 16\.5/);
-  assert.doesNotMatch(src, /rect x="5\.5" y="3\.5" width="13" height="17"/);
   assert.match(src, /exportPdfUseBrowser/);
   assert.match(src, /mochi-print-paper/);
   assert.match(src, /is-print-white/);
@@ -276,8 +279,14 @@ test("molan-editor.js 导出 MolanEditor.create", () => {
   assert.match(src, /exportWhitePaper/);
   assert.match(src, /exportPaperNone/);
   assert.match(src, /if \(unsafePrint\) \{[\s\S]*?downloadPrintableHtml[\s\S]*?return;[\s\S]*?window\.print\(\)/);
-  assert.match(src, /sourceViewBtn/);
-  assert.match(src, /function openSourceView/);
+  assert.doesNotMatch(src, /sourceViewBtn/);
+  assert.doesNotMatch(src, /function openSourceView/);
+  assert.match(src, /function mdBlockPlainText\(/);
+  assert.match(src, /function estimateLineFromRatio\(/);
+  assert.match(src, /function findMdBlockNearIndex\(/);
+  assert.match(src, /function findSourceLineByText\(/);
+  assert.match(src, /function readingScrollRatio\(/);
+  assert.match(src, /function scrollTopFromSpot\(/);
   assert.match(src, /TYPE_FONTS/);
   assert.match(src, /notoSerif/);
   assert.match(src, /--reader-font/);
@@ -309,7 +318,7 @@ test("molan.css 含七主题变量", () => {
   assert.match(css, /break-inside:\s*auto/);
   assert.match(css, /max-height:\s*220mm/);
   assert.match(css, /\.export-menu/);
-  assert.match(css, /molan-source-view/);
+  assert.doesNotMatch(css, /molan-source-view/);
   assert.match(css, /\.molan-outline-prefs/);
   assert.doesNotMatch(css, /molan-outline-fab|molan-outline-dock/);
   {

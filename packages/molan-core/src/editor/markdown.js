@@ -99,6 +99,64 @@
     return blocks;
   }
 
+  function mdBlockPlainText(text) {
+    return String(text || "")
+      .split("\n")
+      .map((line) => line
+        .replace(/^ {0,3}#{1,6}\s+/, "")
+        .replace(/^ {0,3}([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?/, "")
+        .replace(/^ {0,3}>\s?/, "")
+        .replace(/[`*_~]/g, "")
+        .trim())
+      .filter(Boolean)
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function estimateLineFromRatio(md, ratio) {
+    const lines = String(md || "").split("\n");
+    if (!lines.length) return 0;
+    return Math.round((ratio || 0) * Math.max(0, lines.length - 1));
+  }
+
+  function findMdBlockNearIndex(blocks, key, hintIdx) {
+    if (!blocks.length || !key) return null;
+    const needle = key.slice(0, 48);
+    const order = [];
+    for (let d = 0; d < blocks.length; d += 1) {
+      if (hintIdx - d >= 0) order.push(hintIdx - d);
+      if (d > 0 && hintIdx + d < blocks.length) order.push(hintIdx + d);
+    }
+    for (const i of order) {
+      const plain = mdBlockPlainText(blocks[i].text);
+      if (plain === key) return blocks[i];
+      if (plain && (plain.includes(needle) || key.includes(plain.slice(0, 48)))) return blocks[i];
+    }
+    return null;
+  }
+
+  function findSourceLineByText(md, anchorText, hintLine = 0) {
+    const key = String(anchorText || "").trim();
+    if (!key) return null;
+    const lines = String(md || "").split("\n");
+    const needle = key.slice(0, 48);
+    const order = [];
+    for (let d = 0; d < lines.length; d += 1) {
+      if (hintLine - d >= 0) order.push(hintLine - d);
+      if (d > 0 && hintLine + d < lines.length) order.push(hintLine + d);
+    }
+    for (const i of order) {
+      const plain = mdBlockPlainText(lines[i]);
+      if (plain === key) return i;
+    }
+    for (const i of order) {
+      const plain = mdBlockPlainText(lines[i]);
+      if (plain && (plain.includes(needle) || key.includes(plain.slice(0, 48)))) return i;
+    }
+    return null;
+  }
+
   function findSourceLineForSpot(md, spot) {
     if (!spot) return null;
     const blocks = splitMdBlocks(md);
@@ -191,6 +249,28 @@
     return document.querySelector(".vditor-ir")
       || document.querySelector(".vditor-wysiwyg")
       || document.querySelector(".vditor-sv");
+  }
+
+  function readingScrollRatio(scroller) {
+    if (!scroller) return 0;
+    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    if (max <= 0) return 0;
+    return scroller.scrollTop / max;
+  }
+
+  function scrollTopFromSpot(spot, scroller) {
+    if (!spot || !scroller) return null;
+    const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    const ratio = typeof spot.ratio === "number" ? spot.ratio : 0;
+    if (max <= 0) return ratio > 0.005 ? null : 0;
+    if (ratio >= 0 && ratio <= 1) {
+      return Math.max(0, Math.min(max, max * ratio));
+    }
+    if (typeof spot.scrollTop === "number" && spot.scrollHeight > 0) {
+      const scale = scroller.scrollHeight / spot.scrollHeight;
+      return Math.max(0, Math.min(max, spot.scrollTop * scale));
+    }
+    return 0;
   }
 
   function blockText(el) {

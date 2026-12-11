@@ -327,7 +327,6 @@
     const replaceOne = document.getElementById("molanFindReplaceOne");
     const replaceAll = document.getElementById("molanFindReplaceAll");
     const bar = document.getElementById("molanFindBar");
-    const btn = document.getElementById("molanFindBtn");
     if (input) {
       input.placeholder = t("findPlaceholder");
       input.setAttribute("aria-label", t("findAria"));
@@ -363,36 +362,7 @@
       replaceAll.title = t("findReplaceAllAria");
       replaceAll.setAttribute("aria-label", t("findReplaceAllAria"));
     }
-    if (btn) {
-      labelToolbarButton(btn, toolbarShortcut(t("findAria"), "F"));
-    }
     updateFindCount();
-  }
-
-  const FIND_ICON = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-
-  function paintFindButton(btn) {
-    if (!btn) return;
-    btn.id = "molanFindBtn";
-    btn.className = "icon-btn molan-find-btn";
-    btn.type = "button";
-    if (!btn.querySelector("svg") || btn.classList.contains("chip") || btn.textContent.trim()) {
-      btn.innerHTML = FIND_ICON;
-    }
-  }
-
-  function ensureFindButton() {
-    const actions = document.querySelector(".reader-actions");
-    let btn = document.getElementById("molanFindBtn");
-    if (!btn && actions) {
-      btn = document.createElement("button");
-      actions.insertBefore(btn, actions.firstChild);
-    }
-    paintFindButton(btn);
-    if (btn && !btn.dataset.bound) {
-      btn.dataset.bound = "1";
-      btn.addEventListener("click", () => openFind());
-    }
   }
 
   function observeFindTarget(root) {
@@ -423,7 +393,6 @@
 
   function openFind() {
     closeType();
-    closeSourceView();
     initFind();
     const bar = document.getElementById("molanFindBar");
     const input = document.getElementById("molanFindInput");
@@ -529,12 +498,10 @@
 
   function initFind() {
     if (initFind.done) {
-      ensureFindButton();
       applyFindI18n();
       return;
     }
     initFind.done = true;
-    ensureFindButton();
     if (!document.getElementById("molanFindBar")) {
       const host = document.querySelector(".main") || document.body;
       const bar = document.createElement("div");
