@@ -636,7 +636,6 @@
 
     .app {
       position: relative;
-      z-index: 1;
       display: grid;
       grid-template-columns: 280px minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
@@ -2314,6 +2313,10 @@
     body.molan-host-vscode .molan-find-bar {
       top: 8px;
       right: 14px;
+    }
+
+    body.molan-host-vscode .main:has(.editor-wrap.is-outline-open.is-outline-pinned) .molan-find-bar {
+      right: calc(14px + var(--molan-outline-w, 208px));
     }
 
     .type-prefs,
@@ -4435,7 +4438,7 @@
 
     .molan-table-toolbar {
       position: fixed;
-      z-index: 8;
+      z-index: 29;
       display: flex;
       align-items: center;
       gap: 2px;
@@ -4477,7 +4480,7 @@
 
     .molan-table-picker {
       position: fixed;
-      z-index: 90;
+      z-index: 29;
       padding: 10px;
       border-radius: 12px;
       border: 1px solid var(--hairline);
@@ -4805,7 +4808,7 @@
       top: 10px;
       left: 16px;
       right: 16px;
-      z-index: 30;
+      z-index: 31;
       min-height: 0;
       padding: 0;
       border-bottom: none;
@@ -4839,7 +4842,7 @@
       position: absolute;
       top: 8px;
       right: 12px;
-      z-index: 29;
+      z-index: 30;
       width: 28px;
       height: 28px;
       padding: 0;
@@ -4903,11 +4906,14 @@
     }
 
     body.molan-host-vscode .main.is-header-open .reader-header > .molan-outline-prefs,
-    body.molan-host-vscode .main.is-header-open .reader-actions,
-    body.molan-host-vscode .reader-header.is-finding .reader-actions {
+    body.molan-host-vscode .main.is-header-open .reader-actions {
       opacity: 1;
       transform: translateY(0) scale(1);
       pointer-events: auto;
+    }
+
+    body.molan-host-vscode .reader-header.is-finding {
+      visibility: hidden;
     }
 
     body.molan-host-vscode .reader-header > .molan-outline-prefs .icon-btn,
@@ -5629,7 +5635,7 @@
 
     .molan-format-bar {
       position: fixed;
-      z-index: 36;
+      z-index: 29;
       display: flex;
       flex-direction: row;
       align-items: center;

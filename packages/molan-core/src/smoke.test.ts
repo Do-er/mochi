@@ -326,6 +326,18 @@ test("molan.css 含七主题变量", () => {
     assert.ok(header, "extract .reader-header");
     assert.match(header[0], /align-items:\s*center/);
   }
+  {
+    const app = css.match(/    \.app \{[\s\S]*?\n    \}/);
+    assert.ok(app, "extract .app");
+    assert.doesNotMatch(app[0], /z-index/);
+  }
+  assert.match(css, /body\.molan-host-vscode \.reader-header\.is-finding \{/);
+  assert.match(css, /body\.molan-host-vscode \.main:has\(\.editor-wrap\.is-outline-open\.is-outline-pinned\) \.molan-find-bar/);
+  assert.match(css, /\.molan-table-toolbar \{[\s\S]*?z-index:\s*29/);
+  assert.match(css, /\.molan-format-bar \{[\s\S]*?z-index:\s*29/);
+  assert.match(css, /\.molan-table-picker \{[\s\S]*?z-index:\s*29/);
+  assert.match(css, /body\.molan-host-vscode \.molan-header-dot \{[\s\S]*?z-index:\s*30/);
+  assert.match(css, /body\.molan-host-vscode \.reader-header \{[\s\S]*?z-index:\s*31/);
   assert.match(css, /molan-mermaid-editor-zoom/);
   assert.match(css, /--reader-font/);
   assert.match(css, /--reader-heading/);
