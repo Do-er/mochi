@@ -64,7 +64,7 @@
    - 查看原文（`#sourceViewPrefs` / `source.js` 中仅服务该按钮的冗余入口）
    - 搜索按钮（`#molanFindBtn`）
    - 撤销 / 重做按钮（`#historyPrefs`、`#undoBtn`、`#redoBtn`）
-3. 根目录README.md编辑显示异常修复
+3. 根目录文件README.md编辑显示异常修复
 4. 导出功能优化
 5. 主区和侧边栏的主题应该统一
 6. 字体设置候选优化
