@@ -242,6 +242,12 @@ export function renderHostHtml(options: RenderHostHtmlOptions): string {
   ${cspMeta}
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${title}</title>
+  <style>
+    body.molan-host-vscode .reader-title,
+    body.molan-host-vscode .status-bar,
+    .lightbox { display: none; }
+    body.molan-host-vscode .reader-actions { opacity: 0; pointer-events: none; }
+  </style>
   ${themeBootstrap}
   <link rel="preload" href="${assets.vditorLuteJs}" as="script" />
   <link rel="preload" href="${assets.vditorMethodJs}" as="script" />

@@ -34,4 +34,6 @@ test("renderHostHtml 含外观三 Tab 与 nonce", () => {
   assert.match(html, /0\.1\.28/);
   assert.doesNotMatch(html, /readerEyebrow/);
   assert.doesNotMatch(html, /googleapis/);
+  assert.match(html, /\.lightbox \{ display: none; \}/);
+  assert.match(html, /body\.molan-host-vscode \.reader-actions \{ opacity: 0; pointer-events: none; \}/);
 });
