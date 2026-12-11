@@ -2592,7 +2592,7 @@
     }
 
     /* 折叠态：源码 marker 的 pre 不要被全局代码块 margin/padding 撑开占位 */
-    .vditor-ir__node:not(.vditor-ir__node--expand) > .vditor-ir__marker--pre {
+    .vditor-ir__node:not(.vditor-ir__node--expand):not([data-type="html-block"]) > .vditor-ir__marker--pre {
       margin: 0 !important;
       padding: 0 !important;
       border: none !important;
@@ -2663,6 +2663,56 @@
     }
 
     .vditor-ir__node--expand[data-type="code-block"] > .vditor-ir__marker--pre code {
+      display: block !important;
+      background: transparent !important;
+      color: var(--code-fg) !important;
+      font-family: var(--font-mono) !important;
+      font-size: 0.82em !important;
+      line-height: 1.55 !important;
+      letter-spacing: 0 !important;
+      padding: 0 !important;
+      white-space: pre-wrap !important;
+      text-align: left !important;
+    }
+
+    /*
+     * HTML 块编辑态只显示源码、不渲染预览：与行内 HTML 行为一致，
+     * 避免「转义源码 + 渲染结果」叠在一起，也避免相对图片按 webview 地址解析。
+     */
+    .vditor-ir__node[data-type="html-block"] {
+      margin: 1.3em 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      line-height: 1.55;
+    }
+
+    .vditor-ir__node[data-type="html-block"] > .vditor-ir__preview {
+      display: none !important;
+    }
+
+    .vditor-ir__node[data-type="html-block"] > .vditor-ir__marker--pre {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      padding: 16px 18px !important;
+      border-radius: 14px !important;
+      background: var(--code-bg) !important;
+      border: 1px solid var(--code-border) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      color: var(--code-fg) !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      white-space: pre-wrap !important;
+      font-family: var(--font-mono) !important;
+      font-size: var(--reader-size) !important;
+      line-height: 1.55 !important;
+      letter-spacing: 0 !important;
+    }
+
+    .vditor-ir__node[data-type="html-block"] > .vditor-ir__marker--pre code {
       display: block !important;
       background: transparent !important;
       color: var(--code-fg) !important;
