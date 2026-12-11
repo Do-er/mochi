@@ -5228,7 +5228,6 @@
     "--link", "--inline-code", "--on-accent",
     "--table-bg", "--diagram-card", "--blockquote-tint", "--row-hover",
     "--hairline", "--hairline-strong",
-    "--sidebar-active-bg", "--sidebar-active-border",
   ];
 
   function clampThemeTweak(key, value) {
@@ -5449,8 +5448,6 @@
       "--row-hover": formatRgba(accent, 0.12),
       "--hairline": formatRgba(ink, 0.1),
       "--hairline-strong": formatRgba(ink, 0.16),
-      "--sidebar-active-bg": formatRgba(accent, 0.16),
-      "--sidebar-active-border": formatRgba(accentSoft, 0.35),
       "color-scheme": darkPaper ? "dark" : "light",
     };
   }
