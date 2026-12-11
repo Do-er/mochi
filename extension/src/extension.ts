@@ -38,7 +38,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("mochi.setAsDefault", async () => {
-      await applyDefaultSourceMode(false, false);
+      await applyDefaultSourceMode(false);
       MolanEditorProvider.broadcastDefaultSourceMode(false);
       void vscode.window.showInformationMessage(
         "已将 Mochi 设为 Markdown 默认编辑器。点击 .md 文件将用 Mochi 打开。",
@@ -46,7 +46,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.commands.registerCommand("mochi.toggleDefaultSourceMode", async () => {
       const next = !isDefaultSourceMode();
-      await applyDefaultSourceMode(next, true);
+      await applyDefaultSourceMode(next);
       MolanEditorProvider.broadcastDefaultSourceMode(next);
     }),
   );
@@ -57,13 +57,13 @@ export function activate(context: vscode.ExtensionContext): void {
         if (isSyncingDefaultOpenMode()) return;
         if (event.affectsConfiguration("mochi.defaultOpenMode")) {
           const enabled = vscode.workspace.getConfiguration("mochi").get<string>("defaultOpenMode") === "source";
-          await applyDefaultSourceMode(enabled, false);
+          await applyDefaultSourceMode(enabled);
           MolanEditorProvider.broadcastDefaultSourceMode(enabled);
           return;
         }
         if (event.affectsConfiguration("workbench.editorAssociations")) {
           const enabled = isDefaultSourceMode();
-          await applyDefaultSourceMode(enabled, false);
+          await applyDefaultSourceMode(enabled);
           MolanEditorProvider.broadcastDefaultSourceMode(enabled);
         }
       }),

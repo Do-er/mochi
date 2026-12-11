@@ -36,9 +36,6 @@ function inlineScript(body: string, nonce?: string): string {
 const HEADER_ACTIONS_LEAD = `
           <button class="icon-btn" id="copyBtn" type="button" title="复制原文" aria-label="复制原文">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/><rect x="4" y="8" width="12" height="12" rx="2"/></svg>
-          </button>
-          <button class="icon-btn" id="defaultSourceBtn" type="button" title="设为默认用源码打开" aria-label="设为默认用源码打开" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 7.5 4.5 12 9 16.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7.5 19.5 12 15 16.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>`;
 
 const HEADER_ACTIONS_TRAIL = `
@@ -140,7 +137,17 @@ const THEME_PREFS = `
                   </button>
                 </div>
               </div>
-              <div class="prefs-panel" role="tabpanel" data-prefs-panel="type" hidden></div>
+              <div class="prefs-panel" role="tabpanel" data-prefs-panel="type" hidden>
+                <div id="typeControls"></div>
+                <div class="molan-switch-row">
+                  <div class="molan-switch-text">
+                    <span class="type-row-head" data-default-source-label>默认用 Mochi 打开</span>
+                  </div>
+                  <button type="button" class="molan-switch is-on" id="defaultSourceBtn" role="switch" aria-checked="true" title="默认用 Mochi 打开">
+                    <span class="molan-switch__thumb"></span>
+                  </button>
+                </div>
+              </div>
               <div class="prefs-panel" role="tabpanel" data-prefs-panel="font" hidden></div>
             </div>
           </div>`;

@@ -136,7 +136,6 @@
       </div>`;
     }).join("");
     return `<div class="theme-tweak" data-theme-tweak>
-      <div class="type-head" data-theme-tweak-head>${t("themeTweak")}</div>
       ${rows}
       <button type="button" class="type-reset" data-theme-tweak-reset>${t("themeTweakReset")}</button>
     </div>`;
@@ -212,9 +211,6 @@
   }
 
   function applyThemeTweakI18n() {
-    document.querySelectorAll("[data-theme-tweak-head]").forEach((el) => {
-      el.textContent = t("themeTweak");
-    });
     document.querySelectorAll("[data-theme-tweak-label]").forEach((el) => {
       const key = el.getAttribute("data-theme-tweak-label");
       const map = {

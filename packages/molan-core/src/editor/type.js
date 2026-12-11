@@ -438,6 +438,8 @@
     if (fontLabel) fontLabel.textContent = typeFontLabel(typeState.values.font);
     const reset = menu.querySelector("#typeReset");
     if (reset) reset.textContent = t("typeReset");
+    const defaultSourceLabel = menu.querySelector("[data-default-source-label]");
+    if (defaultSourceLabel) defaultSourceLabel.textContent = t("defaultSourceLabel");
   }
 
   function openType() {
@@ -553,10 +555,11 @@
     if (unified) {
       const typePanel = getPrefsTypePanel();
       const fontPanel = getPrefsFontPanel();
-      if (typePanel && !typePanel.querySelector("[data-type-key]")) {
-        typePanel.innerHTML = `${typeSlidersMarkup()}
+      const typeControls = typePanel?.querySelector("#typeControls") || typePanel;
+      if (typeControls && !typeControls.querySelector("[data-type-key]")) {
+        typeControls.innerHTML = `${typeSlidersMarkup()}
           <button type="button" class="type-reset" id="typeReset" data-i18n="typeReset">恢复默认</button>`;
-        bindTypeEvents(typePanel);
+        bindTypeEvents(typeControls);
       }
       if (fontPanel && !fontPanel.querySelector(".type-fonts")) {
         fontPanel.innerHTML = `<div class="type-fonts" id="typeFonts" role="radiogroup" aria-label="字体"></div>`;

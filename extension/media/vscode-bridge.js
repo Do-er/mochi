@@ -11685,6 +11685,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     window.MolanEditor.setExportSaver?.(saveExportFile);
     const toast = (msg) => window.MolanEditor.toast(msg);
     const countWords = (text) => window.MolanEditor.countWords(text);
+    let defaultSourceMode = false;
+    let defaultSourcePending = false;
     window.__molanHostCopyText = async (text) => {
       vscode.postMessage({ type: "copyText", value: text });
     };
@@ -11718,6 +11720,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           }
         }).then((api) => {
           bridge.bindEditor(api);
+          api.onPreviewChange?.(() => syncHeaderDotMode());
+          syncHeaderDotMode();
           return api;
         });
         return editorReady;
@@ -11885,19 +11889,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return;
       }
       if (msg.type === "setDefaultSourceMode") {
+        const source = Boolean(msg.enabled);
+        const mochi = !source;
         const btn = document.getElementById("defaultSourceBtn");
         if (btn) {
-          const on = Boolean(msg.enabled);
-          btn.classList.toggle("is-on", on);
-          btn.setAttribute("aria-pressed", on ? "true" : "false");
-          const label = on ? "\u5DF2\u8BBE\u4E3A\u9ED8\u8BA4\u7528\u6E90\u7801\u6253\u5F00\uFF08\u70B9\u51FB\u6062\u590D Mochi\uFF09" : "\u8BBE\u4E3A\u9ED8\u8BA4\u7528\u6E90\u7801\u6253\u5F00";
-          btn.title = label;
-          btn.setAttribute("aria-label", label);
+          btn.classList.toggle("is-on", mochi);
+          btn.setAttribute("aria-checked", mochi ? "true" : "false");
         }
+        const changed = defaultSourceMode !== source;
+        defaultSourceMode = source;
+        if (changed && defaultSourcePending) {
+          toast(mochi ? "\u5DF2\u9ED8\u8BA4\u7528 Mochi \u6253\u5F00" : "\u5DF2\u9ED8\u8BA4\u7528\u6E90\u7801\u6253\u5F00");
+        }
+        defaultSourcePending = false;
         return;
       }
     });
     document.getElementById("defaultSourceBtn")?.addEventListener("click", () => {
+      defaultSourcePending = true;
       vscode.postMessage({ type: "toggleDefaultSourceMode" });
     });
     document.getElementById("copyBtn")?.addEventListener("click", async () => {
@@ -11960,6 +11969,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         vscode.postMessage({ type: "quickOpen" });
       }
     });
+    function syncHeaderDotMode() {
+      const dot = document.getElementById("headerDot");
+      if (!dot || !bridge.editorApi) return;
+      const preview = bridge.editorApi.isPreview?.() ?? true;
+      dot.classList.toggle("is-preview", preview);
+      dot.classList.toggle("is-editing", !preview);
+      const label = preview ? "\u9605\u8BFB \xB7 \u663E\u793A\u5DE5\u5177\u680F" : "\u7F16\u8F91 \xB7 \u663E\u793A\u5DE5\u5177\u680F";
+      dot.title = label;
+      dot.setAttribute("aria-label", label);
+    }
     function initFloatingHeader() {
       if (!document.body.classList.contains("molan-host-vscode")) return;
       const main = document.querySelector(".main");

@@ -15,7 +15,7 @@ export function isDefaultSourceMode(): boolean {
   return vscode.workspace.getConfiguration("mochi").get<string>("defaultOpenMode") === "source";
 }
 
-export async function applyDefaultSourceMode(enabled: boolean, notify = false): Promise<void> {
+export async function applyDefaultSourceMode(enabled: boolean): Promise<void> {
   if (syncing) return;
   syncing = true;
   try {
@@ -37,14 +37,6 @@ export async function applyDefaultSourceMode(enabled: boolean, notify = false): 
     const mode = enabled ? "source" : "preview";
     if (mochiCfg.get<string>("defaultOpenMode") !== mode) {
       await mochiCfg.update("defaultOpenMode", mode, vscode.ConfigurationTarget.Global);
-    }
-
-    if (notify) {
-      void vscode.window.showInformationMessage(
-        enabled
-          ? "已设为默认用源码打开（对后续打开的 Markdown 生效）"
-          : "已恢复默认用 Mochi 打开（对后续打开的 Markdown 生效）",
-      );
     }
   } finally {
     syncing = false;

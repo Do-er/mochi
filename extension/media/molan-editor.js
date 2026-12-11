@@ -141,6 +141,7 @@
       typeMonoFont: "代码等宽",
       typeMonoFontPlaceholder: "输入等宽字体名，如 JetBrains Mono",
       typeReset: "恢复默认",
+      defaultSourceLabel: "默认用 Mochi 打开",
       prefsTheme: "纸面",
       flowCurve: "连线",
       flowCurveBasis: "曲线",
@@ -165,7 +166,6 @@
       themeNordLight: "Nord Light",
       themeNordLightTitle: "Nord Light · 极昼雪原",
       themeSwitched: "已切换为「{name}」",
-      themeTweak: "色调",
       themeBrightness: "亮度",
       themeContrast: "对比",
       themeAccentShift: "强调色",
@@ -4955,6 +4955,8 @@
     if (fontLabel) fontLabel.textContent = typeFontLabel(typeState.values.font);
     const reset = menu.querySelector("#typeReset");
     if (reset) reset.textContent = t("typeReset");
+    const defaultSourceLabel = menu.querySelector("[data-default-source-label]");
+    if (defaultSourceLabel) defaultSourceLabel.textContent = t("defaultSourceLabel");
   }
 
   function openType() {
@@ -5070,10 +5072,11 @@
     if (unified) {
       const typePanel = getPrefsTypePanel();
       const fontPanel = getPrefsFontPanel();
-      if (typePanel && !typePanel.querySelector("[data-type-key]")) {
-        typePanel.innerHTML = `${typeSlidersMarkup()}
+      const typeControls = typePanel?.querySelector("#typeControls") || typePanel;
+      if (typeControls && !typeControls.querySelector("[data-type-key]")) {
+        typeControls.innerHTML = `${typeSlidersMarkup()}
           <button type="button" class="type-reset" id="typeReset" data-i18n="typeReset">恢复默认</button>`;
-        bindTypeEvents(typePanel);
+        bindTypeEvents(typeControls);
       }
       if (fontPanel && !fontPanel.querySelector(".type-fonts")) {
         fontPanel.innerHTML = `<div class="type-fonts" id="typeFonts" role="radiogroup" aria-label="字体"></div>`;
@@ -5513,7 +5516,6 @@
       </div>`;
     }).join("");
     return `<div class="theme-tweak" data-theme-tweak>
-      <div class="type-head" data-theme-tweak-head>${t("themeTweak")}</div>
       ${rows}
       <button type="button" class="type-reset" data-theme-tweak-reset>${t("themeTweakReset")}</button>
     </div>`;
@@ -5589,9 +5591,6 @@
   }
 
   function applyThemeTweakI18n() {
-    document.querySelectorAll("[data-theme-tweak-head]").forEach((el) => {
-      el.textContent = t("themeTweak");
-    });
     document.querySelectorAll("[data-theme-tweak-label]").forEach((el) => {
       const key = el.getAttribute("data-theme-tweak-label");
       const map = {

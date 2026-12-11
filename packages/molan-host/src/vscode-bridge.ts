@@ -148,6 +148,8 @@ function bootVscodeBridge() {
   window.MolanEditor.setExportSaver?.(saveExportFile);
   const toast = (msg: string) => window.MolanEditor.toast(msg);
   const countWords = (text: string) => window.MolanEditor.countWords(text);
+  let defaultSourceMode = false;
+  let defaultSourcePending = false;
   window.__molanHostCopyText = async (text) => {
     vscode.postMessage({ type: "copyText", value: text });
   };
@@ -183,6 +185,8 @@ function bootVscodeBridge() {
         },
       }).then((api) => {
         bridge.bindEditor(api);
+        api.onPreviewChange?.(() => syncHeaderDotMode());
+        syncHeaderDotMode();
         return api;
       });
       return editorReady;
@@ -372,20 +376,25 @@ function bootVscodeBridge() {
       return;
     }
     if (msg.type === "setDefaultSourceMode") {
+      const source = Boolean(msg.enabled);
+      const mochi = !source;
       const btn = document.getElementById("defaultSourceBtn");
       if (btn) {
-        const on = Boolean(msg.enabled);
-        btn.classList.toggle("is-on", on);
-        btn.setAttribute("aria-pressed", on ? "true" : "false");
-        const label = on ? "已设为默认用源码打开（点击恢复 Mochi）" : "设为默认用源码打开";
-        btn.title = label;
-        btn.setAttribute("aria-label", label);
+        btn.classList.toggle("is-on", mochi);
+        btn.setAttribute("aria-checked", mochi ? "true" : "false");
       }
+      const changed = defaultSourceMode !== source;
+      defaultSourceMode = source;
+      if (changed && defaultSourcePending) {
+        toast(mochi ? "已默认用 Mochi 打开" : "已默认用源码打开");
+      }
+      defaultSourcePending = false;
       return;
     }
   });
 
   document.getElementById("defaultSourceBtn")?.addEventListener("click", () => {
+    defaultSourcePending = true;
     vscode.postMessage({ type: "toggleDefaultSourceMode" });
   });
 
@@ -456,6 +465,17 @@ function bootVscodeBridge() {
       vscode.postMessage({ type: "quickOpen" });
     }
   });
+
+  function syncHeaderDotMode() {
+    const dot = document.getElementById("headerDot");
+    if (!dot || !bridge.editorApi) return;
+    const preview = bridge.editorApi.isPreview?.() ?? true;
+    dot.classList.toggle("is-preview", preview);
+    dot.classList.toggle("is-editing", !preview);
+    const label = preview ? "阅读 · 显示工具栏" : "编辑 · 显示工具栏";
+    dot.title = label;
+    dot.setAttribute("aria-label", label);
+  }
 
   function initFloatingHeader() {
     if (!document.body.classList.contains("molan-host-vscode")) return;

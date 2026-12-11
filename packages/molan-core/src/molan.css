@@ -1717,8 +1717,7 @@
     #headerPrefsBtn.is-on,
     #typeBtn.is-on,
     #outlineBtn.is-on,
-    #modeBtn.is-on,
-    #defaultSourceBtn.is-on {
+    #modeBtn.is-on {
       color: var(--accent);
       background: var(--surface);
       border-color: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -1749,6 +1748,69 @@
       color: var(--ink-soft);
     }
 
+    .molan-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .molan-switch-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .molan-switch-text .type-row-head {
+      margin-bottom: 0;
+    }
+
+    .molan-switch {
+      position: relative;
+      flex: 0 0 auto;
+      appearance: none;
+      box-sizing: border-box;
+      width: 44px;
+      height: 24px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .molan-switch__thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink-soft);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .molan-switch.is-on {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .molan-switch.is-on .molan-switch__thumb {
+      transform: translateX(20px);
+      background: var(--on-accent);
+    }
+
+    .molan-switch:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .type-val {
       font-variant-numeric: tabular-nums;
       font-size: 0.72rem;
@@ -1758,8 +1820,8 @@
     }
 
     .type-fonts {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px;
       max-height: 12.4rem;
       overflow-y: auto;
@@ -1851,6 +1913,14 @@
       transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
     }
 
+    .type-fonts button[data-type-font] {
+      display: flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 10px;
+      line-height: 1.2;
+    }
+
     .type-fonts button:hover {
       color: var(--ink);
       border-color: var(--hairline-strong);
@@ -1871,6 +1941,7 @@
     .type-font-custom {
       display: flex;
       gap: 6px;
+      grid-column: 1 / -1;
       margin-top: 4px;
       padding-top: 6px;
       border-top: 1px solid var(--hairline);
@@ -3467,13 +3538,41 @@
       height: 7px;
       border-radius: 50%;
       background: color-mix(in srgb, var(--ink) 26%, transparent);
-      transition: transform 0.22s var(--ease), background 0.22s var(--ease);
+      transition: transform 0.22s var(--ease), background 0.22s var(--ease), box-shadow 0.22s var(--ease);
+    }
+
+    body.molan-host-vscode .molan-header-dot.is-editing::after {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+      animation: molan-dot-breathe 3.8s ease-in-out infinite;
     }
 
     body.molan-host-vscode .molan-header-dot:hover::after,
     body.molan-host-vscode .molan-header-dot:focus-visible::after {
       background: color-mix(in srgb, var(--ink) 62%, transparent);
       transform: scale(1.25);
+    }
+
+    body.molan-host-vscode .molan-header-dot.is-editing:hover::after,
+    body.molan-host-vscode .molan-header-dot.is-editing:focus-visible::after {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    @keyframes molan-dot-breathe {
+      0%,
+      100% {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+      }
+      50% {
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.molan-host-vscode .molan-header-dot.is-editing::after {
+        animation: none;
+      }
     }
 
     body.molan-host-vscode .main.is-header-open .molan-header-dot,
