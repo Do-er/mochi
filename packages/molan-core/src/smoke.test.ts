@@ -148,7 +148,7 @@ test("预览双击选中段落，Alt+双击进入编辑", () => {
   assert.match(src, /mochi-gesture-hint === "off"|GESTURE_HINT_KEY/);
 });
 
-test("预览复制：片段是可见文本，整段和表格保留 Markdown", () => {
+test("预览复制：片段是可见文本，整段和表格保留 Markdown，另附 HTML 与流程图源码", () => {
   const src = editorSrc();
   assert.match(src, /function bindPreviewCopy/);
   assert.match(src, /function markdownFromPreviewSelection/);
@@ -160,6 +160,12 @@ test("预览复制：片段是可见文本，整段和表格保留 Markdown", ()
   assert.match(src, /function findMathSpansInSource/);
   assert.match(src, /function pickMathRawFromSource/);
   assert.match(src, /function fencedMarkdownForCodeSelection/);
+  assert.match(src, /function groupCellsByRow/);
+  assert.match(src, /function htmlFromPreviewTable/);
+  assert.match(src, /function htmlFromPreviewSelection/);
+  assert.match(src, /setData\("text\/html", rich\)/);
+  assert.match(src, /function plainFromPreviewMermaid/);
+  assert.match(src, /function previewCopySkipsMermaidHtml/);
   assert.match(src, /lute\.HTML2Md/);
   assert.match(src, /copySelection\(\)/);
   assert.match(src, /copy\(\) \{\s*return lastEditorApi\?\.copySelection/);
@@ -254,6 +260,17 @@ test("表格里 Tab 跳到下一格，最后一格再 Tab 加一行", () => {
   assert.match(src, /e\.key !== "Tab"/);
   assert.match(src, /insertTableRow\(cells\[cells\.length - 1\], "after"\)/);
   assert.match(src, /created\?\.parentElement\?\.cells\?\.\[0\]/);
+});
+
+test("表格单元格编辑期间冻结列宽，序列化前仍清掉布局", () => {
+  const src = editorSrc();
+  assert.match(src, /function captureTableEditLayout\(root, table\)/);
+  assert.match(src, /function restoreTableEditLayout\(root\)/);
+  assert.match(src, /function isTableEditFrozen\(root\)/);
+  assert.match(src, /molan-table--editing/);
+  assert.match(src, /const frozen = isTableEditFrozen\(vditorRoot\)/);
+  assert.match(src, /clearMolanTableLayout\(vditorRoot\)/);
+  assert.match(src, /if \(!frozen \|\| !restoreTableEditLayout\(vditorRoot\)\) scheduleFitTables\(vditorRoot\)/);
 });
 
 test("molan-editor.js 导出 MolanEditor.create", () => {

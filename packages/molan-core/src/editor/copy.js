@@ -1,4 +1,4 @@
-  /* --- copy: 整段、多块、全选、表格写成 Markdown；一段里的纯文字不改写成 Markdown --- */
+  /* --- copy: 整段、多块、全选、表格写成 Markdown；一段里的纯文字不改写成 Markdown。表格与选区另附 text/html，流程图附 Mermaid 源码 --- */
   let previewCopyLute = null;
   let copyGuardAt = 0;
 
@@ -179,7 +179,7 @@
     return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
   }
 
-  function markdownFromCellSelection(cells) {
+  function groupCellsByRow(cells) {
     const rows = [];
     for (const cell of cells) {
       const tr = cell.closest("tr");
@@ -191,6 +191,11 @@
       }
       if (!row.cells.includes(cell)) row.cells.push(cell);
     }
+    return rows;
+  }
+
+  function markdownFromCellSelection(cells) {
+    const rows = groupCellsByRow(cells);
     if (!rows.length) return "";
     const width = Math.max(...rows.map((row) => row.cells.length));
     if (width < 1) return "";
@@ -203,16 +208,53 @@
     return [lines[0], sep, ...lines.slice(1)].join("\n");
   }
 
-  function markdownFromPreviewTable(source, root, range) {
-    if (!root || !range) return "";
-    const tables = elementsTouchingRange(root, range, "table");
-    if (tables.length !== 1) return "";
-    const table = tables[0];
-    if (!rangeStaysInElement(range, table)) return "";
+  function tableCellsForCopy(table, range) {
     const cells = elementsTouchingRange(table, range, "th, td");
-    if (cells.length <= 1) return "";
+    if (cells.length <= 1) return null;
     const all = table.querySelectorAll("th, td").length;
     const whole = cells.length === all || rangeCoversElement(range, table);
+    return whole ? [...table.querySelectorAll("th, td")] : cells;
+  }
+
+  function previewTableSelection(root, range) {
+    if (!root || !range) return null;
+    const tables = elementsTouchingRange(root, range, "table");
+    if (tables.length !== 1 || !rangeStaysInElement(range, tables[0])) return null;
+    const cells = tableCellsForCopy(tables[0], range);
+    return cells ? { table: tables[0], cells } : null;
+  }
+
+  function cellPlainText(cell) {
+    const clone = cell.cloneNode(true);
+    scrubPreviewCopyClone(clone);
+    clone.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+    return String(clone.textContent || "").replace(/\u00a0/g, " ").trim();
+  }
+
+  function htmlTableFromCells(cells) {
+    const rows = groupCellsByRow(cells);
+    if (!rows.length) return "";
+    const body = rows.map((row) => `<tr>${row.cells.map((cell) => {
+      const tag = cell.tagName === "TH" ? "th" : "td";
+      const col = Number(cell.getAttribute("colspan") || 0);
+      const span = Number(cell.getAttribute("rowspan") || 0);
+      const attrs = `${col > 1 ? ` colspan="${col}"` : ""}${span > 1 ? ` rowspan="${span}"` : ""}`;
+      const text = String(cellPlainText(cell) || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+      return `<${tag}${attrs}>${text}</${tag}>`;
+    }).join("")}</tr>`).join("");
+    return `<html><head><meta charset="utf-8"></head><body><table>${body}</table></body></html>`;
+  }
+
+  function htmlFromPreviewTable(root, range) {
+    const hit = previewTableSelection(root, range);
+    return hit ? htmlTableFromCells(hit.cells) : "";
+  }
+
+  function markdownFromPreviewTable(source, root, range) {
+    const hit = previewTableSelection(root, range);
+    if (!hit) return "";
+    const { table, cells } = hit;
+    const whole = cells.length === table.querySelectorAll("th, td").length || rangeCoversElement(range, table);
     if (whole) {
       const fromSource = sourceMarkdownForTable(source, root, table);
       if (fromSource) return fromSource;
@@ -220,6 +262,31 @@
       if (isPipeTableMarkdown(fromHtml)) return fromHtml;
     }
     return markdownFromCellSelection(cells);
+  }
+
+  function wrapClipboardHtml(bodyHtml) {
+    const inner = String(bodyHtml || "").trim();
+    if (!inner) return "";
+    return `<html><head><meta charset="utf-8"></head><body>${inner}</body></html>`;
+  }
+
+  function htmlFromPreviewSelection(root, range) {
+    if (!root || !range) return "";
+    const clipped = typeof clipRangeToRoot === "function" ? clipRangeToRoot(root, range) : range;
+    if (previewCopySkipsMermaidHtml(root, clipped)) return "";
+    const tableHtml = htmlFromPreviewTable(root, clipped);
+    if (tableHtml) return tableHtml;
+    if (rangeCoversElement(clipped, root)) {
+      const clone = root.cloneNode(true);
+      scrubPreviewCopyClone(clone);
+      return wrapClipboardHtml(clone.innerHTML);
+    }
+    const box = document.createElement("div");
+    try { box.appendChild(clipped.cloneContents()); } catch (_) { return ""; }
+    scrubPreviewCopyClone(box);
+    const inner = String(box.innerHTML || "").trim();
+    if (!inner && !box.querySelector("img")) return "";
+    return wrapClipboardHtml(inner);
   }
 
   function flattenTableCopyAnchor(table) {
@@ -337,196 +404,6 @@
     return "";
   }
 
-  function plainCodeFragment(root, range) {
-    const startPre = preFromBoundary(range.startContainer, range.startOffset, true);
-    const endPre = preFromBoundary(range.endContainer, range.endOffset, false);
-    if (!startPre || startPre !== endPre || !root.contains(startPre)) return false;
-    if (rangeCoversElement(range, startPre)) return false;
-    const code = startPre.querySelector("code");
-    if (code && rangeCoversElement(range, code)) return false;
-    return true;
-  }
-
-  function normalizeCodeText(text) {
-    return String(text || "").replace(/\u200b/g, "").replace(/\r\n/g, "\n").replace(/\n+$/, "");
-  }
-
-  function codeTextKey(text) {
-    return normalizeCodeText(text).replace(/^\n/, "");
-  }
-
-  function parseFenceBlock(text) {
-    const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
-    if (lines.length < 2) return null;
-    const open = lines[0].match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (!open) return null;
-    const mark = open[1][0];
-    const len = open[1].length;
-    let closeAt = lines.length;
-    for (let i = 1; i < lines.length; i += 1) {
-      const found = lines[i].match(/^ {0,3}(`{3,}|~{3,})\s*$/);
-      if (found && found[1][0] === mark && found[1].length >= len) {
-        closeAt = i;
-        break;
-      }
-    }
-    if (closeAt >= lines.length) return null;
-    const info = String(open[2] || "").trim();
-    const token = info.split(/\s+/)[0] || "";
-    const lang = token.split(String.fromCharCode(123))[0].replace(/,$/, "");
-    return {
-      lang,
-      body: lines.slice(1, closeAt).join("\n"),
-      raw: lines.slice(0, closeAt + 1).join("\n"),
-    };
-  }
-
-  function canonicalCodeLang(lang) {
-    const key = String(lang || "").trim().toLowerCase();
-    const alias = {
-      js: "javascript",
-      javascript: "javascript",
-      jsx: "javascript",
-      ts: "typescript",
-      typescript: "typescript",
-      tsx: "typescript",
-      py: "python",
-      python: "python",
-      sh: "bash",
-      shell: "bash",
-      bash: "bash",
-      zsh: "bash",
-      yml: "yaml",
-      yaml: "yaml",
-      md: "markdown",
-      markdown: "markdown",
-      html: "xml",
-      svg: "xml",
-      xml: "xml",
-    };
-    return alias[key] || key;
-  }
-
-  function fenceMarkdown(lang, body) {
-    const info = String(lang || "").trim().split(/\s+/)[0] || "";
-    const safe = /^[A-Za-z0-9_+#.-]*$/.test(info) ? info : "";
-    const text = codeTextKey(body);
-    let fence = "```";
-    while (text.includes(fence) || safe.includes(fence)) fence += "`";
-    return `${fence}${safe}\n${text}\n${fence}`;
-  }
-
-  function findSourceFence(source, codeNorm, langHint) {
-    if (!codeNorm || typeof splitMdBlocks !== "function") return null;
-    const hits = [];
-    for (const block of splitMdBlocks(source)) {
-      const fence = parseFenceBlock(block.text);
-      if (!fence || codeTextKey(fence.body) !== codeNorm) continue;
-      hits.push(fence);
-    }
-    if (!hits.length) return null;
-    if (hits.length === 1) return hits[0];
-    const hint = canonicalCodeLang(langHint);
-    return hits.find((fence) => canonicalCodeLang(fence.lang) === hint) || hits[0];
-  }
-
-  function fencedMarkdownForCodeSelection(source, selected, codeText, langHint) {
-    const selectedKey = codeTextKey(selected);
-    if (!selectedKey) return "";
-    const fence = findSourceFence(source, codeTextKey(codeText), langHint);
-    if (fence && selectedKey === codeTextKey(fence.body)) return fence.raw;
-    const domLang = String(langHint || "").trim().toLowerCase();
-    const lang = fence
-      ? fence.lang
-      : (domLang === "plaintext" || domLang === "undefined" ? "" : langHint);
-    return fenceMarkdown(lang, selectedKey);
-  }
-
-  function closestPre(node) {
-    const el = node?.nodeType === 1 ? node : node?.parentElement;
-    if (!el) return null;
-    if (el.tagName === "PRE") return el;
-    return el.closest?.("pre") || null;
-  }
-
-  function preFromBoundary(container, offset, isStart) {
-    if (!container) return null;
-    if (container.nodeType === 3) return closestPre(container);
-    if (container.nodeType !== 1) return null;
-    const index = isStart ? offset : offset - 1;
-    const child = index >= 0 ? container.childNodes[index] : null;
-    if (child) {
-      const fromChild = closestPre(child);
-      if (fromChild) return fromChild;
-    }
-    return closestPre(container);
-  }
-
-  function clipRangeToElement(el, range) {
-    if (!el || !range) return null;
-    const clipped = range.cloneRange();
-    const bound = document.createRange();
-    bound.selectNodeContents(el);
-    try {
-      if (clipped.compareBoundaryPoints(Range.START_TO_START, bound) < 0) {
-        clipped.setStart(bound.startContainer, bound.startOffset);
-      }
-      if (clipped.compareBoundaryPoints(Range.END_TO_END, bound) > 0) {
-        clipped.setEnd(bound.endContainer, bound.endOffset);
-      }
-    } catch (_) {
-      return null;
-    }
-    if (clipped.collapsed) return null;
-    return clipped;
-  }
-
-  function codeLanguage(pre, code) {
-    const names = `${code?.className || ""} ${pre?.className || ""}`.split(/\s+/);
-    for (const name of names) {
-      const found = /^(?:language|lang)-([A-Za-z0-9_+-]+)$/.exec(name);
-      if (!found) continue;
-      const lang = found[1].toLowerCase();
-      if (!lang || lang === "undefined" || lang === "plaintext" || lang === "hljs") continue;
-      return found[1];
-    }
-    return "";
-  }
-
-  function skipPreviewCodePre(pre) {
-    if (!pre || !pre.querySelector?.("code")) return true;
-    if (pre.classList?.contains("vditor-ir__marker--pre")) return true;
-    if (pre.closest?.(".vditor-ir__marker--pre, .language-mermaid, .molan-mermaid-shell")) return true;
-    const lang = codeLanguage(pre, pre.querySelector("code")).toLowerCase();
-    if (lang === "mermaid" || lang === "math" || lang === "katex") return true;
-    return !!pre.querySelector(".language-mermaid, .language-math, .katex, .katex-display");
-  }
-
-  function codeBodyText(code) {
-    if (!code) return "";
-    const clone = code.cloneNode(true);
-    clone.querySelectorAll(".vditor-copy, button, .hljs-ln-numbers").forEach((el) => el.remove());
-    return clone.textContent || "";
-  }
-
-  function markdownFromPreviewCode(source, root, range) {
-    if (!root || !range || range.collapsed) return "";
-    const startPre = preFromBoundary(range.startContainer, range.startOffset, true);
-    const endPre = preFromBoundary(range.endContainer, range.endOffset, false);
-    if (!startPre || startPre !== endPre || !root.contains(startPre) || skipPreviewCodePre(startPre)) return "";
-    const code = startPre.querySelector(":scope > code") || startPre.querySelector("code");
-    if (!code) return "";
-    const clipped = clipRangeToElement(code, range);
-    if (!clipped) return "";
-    if (!rangeCoversElement(range, code) && !rangeCoversElement(range, startPre)) return "";
-    return fencedMarkdownForCodeSelection(
-      source,
-      clipped.toString(),
-      codeBodyText(code),
-      codeLanguage(startPre, code),
-    );
-  }
-
   function selectionHasImage(range) {
     try {
       const box = document.createElement("div");
@@ -540,6 +417,8 @@
   function markdownFromPreviewSelection(root, range, source) {
     if (!root || !range) return "";
     const clipped = typeof clipRangeToRoot === "function" ? clipRangeToRoot(root, range) : range;
+    const mermaidPlain = plainFromPreviewMermaid(root, clipped, source);
+    if (mermaidPlain) return mermaidPlain;
     const visible = String(clipped.toString() || "");
     if (!visible.replace(/\s+/g, "") && !selectionHasImage(clipped)) return "";
 
@@ -581,12 +460,41 @@
     return markdownFromPreviewHtml(temp.innerHTML) || "";
   }
 
-  function writePreviewCopy(text, event) {
+  function writeRichClipboard(text, html) {
+    const clipboard = global.navigator?.clipboard;
+    const Item = global.ClipboardItem;
+    if (typeof clipboard?.write !== "function" || typeof Item !== "function") return;
+    const payload = {
+      "text/plain": new Blob([text], { type: "text/plain" }),
+      "text/html": new Blob([html], { type: "text/html" }),
+    };
+    let item = null;
+    try { item = new Item(payload, { unsanitized: ["text/html"] }); }
+    catch (_) {
+      try { item = new Item(payload); } catch (__) { return; }
+    }
+    clipboard.write([item]).catch(() => {});
+  }
+
+  function writePreviewCopy(text, event, html) {
     const value = String(text ?? "");
     if (!value) return;
+    const rich = String(html || "");
+    let wroteHtml = false;
     try {
-      event?.clipboardData?.setData("text/plain", value);
+      if (event?.clipboardData) {
+        event.clipboardData.setData("text/plain", value);
+        if (rich) {
+          event.clipboardData.setData("text/html", rich);
+          wroteHtml = true;
+        }
+      }
     } catch (_) { /* ignore */ }
+    // writeText 只会留下纯文本，Excel 就又只看到 Markdown。
+    if (wroteHtml) {
+      writeRichClipboard(value, rich);
+      return;
+    }
     writeCutClipboard(value);
   }
 
@@ -606,9 +514,8 @@
     if (typeof rangeTouchesRoot === "function" && !rangeTouchesRoot(root, range)) return "skip";
     const md = markdownFromPreviewSelection(root, range, getMarkdown?.() || "");
     if (!md) return "skip";
-    // 与浏览器默认纯文本相同则不必拦截（避免多余 host 写剪贴板）
-    if (md === range.toString()) return "skip";
-    writePreviewCopy(md, event);
+    const clipped = typeof clipRangeToRoot === "function" ? clipRangeToRoot(root, range) : range;
+    writePreviewCopy(md, event, htmlFromPreviewSelection(root, clipped));
     copyGuardAt = now;
     return "copy";
   }

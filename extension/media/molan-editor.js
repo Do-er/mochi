@@ -1960,7 +1960,7 @@
     const probe = document.createElement("div");
     probe.className = source?.className || "vditor-reset";
     const clone = table.cloneNode(true);
-    clone.classList.remove("molan-table--wide");
+    clone.classList.remove("molan-table--wide", "molan-table--editing");
     clone.setAttribute("aria-hidden", "true");
     Object.assign(probe.style, {
       position: "fixed",
@@ -2020,17 +2020,34 @@
   }
 
   function clearMolanTableLayout(root) {
-    root?.querySelectorAll(".molan-table--wide").forEach((table) => {
-      table.classList.remove("molan-table--wide");
+    root?.querySelectorAll(".molan-table--wide, .molan-table--editing").forEach((table) => {
+      table.classList.remove("molan-table--wide", "molan-table--editing");
+      table.style.removeProperty("--molan-table-width");
       for (let index = 1; index <= 12; index += 1) {
         table.style.removeProperty(`--molan-col-${index}`);
       }
     });
   }
 
+  function frozenEditingTable(root) {
+    const state = tableEditState.get(root);
+    if (!state) return null;
+    const tables = editTables(root);
+    const table = tables[state.index];
+    if (
+      tables.length !== state.tableCount
+      || !table
+      || (table.rows[0]?.cells.length || 0) !== state.columnCount
+    ) return null;
+    return table;
+  }
+
   function fitMolanTables(root) {
     if (!root) return;
+    if (isTableEditFrozen(root)) restoreTableEditLayout(root);
+    const frozenTable = frozenEditingTable(root);
     root.querySelectorAll(".vditor-reset table").forEach((table) => {
+      if (table === frozenTable || table.classList.contains("molan-table--editing")) return;
       const host = table.closest(".vditor-reset") || table.parentElement;
       const cap = contentBoxWidth(host);
       if (cap <= 0) return;
@@ -2053,6 +2070,7 @@
   function watchTables(root) {
     if (!root) return;
     scheduleFitTables(root);
+    bindTableEditStability(root);
     if (watchTables._obs) return;
     watchTables._obs = new ResizeObserver(() => scheduleFitTables(root));
     watchTables._obs.observe(root);
@@ -2428,6 +2446,7 @@
         lastCell = null;
         hideTableToolbar(bar);
       }
+      resetTableEditLayout(root);
       notifyTableEdit(vditor, root);
       scheduleSync();
     });
@@ -2454,7 +2473,10 @@
         lastCell = stepped.cell;
         focusTableCell(stepped.cell);
       }
-      if (stepped.added) notifyTableEdit(vditor, root);
+      if (stepped.added) {
+        resetTableEditLayout(root);
+        notifyTableEdit(vditor, root);
+      }
       scheduleSync();
     }, true);
   }
@@ -2579,6 +2601,115 @@
       node = node.parentNode;
     }
     return path;
+  }
+
+  /* --- table-edit: 单元格编辑期间冻结表格列宽 --- */
+  /*
+   * Vditor 每次 input 都会重建单元格所在的块，并清掉 class/style。
+   * 若这时按内容重算列宽，整张表会跟着每个字符重排。
+   * 进入单元格时记住当前列宽，输入后立刻贴回；离开单元格再按内容自适应。
+   * getValue 仍先清掉这些布局再序列化，避免列宽写进 Markdown；
+   * 若当时还在编辑，序列化后同步贴回冻结列宽，不排到下一帧。
+   */
+  const tableEditState = new WeakMap();
+  const watchedTableRoots = new WeakSet();
+
+  function editTables(root) {
+    return Array.from(root?.querySelectorAll?.(".vditor-ir table") || []);
+  }
+
+  function isTableEditFrozen(root) {
+    return tableEditState.has(root);
+  }
+
+  function applyTableEditLayout(table, state) {
+    if (!table) return;
+    table.classList.add("molan-table--wide", "molan-table--editing");
+    table.style.setProperty("--molan-table-width", `${state.width}px`);
+    state.columns.forEach((width, index) => {
+      table.style.setProperty(`--molan-col-${index + 1}`, `${width}px`);
+    });
+  }
+
+  function captureTableEditLayout(root, table) {
+    if (!root || !table || !table.closest(".vditor-ir")) return null;
+    const cells = Array.from(table.rows[0]?.cells || []).slice(0, 12);
+    if (!cells.length) return null;
+    const state = {
+      index: editTables(root).indexOf(table),
+      tableCount: editTables(root).length,
+      columnCount: table.rows[0].cells.length,
+      width: table.getBoundingClientRect().width,
+      columns: cells.map((cell) => cell.getBoundingClientRect().width),
+    };
+    tableEditState.set(root, state);
+    applyTableEditLayout(table, state);
+    return state;
+  }
+
+  function restoreTableEditLayout(root) {
+    const state = tableEditState.get(root);
+    if (!state) return false;
+    const tables = editTables(root);
+    const table = tables[state.index];
+    if (
+      tables.length !== state.tableCount
+      || !table
+      || (table.rows[0]?.cells.length || 0) !== state.columnCount
+    ) {
+      tableEditState.delete(root);
+      return false;
+    }
+    applyTableEditLayout(table, state);
+    return true;
+  }
+
+  function resetTableEditLayout(root) {
+    const state = tableEditState.get(root);
+    if (!state) return;
+    tableEditState.delete(root);
+    const table = root.querySelector?.(".vditor-ir table.molan-table--editing")
+      || editTables(root)[state.index];
+    if (!table) return;
+    table.classList.remove("molan-table--editing", "molan-table--wide");
+    table.style.removeProperty("--molan-table-width");
+    for (let index = 1; index <= 12; index += 1) {
+      table.style.removeProperty(`--molan-col-${index}`);
+    }
+  }
+
+  function releaseTableEditLayout(root, refit = true) {
+    if (!tableEditState.has(root)) return;
+    resetTableEditLayout(root);
+    if (refit) fitMolanTables(root);
+  }
+
+  function syncTableEditLayout(root) {
+    const cell = tableCellFromNode(window.getSelection()?.anchorNode);
+    if (!cell || !root.contains(cell) || !cell.closest(".vditor-ir")) {
+      if (tableEditState.has(root)) releaseTableEditLayout(root);
+      return;
+    }
+    const table = cell.closest("table");
+    const tables = editTables(root);
+    const state = tableEditState.get(root);
+    if (state && tables.indexOf(table) === state.index && tables.length === state.tableCount) return;
+    if (state) releaseTableEditLayout(root);
+    captureTableEditLayout(root, table);
+  }
+
+  function bindTableEditStability(root) {
+    if (!root?.querySelector?.(".vditor-ir") || watchedTableRoots.has(root)) return;
+    watchedTableRoots.add(root);
+    root.addEventListener("beforeinput", () => syncTableEditLayout(root));
+    root.addEventListener("input", () => {
+      if (tableEditState.has(root)) restoreTableEditLayout(root);
+    });
+    root.addEventListener("compositionstart", () => syncTableEditLayout(root));
+    root.addEventListener("compositionend", () => {
+      if (tableEditState.has(root)) restoreTableEditLayout(root);
+    });
+    document.addEventListener("selectionchange", () => syncTableEditLayout(root));
   }
 
   /* --- outline: 大纲与顶栏 --- */
@@ -8420,345 +8551,67 @@
     );
   }
 
-  /* --- copy: 整段、多块、全选、表格写成 Markdown；一段里的纯文字不改写成 Markdown --- */
-  let previewCopyLute = null;
-  let copyGuardAt = 0;
-
-  function getPreviewCopyLute() {
-    if (previewCopyLute) return previewCopyLute;
-    if (typeof global.Lute?.New === "function") {
-      try {
-        previewCopyLute = global.Lute.New();
-      } catch (_) {
-        previewCopyLute = null;
-      }
-    }
-    return previewCopyLute;
-  }
-
-  function scrubPreviewCopyClone(host) {
-    if (!host) return;
-    host.querySelectorAll([
-      ".molan-diagram-toolbar",
-      ".molan-block-insert",
-      ".molan-insert-menu",
-      ".molan-feedback",
-      ".vditor-copy",
-      ".vditor-speech",
-      "button",
-      "audio",
-      "video",
-    ].join(", ")).forEach((el) => el.remove());
-  }
-
-  function markdownFromPreviewHtml(html) {
-    const raw = String(html || "").trim();
-    if (!raw) return "";
-    const lute = getPreviewCopyLute();
-    if (!lute || typeof lute.HTML2Md !== "function") return "";
-    try {
-      return String(lute.HTML2Md(raw) || "").replace(/^\n+/, "").replace(/\n+$/, "");
-    } catch (_) {
-      return "";
-    }
-  }
-
-  function expandMarkdownSpan(source, start, end) {
-    const src = String(source || "");
-    let s = Math.max(0, start);
-    let e = Math.min(src.length, end);
-    if (s >= e) return null;
-
-    let changed = true;
-    while (changed) {
-      changed = false;
-      const link = src.slice(e).match(/^\]\([^)]*\)/);
-      if (link && src.slice(s - 1, s) === "[") {
-        s -= 1;
-        e += link[0].length;
-        if (src.slice(s - 1, s) === "!") s -= 1;
-        changed = true;
-        continue;
-      }
-      for (const mark of ["**", "~~", "__"]) {
-        if (src.slice(s - mark.length, s) === mark && src.slice(e, e + mark.length) === mark) {
-          s -= mark.length;
-          e += mark.length;
-          changed = true;
-        }
-      }
-      if (changed) continue;
-      for (const mark of ["*", "_", "`"]) {
-        if (src.slice(s - 1, s) !== mark || src.slice(e, e + 1) !== mark) continue;
-        if (mark === "*" && (src.slice(s - 2, s) === "**" || src.slice(e, e + 2) === "**")) continue;
-        if (mark === "_" && (src.slice(s - 2, s) === "__" || src.slice(e, e + 2) === "__")) continue;
-        s -= 1;
-        e += 1;
-        changed = true;
-      }
-    }
-
-    const lineStart = src.lastIndexOf("\n", s - 1) + 1;
-    const prefix = src.slice(lineStart, s);
-    const lineEndIdx = src.indexOf("\n", e);
-    const lineEnd = lineEndIdx < 0 ? src.length : lineEndIdx;
-    const tail = src.slice(e, lineEnd);
-    if (tail.trim() === "") {
-      if (/^ {0,3}([-*+]|\d+[.)])(?: \[[ xX]\])? $/.test(prefix) || /^#{1,6} $/.test(prefix) || /^ {0,3}> ?/.test(prefix)) {
-        s = lineStart;
-        e = lineEnd;
-      }
-    }
-    return { start: s, end: e };
-  }
-
-  // 片段复制不再走源码扩张，避免把选中的「hello」扩成「**hello**」。
-  function markdownFromPreviewSource(source, root, range) {
-    const quote = range.toString();
-    if (!String(quote || "").replace(/\s+/g, "")) return "";
-    if (typeof pickCollapsedSpan !== "function") return "";
-    const around = typeof surroundingFromRange === "function"
-      ? surroundingFromRange(root, range)
-      : { before: "", after: "" };
-    const hit = pickCollapsedSpan(source, quote, around.before, around.after);
-    if (!hit) return "";
-    const span = expandMarkdownSpan(source, hit.start, hit.end) || hit;
-    return String(source).slice(span.start, span.end);
-  }
-
-  function isPipeTableMarkdown(text) {
-    const lines = String(text || "").split("\n");
-    if (lines.length < 2) return false;
-    return /\|/.test(lines[0]) && /^\s*\|?[\s:|-]*-{3,}/.test(lines[1]);
-  }
-
-  function elementsTouchingRange(root, range, selector) {
-    if (!root || !range || !selector) return [];
-    return [...root.querySelectorAll(selector)].filter((el) => {
-      try { return range.intersectsNode(el); } catch (_) { return false; }
+  /* --- copy-mermaid: 预览里复制流程图时贴回 Mermaid 源码（飞书文本绘图等可编辑） --- */
+  function mermaidHostsInRange(root, range) {
+    if (!root || !range) return [];
+    const all = typeof mermaidDisplayHosts === "function" ? mermaidDisplayHosts(root) : [];
+    const hit = all.filter((host) => {
+      try { return range.intersectsNode(host); } catch (_) { return false; }
     });
+    return hit.filter((el) => !hit.some((other) => other !== el && other.contains(el)));
   }
 
-  function rangeCoversElement(range, el) {
-    if (!range || !el) return false;
-    const bound = document.createRange();
-    try { bound.selectNodeContents(el); } catch (_) { return false; }
-    let start = 0;
-    let end = 0;
-    try {
-      start = range.compareBoundaryPoints(Range.START_TO_START, bound);
-      end = range.compareBoundaryPoints(Range.END_TO_END, bound);
-    } catch (_) {
-      return false;
-    }
-    if (start <= 0 && end >= 0) return true;
-    const host = range.commonAncestorContainer;
-    const hostEl = host?.nodeType === 1 ? host : host?.parentElement;
-    if (!hostEl || (hostEl !== el && !el.contains(hostEl))) return false;
-    if (start < 0 || end > 0) return false;
-    const selected = String(range.toString() || "").replace(/\s+/g, "");
-    const clone = el.cloneNode(true);
-    scrubPreviewCopyClone(clone);
-    const all = String(clone.textContent || "").replace(/\s+/g, "");
-    return selected.length > 0 && selected === all;
+  function rangeWithinMermaidHost(range, host) {
+    if (!range || !host) return false;
+    const contains = (node) => node && (node === host || host.contains(node));
+    return contains(range.startContainer) && contains(range.endContainer);
   }
 
-  function rangeStaysInElement(range, el) {
-    if (!range || !el) return false;
-    const contains = (node) => node === el || el.contains(node);
-    if (contains(range.startContainer) && contains(range.endContainer)) return true;
-    if (range.startContainer !== el.parentElement || range.endContainer !== el.parentElement) return false;
+  function selectionIsMostlyMermaid(range, host) {
+    if (!range || !host) return false;
+    if (rangeCoversElement(range, host) || rangeWithinMermaidHost(range, host)) return true;
     try {
-      const bound = document.createRange();
-      bound.selectNode(el);
-      return range.compareBoundaryPoints(Range.START_TO_START, bound) >= 0
-        && range.compareBoundaryPoints(Range.END_TO_END, bound) <= 0;
+      const box = document.createElement("div");
+      box.appendChild(range.cloneContents());
+      box.querySelectorAll("svg, .molan-diagram-toolbar, button, .vditor-copy").forEach((el) => el.remove());
+      return String(box.textContent || "").replace(/\s+/g, "").length <= 2;
     } catch (_) {
       return false;
     }
   }
 
-  function sourceMarkdownForTable(source, root, table) {
-    if (!table || typeof splitMdBlocks !== "function") return "";
-    const mdBlocks = splitMdBlocks(source);
-    const blocks = typeof topLevelBlocks === "function" ? topLevelBlocks(root) : [];
-    const host = typeof closestTopBlock === "function" ? closestTopBlock(table, root) : null;
-    if (host && blocks.length && mdBlocks.length === blocks.length) {
-      const idx = blocks.indexOf(host);
-      if (idx >= 0 && isPipeTableMarkdown(mdBlocks[idx]?.text)) return mdBlocks[idx].text;
+  function mermaidSourceForHost(host, source) {
+    if (typeof getMermaidSourceNear === "function") {
+      const near = getMermaidSourceNear(host);
+      if (near) return near;
     }
-    const anchor = flattenTableCopyAnchor(table);
-    if (!anchor) return "";
-    const hit = mdBlocks.find((b) => isPipeTableMarkdown(b.text) && tableMarkdownMatchesAnchor(b.text, anchor));
-    return hit?.text || "";
-  }
-
-  function cellCopyMarkdown(cell) {
-    const clone = cell.cloneNode(true);
-    scrubPreviewCopyClone(clone);
-    const md = markdownFromPreviewHtml(clone.innerHTML);
-    const text = String(md || clone.textContent || "").replace(/\s+/g, " ").trim();
-    return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
-  }
-
-  function markdownFromCellSelection(cells) {
-    const rows = [];
-    for (const cell of cells) {
-      const tr = cell.closest("tr");
-      if (!tr) continue;
-      let row = rows.find((item) => item.tr === tr);
-      if (!row) {
-        row = { tr, cells: [] };
-        rows.push(row);
-      }
-      if (!row.cells.includes(cell)) row.cells.push(cell);
-    }
-    if (!rows.length) return "";
-    const width = Math.max(...rows.map((row) => row.cells.length));
-    if (width < 1) return "";
-    const lines = rows.map((row) => {
-      const vals = row.cells.map(cellCopyMarkdown);
-      while (vals.length < width) vals.push("");
-      return `| ${vals.join(" | ")} |`;
-    });
-    const sep = `| ${Array.from({ length: width }, () => "---").join(" | ")} |`;
-    return [lines[0], sep, ...lines.slice(1)].join("\n");
-  }
-
-  function markdownFromPreviewTable(source, root, range) {
-    if (!root || !range) return "";
-    const tables = elementsTouchingRange(root, range, "table");
-    if (tables.length !== 1) return "";
-    const table = tables[0];
-    if (!rangeStaysInElement(range, table)) return "";
-    const cells = elementsTouchingRange(table, range, "th, td");
-    if (cells.length <= 1) return "";
-    const all = table.querySelectorAll("th, td").length;
-    const whole = cells.length === all || rangeCoversElement(range, table);
-    if (whole) {
-      const fromSource = sourceMarkdownForTable(source, root, table);
-      if (fromSource) return fromSource;
-      const fromHtml = markdownFromPreviewHtml(table.outerHTML);
-      if (isPipeTableMarkdown(fromHtml)) return fromHtml;
-    }
-    return markdownFromCellSelection(cells);
-  }
-
-  function flattenTableCopyAnchor(table) {
-    if (!table) return "";
-    return [...table.querySelectorAll("th, td")]
-      .map((cell) => String(cell.textContent || "").replace(/\s+/g, " ").trim())
-      .filter(Boolean)
-      .join("\t");
-  }
-
-  function tableMarkdownMatchesAnchor(md, anchor) {
-    const cells = String(anchor || "").split("\t").filter(Boolean);
-    if (!cells.length) return false;
-    const compact = String(md || "").replace(/\s+/g, " ");
-    return cells.every((cell) => compact.includes(cell.replace(/\s+/g, " ")));
-  }
-
-  function previewBlockTouched(range, block) {
-    let clipped = null;
-    try { clipped = clipRangeToElement(block, range); } catch (_) { clipped = null; }
-    const overlap = String(clipped?.toString() || "").replace(/\s+/g, "");
-    if (overlap) return true;
-    const structural = block.querySelector?.("table, img, pre, .katex, .katex-display");
-    if (!structural) return false;
-    try {
-      return range.intersectsNode(block)
-        && (rangeCoversElement(range, block) || rangeCoversElement(range, structural) || range.intersectsNode(structural));
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function markdownFromPreviewBlocks(source, root, range) {
-    if (typeof topLevelBlocks !== "function" || typeof splitMdBlocks !== "function") return "";
-    const blocks = topLevelBlocks(root);
-    const mdBlocks = splitMdBlocks(source);
-    if (!blocks.length || mdBlocks.length !== blocks.length) return "";
-    const hit = [];
-    for (let i = 0; i < blocks.length; i += 1) {
-      if (!previewBlockTouched(range, blocks[i])) continue;
-      if (!rangeCoversElement(range, blocks[i])) return "";
-      hit.push(i);
-    }
-    if (!hit.length) return "";
-    for (let i = 1; i < hit.length; i += 1) {
-      if (hit[i] !== hit[i - 1] + 1) return "";
-    }
-    return mdBlocks.slice(hit[0], hit[hit.length - 1] + 1).map((b) => b.text).join("\n\n");
-  }
-
-  const COPY_FORMAT_SELECTOR = [
-    "strong", "b", "em", "i", "del", "s", "strike", "code", "a", "img",
-    "sub", "sup", "mark", "kbd", "table", "pre", "ul", "ol", "li",
-    "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "hr",
-    ".katex", ".katex-display", ".language-math", "[data-math]",
-  ].join(", ");
-
-  function visibleCopyNodes(box) {
-    return [...box.childNodes].filter((node) => {
-      if (node.nodeType === 3) return /\S/.test(node.textContent || "");
-      if (node.nodeType !== 1) return false;
-      return !node.matches?.("br");
-    });
-  }
-
-  function isPlainTextSelection(range) {
-    let frag;
-    try { frag = range.cloneContents(); } catch (_) { return true; }
-    const box = document.createElement("div");
-    box.appendChild(frag);
-    scrubPreviewCopyClone(box);
-    const nodes = visibleCopyNodes(box);
-    if (nodes.length === 0) return true;
-    if (nodes.length === 1 && nodes[0].nodeType === 3) return true;
-    // 单独一个加粗、链接或行内代码，复制的是可见文字，不是它的 Markdown
-    if (nodes.length === 1 && nodes[0].nodeType === 1) {
-      const el = nodes[0];
-      if (el.matches?.("img, table, pre, ul, ol, li, blockquote, h1, h2, h3, h4, h5, h6, hr, .katex, .katex-display")) {
-        return false;
-      }
-      if (el.querySelector?.(COPY_FORMAT_SELECTOR)) return false;
-      return true;
-    }
-    return false;
-  }
-
-  function markdownFromListItems(block, items) {
-    const list = block.matches?.("ul, ol") ? block : block.querySelector?.(":scope > ul, :scope > ol");
-    const tag = list?.tagName === "OL" ? "ol" : "ul";
-    const wrap = document.createElement(tag);
-    if (tag === "ol" && list) {
-      const all = [...list.querySelectorAll(":scope > li")];
-      const start = all.indexOf(items[0]);
-      if (start > 0) wrap.setAttribute("start", String(start + 1));
-    }
-    items.forEach((li) => wrap.appendChild(li.cloneNode(true)));
-    scrubPreviewCopyClone(wrap);
-    return markdownFromPreviewHtml(wrap.outerHTML);
-  }
-
-  function markdownFromPartialStructure(root, range) {
-    if (typeof topLevelBlocks !== "function") return "";
-    const hit = topLevelBlocks(root).filter((block) => previewBlockTouched(range, block));
-    if (hit.length !== 1 || rangeCoversElement(range, hit[0])) return "";
-    const block = hit[0];
-    const list = block.matches?.("ul, ol") ? block : block.querySelector?.(":scope > ul, :scope > ol");
-    const items = list
-      ? [...list.querySelectorAll(":scope > li")].filter((li) => {
-        try { return range.intersectsNode(li); } catch (_) { return false; }
-      })
-      : [];
-    if (items.length && items.every((li) => rangeCoversElement(range, li))) {
-      return markdownFromListItems(list || block, items);
+    if (typeof getMermaidShellIndex === "function" && typeof extractMermaidSources === "function") {
+      const idx = getMermaidShellIndex(host);
+      const sources = extractMermaidSources(source);
+      if (idx >= 0 && sources[idx]) return sources[idx];
+      if (sources.length === 1) return sources[0];
     }
     return "";
   }
 
+  function plainFromPreviewMermaid(root, range, source) {
+    if (!root || !range || range.collapsed) return "";
+    const clipped = typeof clipRangeToRoot === "function" ? clipRangeToRoot(root, range) : range;
+    const hosts = mermaidHostsInRange(root, clipped);
+    if (hosts.length !== 1) return "";
+    const host = hosts[0];
+    if (!selectionIsMostlyMermaid(clipped, host)) return "";
+    return mermaidSourceForHost(host, source);
+  }
+
+  function previewCopySkipsMermaidHtml(root, range) {
+    if (!root || !range) return false;
+    const clipped = typeof clipRangeToRoot === "function" ? clipRangeToRoot(root, range) : range;
+    const hosts = mermaidHostsInRange(root, clipped);
+    return hosts.length === 1 && selectionIsMostlyMermaid(clipped, hosts[0]);
+  }
+
+  /* --- copy-code: 预览里复制代码块时贴回带围栏的 Markdown --- */
   function plainCodeFragment(root, range) {
     const startPre = preFromBoundary(range.startContainer, range.startOffset, true);
     const endPre = preFromBoundary(range.endContainer, range.endOffset, false);
@@ -8949,6 +8802,412 @@
     );
   }
 
+  /* --- copy: 整段、多块、全选、表格写成 Markdown；一段里的纯文字不改写成 Markdown。表格与选区另附 text/html，流程图附 Mermaid 源码 --- */
+  let previewCopyLute = null;
+  let copyGuardAt = 0;
+
+  function getPreviewCopyLute() {
+    if (previewCopyLute) return previewCopyLute;
+    if (typeof global.Lute?.New === "function") {
+      try {
+        previewCopyLute = global.Lute.New();
+      } catch (_) {
+        previewCopyLute = null;
+      }
+    }
+    return previewCopyLute;
+  }
+
+  function scrubPreviewCopyClone(host) {
+    if (!host) return;
+    host.querySelectorAll([
+      ".molan-diagram-toolbar",
+      ".molan-block-insert",
+      ".molan-insert-menu",
+      ".molan-feedback",
+      ".vditor-copy",
+      ".vditor-speech",
+      "button",
+      "audio",
+      "video",
+    ].join(", ")).forEach((el) => el.remove());
+  }
+
+  function markdownFromPreviewHtml(html) {
+    const raw = String(html || "").trim();
+    if (!raw) return "";
+    const lute = getPreviewCopyLute();
+    if (!lute || typeof lute.HTML2Md !== "function") return "";
+    try {
+      return String(lute.HTML2Md(raw) || "").replace(/^\n+/, "").replace(/\n+$/, "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function expandMarkdownSpan(source, start, end) {
+    const src = String(source || "");
+    let s = Math.max(0, start);
+    let e = Math.min(src.length, end);
+    if (s >= e) return null;
+
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const link = src.slice(e).match(/^\]\([^)]*\)/);
+      if (link && src.slice(s - 1, s) === "[") {
+        s -= 1;
+        e += link[0].length;
+        if (src.slice(s - 1, s) === "!") s -= 1;
+        changed = true;
+        continue;
+      }
+      for (const mark of ["**", "~~", "__"]) {
+        if (src.slice(s - mark.length, s) === mark && src.slice(e, e + mark.length) === mark) {
+          s -= mark.length;
+          e += mark.length;
+          changed = true;
+        }
+      }
+      if (changed) continue;
+      for (const mark of ["*", "_", "`"]) {
+        if (src.slice(s - 1, s) !== mark || src.slice(e, e + 1) !== mark) continue;
+        if (mark === "*" && (src.slice(s - 2, s) === "**" || src.slice(e, e + 2) === "**")) continue;
+        if (mark === "_" && (src.slice(s - 2, s) === "__" || src.slice(e, e + 2) === "__")) continue;
+        s -= 1;
+        e += 1;
+        changed = true;
+      }
+    }
+
+    const lineStart = src.lastIndexOf("\n", s - 1) + 1;
+    const prefix = src.slice(lineStart, s);
+    const lineEndIdx = src.indexOf("\n", e);
+    const lineEnd = lineEndIdx < 0 ? src.length : lineEndIdx;
+    const tail = src.slice(e, lineEnd);
+    if (tail.trim() === "") {
+      if (/^ {0,3}([-*+]|\d+[.)])(?: \[[ xX]\])? $/.test(prefix) || /^#{1,6} $/.test(prefix) || /^ {0,3}> ?/.test(prefix)) {
+        s = lineStart;
+        e = lineEnd;
+      }
+    }
+    return { start: s, end: e };
+  }
+
+  // 片段复制不再走源码扩张，避免把选中的「hello」扩成「**hello**」。
+  function markdownFromPreviewSource(source, root, range) {
+    const quote = range.toString();
+    if (!String(quote || "").replace(/\s+/g, "")) return "";
+    if (typeof pickCollapsedSpan !== "function") return "";
+    const around = typeof surroundingFromRange === "function"
+      ? surroundingFromRange(root, range)
+      : { before: "", after: "" };
+    const hit = pickCollapsedSpan(source, quote, around.before, around.after);
+    if (!hit) return "";
+    const span = expandMarkdownSpan(source, hit.start, hit.end) || hit;
+    return String(source).slice(span.start, span.end);
+  }
+
+  function isPipeTableMarkdown(text) {
+    const lines = String(text || "").split("\n");
+    if (lines.length < 2) return false;
+    return /\|/.test(lines[0]) && /^\s*\|?[\s:|-]*-{3,}/.test(lines[1]);
+  }
+
+  function elementsTouchingRange(root, range, selector) {
+    if (!root || !range || !selector) return [];
+    return [...root.querySelectorAll(selector)].filter((el) => {
+      try { return range.intersectsNode(el); } catch (_) { return false; }
+    });
+  }
+
+  function rangeCoversElement(range, el) {
+    if (!range || !el) return false;
+    const bound = document.createRange();
+    try { bound.selectNodeContents(el); } catch (_) { return false; }
+    let start = 0;
+    let end = 0;
+    try {
+      start = range.compareBoundaryPoints(Range.START_TO_START, bound);
+      end = range.compareBoundaryPoints(Range.END_TO_END, bound);
+    } catch (_) {
+      return false;
+    }
+    if (start <= 0 && end >= 0) return true;
+    const host = range.commonAncestorContainer;
+    const hostEl = host?.nodeType === 1 ? host : host?.parentElement;
+    if (!hostEl || (hostEl !== el && !el.contains(hostEl))) return false;
+    if (start < 0 || end > 0) return false;
+    const selected = String(range.toString() || "").replace(/\s+/g, "");
+    const clone = el.cloneNode(true);
+    scrubPreviewCopyClone(clone);
+    const all = String(clone.textContent || "").replace(/\s+/g, "");
+    return selected.length > 0 && selected === all;
+  }
+
+  function rangeStaysInElement(range, el) {
+    if (!range || !el) return false;
+    const contains = (node) => node === el || el.contains(node);
+    if (contains(range.startContainer) && contains(range.endContainer)) return true;
+    if (range.startContainer !== el.parentElement || range.endContainer !== el.parentElement) return false;
+    try {
+      const bound = document.createRange();
+      bound.selectNode(el);
+      return range.compareBoundaryPoints(Range.START_TO_START, bound) >= 0
+        && range.compareBoundaryPoints(Range.END_TO_END, bound) <= 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function sourceMarkdownForTable(source, root, table) {
+    if (!table || typeof splitMdBlocks !== "function") return "";
+    const mdBlocks = splitMdBlocks(source);
+    const blocks = typeof topLevelBlocks === "function" ? topLevelBlocks(root) : [];
+    const host = typeof closestTopBlock === "function" ? closestTopBlock(table, root) : null;
+    if (host && blocks.length && mdBlocks.length === blocks.length) {
+      const idx = blocks.indexOf(host);
+      if (idx >= 0 && isPipeTableMarkdown(mdBlocks[idx]?.text)) return mdBlocks[idx].text;
+    }
+    const anchor = flattenTableCopyAnchor(table);
+    if (!anchor) return "";
+    const hit = mdBlocks.find((b) => isPipeTableMarkdown(b.text) && tableMarkdownMatchesAnchor(b.text, anchor));
+    return hit?.text || "";
+  }
+
+  function cellCopyMarkdown(cell) {
+    const clone = cell.cloneNode(true);
+    scrubPreviewCopyClone(clone);
+    const md = markdownFromPreviewHtml(clone.innerHTML);
+    const text = String(md || clone.textContent || "").replace(/\s+/g, " ").trim();
+    return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+  }
+
+  function groupCellsByRow(cells) {
+    const rows = [];
+    for (const cell of cells) {
+      const tr = cell.closest("tr");
+      if (!tr) continue;
+      let row = rows.find((item) => item.tr === tr);
+      if (!row) {
+        row = { tr, cells: [] };
+        rows.push(row);
+      }
+      if (!row.cells.includes(cell)) row.cells.push(cell);
+    }
+    return rows;
+  }
+
+  function markdownFromCellSelection(cells) {
+    const rows = groupCellsByRow(cells);
+    if (!rows.length) return "";
+    const width = Math.max(...rows.map((row) => row.cells.length));
+    if (width < 1) return "";
+    const lines = rows.map((row) => {
+      const vals = row.cells.map(cellCopyMarkdown);
+      while (vals.length < width) vals.push("");
+      return `| ${vals.join(" | ")} |`;
+    });
+    const sep = `| ${Array.from({ length: width }, () => "---").join(" | ")} |`;
+    return [lines[0], sep, ...lines.slice(1)].join("\n");
+  }
+
+  function tableCellsForCopy(table, range) {
+    const cells = elementsTouchingRange(table, range, "th, td");
+    if (cells.length <= 1) return null;
+    const all = table.querySelectorAll("th, td").length;
+    const whole = cells.length === all || rangeCoversElement(range, table);
+    return whole ? [...table.querySelectorAll("th, td")] : cells;
+  }
+
+  function previewTableSelection(root, range) {
+    if (!root || !range) return null;
+    const tables = elementsTouchingRange(root, range, "table");
+    if (tables.length !== 1 || !rangeStaysInElement(range, tables[0])) return null;
+    const cells = tableCellsForCopy(tables[0], range);
+    return cells ? { table: tables[0], cells } : null;
+  }
+
+  function cellPlainText(cell) {
+    const clone = cell.cloneNode(true);
+    scrubPreviewCopyClone(clone);
+    clone.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+    return String(clone.textContent || "").replace(/\u00a0/g, " ").trim();
+  }
+
+  function htmlTableFromCells(cells) {
+    const rows = groupCellsByRow(cells);
+    if (!rows.length) return "";
+    const body = rows.map((row) => `<tr>${row.cells.map((cell) => {
+      const tag = cell.tagName === "TH" ? "th" : "td";
+      const col = Number(cell.getAttribute("colspan") || 0);
+      const span = Number(cell.getAttribute("rowspan") || 0);
+      const attrs = `${col > 1 ? ` colspan="${col}"` : ""}${span > 1 ? ` rowspan="${span}"` : ""}`;
+      const text = String(cellPlainText(cell) || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+      return `<${tag}${attrs}>${text}</${tag}>`;
+    }).join("")}</tr>`).join("");
+    return `<html><head><meta charset="utf-8"></head><body><table>${body}</table></body></html>`;
+  }
+
+  function htmlFromPreviewTable(root, range) {
+    const hit = previewTableSelection(root, range);
+    return hit ? htmlTableFromCells(hit.cells) : "";
+  }
+
+  function markdownFromPreviewTable(source, root, range) {
+    const hit = previewTableSelection(root, range);
+    if (!hit) return "";
+    const { table, cells } = hit;
+    const whole = cells.length === table.querySelectorAll("th, td").length || rangeCoversElement(range, table);
+    if (whole) {
+      const fromSource = sourceMarkdownForTable(source, root, table);
+      if (fromSource) return fromSource;
+      const fromHtml = markdownFromPreviewHtml(table.outerHTML);
+      if (isPipeTableMarkdown(fromHtml)) return fromHtml;
+    }
+    return markdownFromCellSelection(cells);
+  }
+
+  function wrapClipboardHtml(bodyHtml) {
+    const inner = String(bodyHtml || "").trim();
+    if (!inner) return "";
+    return `<html><head><meta charset="utf-8"></head><body>${inner}</body></html>`;
+  }
+
+  function htmlFromPreviewSelection(root, range) {
+    if (!root || !range) return "";
+    const clipped = typeof clipRangeToRoot === "function" ? clipRangeToRoot(root, range) : range;
+    if (previewCopySkipsMermaidHtml(root, clipped)) return "";
+    const tableHtml = htmlFromPreviewTable(root, clipped);
+    if (tableHtml) return tableHtml;
+    if (rangeCoversElement(clipped, root)) {
+      const clone = root.cloneNode(true);
+      scrubPreviewCopyClone(clone);
+      return wrapClipboardHtml(clone.innerHTML);
+    }
+    const box = document.createElement("div");
+    try { box.appendChild(clipped.cloneContents()); } catch (_) { return ""; }
+    scrubPreviewCopyClone(box);
+    const inner = String(box.innerHTML || "").trim();
+    if (!inner && !box.querySelector("img")) return "";
+    return wrapClipboardHtml(inner);
+  }
+
+  function flattenTableCopyAnchor(table) {
+    if (!table) return "";
+    return [...table.querySelectorAll("th, td")]
+      .map((cell) => String(cell.textContent || "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join("\t");
+  }
+
+  function tableMarkdownMatchesAnchor(md, anchor) {
+    const cells = String(anchor || "").split("\t").filter(Boolean);
+    if (!cells.length) return false;
+    const compact = String(md || "").replace(/\s+/g, " ");
+    return cells.every((cell) => compact.includes(cell.replace(/\s+/g, " ")));
+  }
+
+  function previewBlockTouched(range, block) {
+    let clipped = null;
+    try { clipped = clipRangeToElement(block, range); } catch (_) { clipped = null; }
+    const overlap = String(clipped?.toString() || "").replace(/\s+/g, "");
+    if (overlap) return true;
+    const structural = block.querySelector?.("table, img, pre, .katex, .katex-display");
+    if (!structural) return false;
+    try {
+      return range.intersectsNode(block)
+        && (rangeCoversElement(range, block) || rangeCoversElement(range, structural) || range.intersectsNode(structural));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markdownFromPreviewBlocks(source, root, range) {
+    if (typeof topLevelBlocks !== "function" || typeof splitMdBlocks !== "function") return "";
+    const blocks = topLevelBlocks(root);
+    const mdBlocks = splitMdBlocks(source);
+    if (!blocks.length || mdBlocks.length !== blocks.length) return "";
+    const hit = [];
+    for (let i = 0; i < blocks.length; i += 1) {
+      if (!previewBlockTouched(range, blocks[i])) continue;
+      if (!rangeCoversElement(range, blocks[i])) return "";
+      hit.push(i);
+    }
+    if (!hit.length) return "";
+    for (let i = 1; i < hit.length; i += 1) {
+      if (hit[i] !== hit[i - 1] + 1) return "";
+    }
+    return mdBlocks.slice(hit[0], hit[hit.length - 1] + 1).map((b) => b.text).join("\n\n");
+  }
+
+  const COPY_FORMAT_SELECTOR = [
+    "strong", "b", "em", "i", "del", "s", "strike", "code", "a", "img",
+    "sub", "sup", "mark", "kbd", "table", "pre", "ul", "ol", "li",
+    "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "hr",
+    ".katex", ".katex-display", ".language-math", "[data-math]",
+  ].join(", ");
+
+  function visibleCopyNodes(box) {
+    return [...box.childNodes].filter((node) => {
+      if (node.nodeType === 3) return /\S/.test(node.textContent || "");
+      if (node.nodeType !== 1) return false;
+      return !node.matches?.("br");
+    });
+  }
+
+  function isPlainTextSelection(range) {
+    let frag;
+    try { frag = range.cloneContents(); } catch (_) { return true; }
+    const box = document.createElement("div");
+    box.appendChild(frag);
+    scrubPreviewCopyClone(box);
+    const nodes = visibleCopyNodes(box);
+    if (nodes.length === 0) return true;
+    if (nodes.length === 1 && nodes[0].nodeType === 3) return true;
+    // 单独一个加粗、链接或行内代码，复制的是可见文字，不是它的 Markdown
+    if (nodes.length === 1 && nodes[0].nodeType === 1) {
+      const el = nodes[0];
+      if (el.matches?.("img, table, pre, ul, ol, li, blockquote, h1, h2, h3, h4, h5, h6, hr, .katex, .katex-display")) {
+        return false;
+      }
+      if (el.querySelector?.(COPY_FORMAT_SELECTOR)) return false;
+      return true;
+    }
+    return false;
+  }
+
+  function markdownFromListItems(block, items) {
+    const list = block.matches?.("ul, ol") ? block : block.querySelector?.(":scope > ul, :scope > ol");
+    const tag = list?.tagName === "OL" ? "ol" : "ul";
+    const wrap = document.createElement(tag);
+    if (tag === "ol" && list) {
+      const all = [...list.querySelectorAll(":scope > li")];
+      const start = all.indexOf(items[0]);
+      if (start > 0) wrap.setAttribute("start", String(start + 1));
+    }
+    items.forEach((li) => wrap.appendChild(li.cloneNode(true)));
+    scrubPreviewCopyClone(wrap);
+    return markdownFromPreviewHtml(wrap.outerHTML);
+  }
+
+  function markdownFromPartialStructure(root, range) {
+    if (typeof topLevelBlocks !== "function") return "";
+    const hit = topLevelBlocks(root).filter((block) => previewBlockTouched(range, block));
+    if (hit.length !== 1 || rangeCoversElement(range, hit[0])) return "";
+    const block = hit[0];
+    const list = block.matches?.("ul, ol") ? block : block.querySelector?.(":scope > ul, :scope > ol");
+    const items = list
+      ? [...list.querySelectorAll(":scope > li")].filter((li) => {
+        try { return range.intersectsNode(li); } catch (_) { return false; }
+      })
+      : [];
+    if (items.length && items.every((li) => rangeCoversElement(range, li))) {
+      return markdownFromListItems(list || block, items);
+    }
+    return "";
+  }
+
   function selectionHasImage(range) {
     try {
       const box = document.createElement("div");
@@ -8962,6 +9221,8 @@
   function markdownFromPreviewSelection(root, range, source) {
     if (!root || !range) return "";
     const clipped = typeof clipRangeToRoot === "function" ? clipRangeToRoot(root, range) : range;
+    const mermaidPlain = plainFromPreviewMermaid(root, clipped, source);
+    if (mermaidPlain) return mermaidPlain;
     const visible = String(clipped.toString() || "");
     if (!visible.replace(/\s+/g, "") && !selectionHasImage(clipped)) return "";
 
@@ -9003,12 +9264,41 @@
     return markdownFromPreviewHtml(temp.innerHTML) || "";
   }
 
-  function writePreviewCopy(text, event) {
+  function writeRichClipboard(text, html) {
+    const clipboard = global.navigator?.clipboard;
+    const Item = global.ClipboardItem;
+    if (typeof clipboard?.write !== "function" || typeof Item !== "function") return;
+    const payload = {
+      "text/plain": new Blob([text], { type: "text/plain" }),
+      "text/html": new Blob([html], { type: "text/html" }),
+    };
+    let item = null;
+    try { item = new Item(payload, { unsanitized: ["text/html"] }); }
+    catch (_) {
+      try { item = new Item(payload); } catch (__) { return; }
+    }
+    clipboard.write([item]).catch(() => {});
+  }
+
+  function writePreviewCopy(text, event, html) {
     const value = String(text ?? "");
     if (!value) return;
+    const rich = String(html || "");
+    let wroteHtml = false;
     try {
-      event?.clipboardData?.setData("text/plain", value);
+      if (event?.clipboardData) {
+        event.clipboardData.setData("text/plain", value);
+        if (rich) {
+          event.clipboardData.setData("text/html", rich);
+          wroteHtml = true;
+        }
+      }
     } catch (_) { /* ignore */ }
+    // writeText 只会留下纯文本，Excel 就又只看到 Markdown。
+    if (wroteHtml) {
+      writeRichClipboard(value, rich);
+      return;
+    }
     writeCutClipboard(value);
   }
 
@@ -9028,9 +9318,8 @@
     if (typeof rangeTouchesRoot === "function" && !rangeTouchesRoot(root, range)) return "skip";
     const md = markdownFromPreviewSelection(root, range, getMarkdown?.() || "");
     if (!md) return "skip";
-    // 与浏览器默认纯文本相同则不必拦截（避免多余 host 写剪贴板）
-    if (md === range.toString()) return "skip";
-    writePreviewCopy(md, event);
+    const clipped = typeof clipRangeToRoot === "function" ? clipRangeToRoot(root, range) : range;
+    writePreviewCopy(md, event, htmlFromPreviewSelection(root, clipped));
     copyGuardAt = now;
     return "copy";
   }
@@ -9335,6 +9624,7 @@
           },
           input: () => {
             if (previewing || muteInput) return;
+            if (isTableEditFrozen(vditorRoot)) restoreTableEditLayout(vditorRoot);
             scheduleFitTables(vditorRoot);
             scheduleOutlineRefresh();
             try {
@@ -9489,10 +9779,11 @@
       },
       getValue() {
         if (previewing || !vditor) return markdown;
+        const frozen = isTableEditFrozen(vditorRoot);
         clearMolanTableLayout(vditorRoot);
         sweepOrphanIrNodes(irRootOf(vditor));
         const value = vditor.getValue();
-        scheduleFitTables(vditorRoot);
+        if (!frozen || !restoreTableEditLayout(vditorRoot)) scheduleFitTables(vditorRoot);
         return value;
       },
       cutSelection() {
