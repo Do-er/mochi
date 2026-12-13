@@ -74,16 +74,6 @@ scripts/                   构建、发版、检查工具
 
 ---
 
-## 开发
-
-开发规则与命令见 [`AGENTS.md`](AGENTS.md)。提交前跑：
-
-```bash
-pnpm build && pnpm test && pnpm check
-```
-
----
-
 ## 发版（维护者）
 
 1. 调高 `extension/package.json` 的 `version` 并合并到 `main`。

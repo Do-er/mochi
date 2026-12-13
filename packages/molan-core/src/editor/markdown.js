@@ -157,44 +157,6 @@
     return null;
   }
 
-  function findSourceLineForSpot(md, spot) {
-    if (!spot) return null;
-    const blocks = splitMdBlocks(md);
-    if (!blocks.length) return estimateLineFromRatio(md, spot.ratio);
-    const hintIdx = Number.isInteger(spot.index) && spot.index >= 0
-      ? Math.min(spot.index, blocks.length - 1)
-      : Math.round((spot.ratio || 0) * Math.max(0, blocks.length - 1));
-    const key = String(spot.text || "").trim();
-    if (key) {
-      const hit = findMdBlockNearIndex(blocks, key, hintIdx);
-      if (hit) return hit.start;
-      const lineHit = findSourceLineByText(md, key, estimateLineFromRatio(md, spot.ratio));
-      if (lineHit != null) return lineHit;
-    }
-    if (blocks[hintIdx]) return blocks[hintIdx].start;
-    return estimateLineFromRatio(md, spot.ratio);
-  }
-
-  function isEmptyMdBlock(text) {
-    return !String(text || "").replace(/[\u200b\s]/g, "");
-  }
-
-  function insertSnippetInMarkdown(md, blockIndex, snippet, replaceEmpty) {
-    const piece = String(snippet || "").replace(/^\n+/, "").replace(/\n+$/, "");
-    const blocks = splitMdBlocks(md);
-    if (!blocks.length) return piece + "\n";
-    if (blockIndex < 0) {
-      return `${piece}\n\n${blocks.map((b) => b.text).join("\n\n")}`.replace(/\n{3,}/g, "\n\n") + "\n";
-    }
-    const idx = Math.max(0, Math.min(blockIndex, blocks.length - 1));
-    if (replaceEmpty && isEmptyMdBlock(blocks[idx].text)) {
-      blocks[idx] = { ...blocks[idx], text: piece };
-    } else {
-      blocks.splice(idx + 1, 0, { text: piece });
-    }
-    return blocks.map((b) => b.text).join("\n\n").replace(/\n{3,}/g, "\n\n") + "\n";
-  }
-
   function topLevelBlocks(root) {
     if (!root) return [];
     return [...root.children].filter((el) => {

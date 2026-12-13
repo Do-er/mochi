@@ -327,12 +327,6 @@
   function patchMermaidLoader() {
     if (patchMermaidLoader.done) return;
     patchMermaidLoader.done = true;
-    let tries = 0;
-    const timer = setInterval(() => {
-      tries += 1;
-      if (applyMermaidTheme() || tries > 80) clearInterval(timer);
-    }, 250);
-
     const origAppend = document.head.appendChild.bind(document.head);
     document.head.appendChild = function patchedAppend(node) {
       const el = origAppend(node);

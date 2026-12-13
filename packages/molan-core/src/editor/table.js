@@ -161,10 +161,6 @@
     return el?.closest?.("td, th") || null;
   }
 
-  function irHostOf(root) {
-    return root?.querySelector?.(".vditor-ir") || root;
-  }
-
   /** 编辑区纵向滚动容器：避免 pre.vditor-reset 内层滚动时表格单元格持焦滚轮不生效（#21） */
   function irVerticalScroller(fromEl, root) {
     const reset = fromEl?.closest?.("pre.vditor-reset");

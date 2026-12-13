@@ -41,69 +41,6 @@
     }
   }
 
-  function expandMarkdownSpan(source, start, end) {
-    const src = String(source || "");
-    let s = Math.max(0, start);
-    let e = Math.min(src.length, end);
-    if (s >= e) return null;
-
-    let changed = true;
-    while (changed) {
-      changed = false;
-      const link = src.slice(e).match(/^\]\([^)]*\)/);
-      if (link && src.slice(s - 1, s) === "[") {
-        s -= 1;
-        e += link[0].length;
-        if (src.slice(s - 1, s) === "!") s -= 1;
-        changed = true;
-        continue;
-      }
-      for (const mark of ["**", "~~", "__"]) {
-        if (src.slice(s - mark.length, s) === mark && src.slice(e, e + mark.length) === mark) {
-          s -= mark.length;
-          e += mark.length;
-          changed = true;
-        }
-      }
-      if (changed) continue;
-      for (const mark of ["*", "_", "`"]) {
-        if (src.slice(s - 1, s) !== mark || src.slice(e, e + 1) !== mark) continue;
-        if (mark === "*" && (src.slice(s - 2, s) === "**" || src.slice(e, e + 2) === "**")) continue;
-        if (mark === "_" && (src.slice(s - 2, s) === "__" || src.slice(e, e + 2) === "__")) continue;
-        s -= 1;
-        e += 1;
-        changed = true;
-      }
-    }
-
-    const lineStart = src.lastIndexOf("\n", s - 1) + 1;
-    const prefix = src.slice(lineStart, s);
-    const lineEndIdx = src.indexOf("\n", e);
-    const lineEnd = lineEndIdx < 0 ? src.length : lineEndIdx;
-    const tail = src.slice(e, lineEnd);
-    if (tail.trim() === "") {
-      if (/^ {0,3}([-*+]|\d+[.)])(?: \[[ xX]\])? $/.test(prefix) || /^#{1,6} $/.test(prefix) || /^ {0,3}> ?/.test(prefix)) {
-        s = lineStart;
-        e = lineEnd;
-      }
-    }
-    return { start: s, end: e };
-  }
-
-  // 片段复制不再走源码扩张，避免把选中的「hello」扩成「**hello**」。
-  function markdownFromPreviewSource(source, root, range) {
-    const quote = range.toString();
-    if (!String(quote || "").replace(/\s+/g, "")) return "";
-    if (typeof pickCollapsedSpan !== "function") return "";
-    const around = typeof surroundingFromRange === "function"
-      ? surroundingFromRange(root, range)
-      : { before: "", after: "" };
-    const hit = pickCollapsedSpan(source, quote, around.before, around.after);
-    if (!hit) return "";
-    const span = expandMarkdownSpan(source, hit.start, hit.end) || hit;
-    return String(source).slice(span.start, span.end);
-  }
-
   function isPipeTableMarkdown(text) {
     const lines = String(text || "").split("\n");
     if (lines.length < 2) return false;

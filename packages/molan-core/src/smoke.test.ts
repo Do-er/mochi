@@ -152,7 +152,6 @@ test("预览复制：片段是可见文本，整段和表格保留 Markdown，�
   const src = editorSrc();
   assert.match(src, /function bindPreviewCopy/);
   assert.match(src, /function markdownFromPreviewSelection/);
-  assert.match(src, /function expandMarkdownSpan/);
   assert.match(src, /function markdownFromPreviewHtml/);
   assert.match(src, /function markdownFromPreviewTable/);
   assert.match(src, /function markdownFromPreviewCode/);
@@ -184,19 +183,6 @@ test("预览复制：片段是可见文本，整段和表格保留 Markdown，�
     }
     throw new Error(name);
   };
-  const api = new Function(
-    `${take("expandMarkdownSpan")}\nreturn { expandMarkdownSpan };`,
-  )() as { expandMarkdownSpan: (s: string, a: number, b: number) => { start: number; end: number } | null };
-  const bold = "say **hello** now";
-  const boldHit = api.expandMarkdownSpan(bold, bold.indexOf("hello"), bold.indexOf("hello") + 5);
-  assert.equal(bold.slice(boldHit!.start, boldHit!.end), "**hello**");
-  const link = "see [docs](https://a.test) please";
-  const linkHit = api.expandMarkdownSpan(link, link.indexOf("docs"), link.indexOf("docs") + 4);
-  assert.equal(link.slice(linkHit!.start, linkHit!.end), "[docs](https://a.test)");
-  const list = "- item one\n- item two";
-  const listHit = api.expandMarkdownSpan(list, list.indexOf("item one"), list.indexOf("item one") + 8);
-  assert.equal(list.slice(listHit!.start, listHit!.end), "- item one");
-
   const fenceApi = new Function(
     `${["normalizeCodeText", "codeTextKey", "parseFenceBlock", "canonicalCodeLang", "fenceMarkdown", "findSourceFence", "fencedMarkdownForCodeSelection", "isFenceLine", "fenceClose", "splitMdBlocks"].map((name) => take(name)).join("\n")}\nreturn { fencedMarkdownForCodeSelection };`,
   )() as {
