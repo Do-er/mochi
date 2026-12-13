@@ -82,6 +82,4 @@ A printable HTML page to save as PDF in your browser, or a PNG image.
 
 ---
 
-[GitHub](https://github.com/Do-er/mochi) · 基于 [fengshihao/molan](https://github.com/fengshihao/molan)（MIT）的 fork，只维护 VS Code 一端
-
-`.md` · `.markdown` · `.mdown` · `.mdx`
+[Mochi](https://github.com/Do-er/mochi) · 基于 [fengshihao/molan](https://github.com/fengshihao/molan)（MIT）,支持`.md` · `.markdown` · `.mdown` · `.mdx`

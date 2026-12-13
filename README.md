@@ -34,17 +34,13 @@
 | **纸面** | 宣纸、墨夜、终端、胭脂、青石、薄雾、朱砂、Nord Dark、Nord Light，可微调亮度 / 对比 / 强调色 |
 | **内容** | 表格（Tab 跳格）、任务列表、数学公式、代码块、Mermaid 流程图 |
 | **阅读工具** | 查找替换、大纲、文内跳转、阅读位置记忆、侧边栏实时预览 |
-| **导出** | PDF / 图片 / 可打印 HTML，保存写回原文件 |
-
-扩展 ID：`doer.mochi-md`
+| **导出** | PDF / 图片 / 可打印 HTML |
 
 ---
 
 ## 快速开始
 
 ```bash
-git clone https://github.com/Do-er/mochi.git
-cd mochi
 pnpm install
 pnpm build
 
