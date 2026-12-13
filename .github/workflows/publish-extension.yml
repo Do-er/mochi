@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   publish:
@@ -52,7 +53,7 @@ jobs:
           fi
           VSIX="$(ls -t extension/mochi-md-*.vsix | head -n 1)"
           npx --yes ovsx publish "$VSIX" -p "$OVSX_PAT"
-      - name: Reminder
+      - name: Publish VS Marketplace (OIDC)
         run: |
-          echo "VS Marketplace: upload the artifact manually or set VSCE_PAT and extend this workflow."
-          echo "https://marketplace.visualstudio.com/manage/publishers/doer"
+          VSIX="$(ls -t extension/mochi-md-*.vsix | head -n 1)"
+          npx --yes @vscode/vsce publish --oidc --packagePath "$VSIX"
