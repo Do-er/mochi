@@ -1,9 +1,10 @@
-import { existsSync, readFileSync, writeFileSync, cpSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, cpSync, mkdtempSync, rmSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
+import { readEditorBody } from "../../packages/molan-core/scripts/editor-modules.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = join(root, "..");
@@ -130,7 +131,15 @@ for (const path of [
   assert(result.status === 0, `syntax ${path}: ${result.stderr}`);
 }
 
-const editorSource = readFileSync(join(root, "media/molan-editor.js"), "utf8");
+{
+  const mediaEditor = readFileSync(join(root, "media/molan-editor.js"), "utf8");
+  const mediaBridge = readFileSync(join(root, "media/vscode-bridge.js"), "utf8");
+  assert(mediaEditor.includes("MolanEditor"), "synced editor bundle exposes MolanEditor");
+  assert(mediaEditor.includes("mochi-theme"), "synced editor bundle keeps theme key");
+  assert(mediaBridge.includes("openRelative"), "synced bridge keeps relative-link message");
+}
+
+const editorSource = readEditorBody(join(repoRoot, "packages", "molan-core"));
 assert(editorSource.includes("initType"), "reader type controls");
 assert(editorSource.includes("molan-table-toolbar"), "table structure toolbar");
 assert(editorSource.includes("molan-table-picker"), "table size picker");
@@ -213,7 +222,10 @@ assert(editorSource.includes("markdownFromPreviewMath"), "preview math selection
 assert(editorSource.includes("pickMathRawFromSource"), "math copy reads $ / $$ from source");
 assert(editorSource.includes("mermaidCopySource(shell, getVditor)"), "mermaid edit recovers source the same way as copy-code");
 
-const bridge = readFileSync(join(root, "media/vscode-bridge.js"), "utf8");
+const bridge = readdirSync(join(repoRoot, "packages", "molan-host", "src"))
+  .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"))
+  .map((name) => readFileSync(join(repoRoot, "packages", "molan-host", "src", name), "utf8"))
+  .join("\n");
 assert(bridge.includes("await setPreview(true, { skipRender: true })"), "defaults to preview on init");
 assert(bridge.includes("onHistoryRequest"), "undo/redo requests go to the host edit stack");
 assert(bridge.includes("flushInput"), "webview flushes pending edits before undo/redo");

@@ -14,6 +14,8 @@ async function bundleBridge(entry, outfile) {
     platform: "browser",
     target: ["es2020"],
     sourcemap: true,
+    minify: true,
+    legalComments: "none",
     logLevel: "info",
   });
 }

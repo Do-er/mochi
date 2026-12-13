@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { transform } from "esbuild";
 import { readEditorBody, wrapEditorIife } from "./editor-modules.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -10,7 +11,8 @@ const dist = join(root, "dist");
 mkdirSync(dist, { recursive: true });
 
 const editorJs = wrapEditorIife(readEditorBody(root));
-writeFileSync(join(dist, "molan-editor.js"), editorJs);
+const minified = await transform(editorJs, { minify: true, legalComments: "none" });
+writeFileSync(join(dist, "molan-editor.js"), minified.code);
 cpSync(join(src, "molan.css"), join(dist, "molan.css"));
 
 writeFileSync(
