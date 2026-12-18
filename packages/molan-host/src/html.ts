@@ -127,13 +127,13 @@ const THEME_PREFS = `
                     <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
                     <span class="theme-chip-label">朱砂</span>
                   </button>
-                  <button type="button" role="radio" data-theme="nord-dark" title="Nord Dark · 极夜北冰" aria-label="Nord Dark" aria-checked="false">
+                  <button type="button" role="radio" data-theme="nord-dark" title="霜夜 · 冷蓝夜读" aria-label="霜夜" aria-checked="false">
                     <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                    <span class="theme-chip-label">Nord Dark</span>
+                    <span class="theme-chip-label">霜夜</span>
                   </button>
-                  <button type="button" role="radio" data-theme="nord-light" title="Nord Light · 极昼雪原" aria-label="Nord Light" aria-checked="false">
+                  <button type="button" role="radio" data-theme="nord-light" title="雪原 · 清冷纸面" aria-label="雪原" aria-checked="false">
                     <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="theme-ring" cx="16" cy="16" r="14.25"/><circle class="theme-fill" cx="16" cy="16" r="10"/></svg>
-                    <span class="theme-chip-label">Nord Light</span>
+                    <span class="theme-chip-label">雪原</span>
                   </button>
                 </div>
               </div>

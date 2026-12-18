@@ -269,10 +269,9 @@ test("molan-editor.js 导出 MolanEditor.create", () => {
   assert.match(src, /exportHtmlSaved/);
   assert.match(src, /molan-print-doc/);
   assert.match(src, /mochi-print-paper/);
-  assert.match(src, /is-print-white/);
-  assert.match(src, /is-print-clear/);
-  assert.match(src, /exportWhitePaper/);
-  assert.match(src, /exportPaperNone/);
+  assert.match(src, /exportPaperRose/);
+  assert.match(src, /exportPaperSlate/);
+  assert.match(src, /exportPaperMist/);
   assert.doesNotMatch(src, /function exportPdf\(|isUnsafePrintHost|isolatePreviewForPrint|waitAfterPrint|exportPdfUseBrowser|window\.print\(|function isVscodeHost\(|molan-host-vscode/);
   assert.doesNotMatch(src, /sourceViewBtn/);
   assert.doesNotMatch(src, /function openSourceView/);
@@ -308,8 +307,6 @@ test("molan.css 含七主题变量", () => {
   }
   assert.match(css, /\.theme-tweak/);
   assert.match(css, /@media print/);
-  assert.match(css, /html\.is-print-white/);
-  assert.match(css, /html\.is-print-clear/);
   assert.match(css, /\.export-paper/);
   assert.match(css, /\.export-paper__choices/);
   assert.match(css, /\.flow-curve__switch/);

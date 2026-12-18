@@ -140,8 +140,9 @@
     const body = clonePreviewHtml();
     if (!body.trim()) return { status: "failed" };
     const css = collectSameOriginCss();
+    const paper = printPaperMode();
     const html = `<!DOCTYPE html>
-<html class="${printDocClass()}" lang="${document.documentElement.lang || "zh-CN"}" data-theme="xuan">
+<html class="${printDocClass()}" lang="${document.documentElement.lang || "zh-CN"}" data-theme="${paper}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -149,12 +150,9 @@
   <style>
     ${css}
     html.molan-print-doc { ${readerCssVars()} --reader-heading: var(--reader-font); }
-    html.molan-print-doc, html.molan-print-doc body { height: auto !important; max-height: none !important; overflow: visible !important; background: ${printPaperColor()} !important; color: #1c1914; }
+    html.molan-print-doc, html.molan-print-doc body { height: auto !important; max-height: none !important; overflow: visible !important; background: var(--paper, ${printPaperColor()}) !important; color: var(--ink, #1c1914) !important; }
     html.molan-print-doc body { margin: 0 !important; padding: 0 !important; }
     html.molan-print-doc body::before, html.molan-print-doc body::after { display: none !important; }
-    html.molan-print-doc.is-print-white { --paper: #ffffff; --paper-deep: #f4f4f4; --paper-lift: #ffffff; --diagram-card: #ffffff; --code-bg: #f6f6f6; --table-bg: #fafafa; }
-    html.molan-print-doc.is-print-white .vditor-copy > span { background: rgba(0, 0, 0, 0.05) !important; border-color: rgba(0, 0, 0, 0.14) !important; color: #555 !important; }
-    html.molan-print-doc.is-print-white .vditor-copy > span:hover { background: rgba(0, 0, 0, 0.1) !important; color: #111 !important; }
     html.molan-print-doc .molan-export-page { box-sizing: border-box; width: min(960px, 100%); margin: 0 auto; padding: 48px 40px 72px; }
     html.molan-print-doc .molan-preview, html.molan-print-doc .vditor-preview .vditor-reset { display: block !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
     html.molan-print-doc .vditor-preview .vditor-reset { padding: 0 !important; margin: 0 !important; width: 100% !important; }
@@ -162,6 +160,7 @@
     html.molan-print-doc .molan-diagram-toolbar, html.molan-print-doc .molan-block-insert, html.molan-print-doc .molan-insert-menu { display: none !important; }
     @media (max-width: 640px) { html.molan-print-doc .molan-export-page { padding: 24px 18px 48px; } }
     @media print {
+      html.molan-print-doc, html.molan-print-doc body { background: var(--paper, ${printPaperColor()}) !important; color: var(--ink, #1c1914) !important; }
       html.molan-print-doc .molan-export-page { width: auto; padding: 0; }
       html.molan-print-doc .vditor-copy { display: none !important; }
       html.molan-print-doc body { max-width: none !important; margin: 0 !important; padding: 0 !important; }
@@ -169,7 +168,6 @@
       html.molan-print-doc pre, html.molan-print-doc table, html.molan-print-doc .vditor-reset { overflow: visible !important; }
       html.molan-print-doc .vditor-reset table { width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }
       html.molan-print-doc img, html.molan-print-doc .molan-mermaid-shell, html.molan-print-doc .molan-mermaid-shell svg { max-width: 100% !important; max-height: 220mm !important; height: auto !important; break-inside: avoid !important; }
-      html.molan-print-doc.is-print-clear, html.molan-print-doc.is-print-clear body { background: transparent !important; }
     }
   </style>
 </head>
@@ -318,9 +316,10 @@
       ?.forEach((el) => el.remove());
     await inlineImages(clone);
 
+    const paper = printPaperMode();
     const root = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
-    root.setAttribute("data-theme", "xuan");
-    root.setAttribute("style", `width:${width}px;background:${printPaperColor()};color:#1c1914;${readerCssVars()}`);
+    root.setAttribute("data-theme", paper);
+    root.setAttribute("style", `width:${width}px;background:${printPaperColor()};${readerCssVars()}`);
     const style = document.createElementNS("http://www.w3.org/1999/xhtml", "style");
     style.textContent = `${collectSameOriginCss()}
       .molan-diagram-toolbar,.molan-block-insert,.molan-insert-menu{display:none!important}
@@ -346,10 +345,8 @@
       canvas.height = h;
       const ctx = canvas.getContext("2d");
       if (!ctx) return null;
-      if (!clearPrintPaper()) {
-        ctx.fillStyle = printPaperColor();
-        ctx.fillRect(0, 0, w, h);
-      }
+      ctx.fillStyle = printPaperColor();
+      ctx.fillRect(0, 0, w, h);
       ctx.drawImage(image, 0, 0, w, h);
       return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     } finally {
@@ -368,9 +365,9 @@
     const btn = document.getElementById("exportBtn");
     if (btn) btn.disabled = true;
     const prevTheme = document.documentElement.getAttribute("data-theme") || readStoredTheme();
+    const paper = printPaperMode();
     let restoreEdit = false;
     const cleanup = async () => {
-      clearPrintSurface();
       applyTheme(prevTheme, false);
       try { await refreshMermaidDiagrams(mermaidRoot()); } catch (_) { /* ignore */ }
       if (restoreEdit && lastEditorApi?.setPreview) {
@@ -387,11 +384,10 @@
       }
       toast(t("exportPngPreparing"));
       clearThemeTweakStyles();
-      if (prevTheme !== "xuan") {
-        document.documentElement.setAttribute("data-theme", "xuan");
+      if (prevTheme !== paper) {
+        document.documentElement.setAttribute("data-theme", paper);
+        applyMermaidTheme();
       }
-      applyPrintSurface();
-      if (prevTheme !== "xuan" || whitePrintPaper()) applyMermaidTheme();
       await waitForMermaidReady();
       await waitFonts();
       await waitFrame();
@@ -425,10 +421,10 @@
     if (btn) btn.disabled = true;
 
     const prevTheme = document.documentElement.getAttribute("data-theme") || readStoredTheme();
+    const paper = printPaperMode();
     let restoreEdit = false;
 
     const cleanup = async () => {
-      clearPrintSurface();
       applyTheme(prevTheme, false);
       try { await refreshMermaidDiagrams(mermaidRoot()); } catch (_) { /* ignore */ }
       if (restoreEdit && lastEditorApi?.setPreview) {
@@ -445,14 +441,13 @@
         await lastEditorApi.setPreview(true);
       }
 
-      const needPaper = hasMermaidToRestyle() && prevTheme !== "xuan";
+      const needPaper = hasMermaidToRestyle() && prevTheme !== paper;
       if (needPaper) toast(t("exportHtmlPreparing"));
       clearThemeTweakStyles();
-      if (prevTheme !== "xuan") {
-        document.documentElement.setAttribute("data-theme", "xuan");
+      if (prevTheme !== paper) {
+        document.documentElement.setAttribute("data-theme", paper);
+        applyMermaidTheme();
       }
-      applyPrintSurface();
-      if (prevTheme !== "xuan" || whitePrintPaper()) applyMermaidTheme();
       await waitForMermaidReady();
       await waitFonts();
       await waitFrame();

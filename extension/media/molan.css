@@ -356,7 +356,7 @@
       --scroll-thumb: rgba(58, 36, 24, 0.22);
     }
 
-    /* Nord Dark：极夜北冰，源自 Obsidian Nord */
+    /* 霜夜（Nord Dark）：冷蓝夜读，源自 Obsidian Nord */
     html[data-theme="nord-dark"] {
       color-scheme: dark;
       --nord-red: #bf616a;
@@ -371,7 +371,7 @@
       --ink: #eceff4;
       --ink-soft: #e5e9f0;
       --ink-muted: #d8dee9;
-      --paper: #2e3440;
+      --paper: #2c323e;
       --paper-deep: #3b4252;
       --paper-lift: #434c5e;
       --accent: #bf616a;
@@ -393,17 +393,17 @@
       --surface: rgba(255, 255, 255, 0.04);
       --surface-hover: rgba(255, 255, 255, 0.09);
       --surface-solid: #3b4252;
-      --header-bg: linear-gradient(180deg, rgba(59, 66, 82, 0.96), rgba(46, 52, 64, 0.85));
-      --toolbar-bg: rgba(46, 52, 64, 0.96);
+      --header-bg: linear-gradient(180deg, rgba(59, 66, 82, 0.96), rgba(44, 50, 62, 0.85));
+      --toolbar-bg: rgba(44, 50, 62, 0.96);
       --toolbar-fg: #d8dee9;
-      --status-bg: rgba(46, 52, 64, 0.92);
+      --status-bg: rgba(44, 50, 62, 0.92);
       --page-glow-1: rgba(136, 192, 208, 0.1);
       --page-glow-2: rgba(191, 97, 106, 0.08);
-      --page-wash: #292e39;
-      --page-wash-end: #242933;
+      --page-wash: #272c36;
+      --page-wash-end: #222731;
       --noise-opacity: 0.18;
       --noise-blend: overlay;
-      --table-bg: #2e3440;
+      --table-bg: #2c323e;
       --table-line: #3b4252;
       --table-stripe: hsl(220, 16%, 20%);
       --blockquote-tint: rgba(129, 161, 193, 0.1);
@@ -414,7 +414,7 @@
       --scroll-thumb: rgba(216, 222, 233, 0.24);
     }
 
-    /* Nord Light：极昼雪原，源自 Obsidian Nord */
+    /* 雪原（Nord Light）：清冷纸面，源自 Obsidian Nord */
     html[data-theme="nord-light"] {
       color-scheme: light;
       --nord-red: #bf616a;
@@ -3699,7 +3699,7 @@
       font-weight: 600;
     }
 
-    /* Nord Dark & Nord Light：保留 theme.css 的彩色分级标题、粗斜体高亮与语义着色（预览态 + 编辑态） */
+    /* 霜夜 & 雪原（nord-dark / nord-light）：保留 theme.css 的彩色分级标题、粗斜体高亮与语义着色（预览态 + 编辑态） */
     html[data-theme="nord-dark"] .molan-preview h1,
     html[data-theme="nord-dark"] .vditor-reset h1,
     html[data-theme="nord-light"] .molan-preview h1,
@@ -3746,6 +3746,32 @@
     html[data-theme="nord-light"] .vditor-reset h6 {
       color: var(--nord-frost2) !important;
       font-weight: 600 !important;
+    }
+
+    /* 雪原底白，彩色标题单独加深，避免粉彩色在纸面上发虚 */
+    html[data-theme="nord-light"] .molan-preview h1,
+    html[data-theme="nord-light"] .vditor-reset h1 {
+      color: #a54e57 !important;
+    }
+    html[data-theme="nord-light"] .molan-preview h2,
+    html[data-theme="nord-light"] .vditor-reset h2 {
+      color: #c2a05a !important;
+    }
+    html[data-theme="nord-light"] .molan-preview h3,
+    html[data-theme="nord-light"] .vditor-reset h3 {
+      color: #7f9b6b !important;
+    }
+    html[data-theme="nord-light"] .molan-preview h4,
+    html[data-theme="nord-light"] .vditor-reset h4 {
+      color: #8a6d9c !important;
+    }
+    html[data-theme="nord-light"] .molan-preview h5,
+    html[data-theme="nord-light"] .vditor-reset h5 {
+      color: #6f9b9a !important;
+    }
+    html[data-theme="nord-light"] .molan-preview h6,
+    html[data-theme="nord-light"] .vditor-reset h6 {
+      color: #5f7f9f !important;
     }
 
     html[data-theme="nord-dark"] .molan-preview strong,
@@ -4355,20 +4381,6 @@
         color: #1c1914 !important;
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
-      }
-
-      html.is-print-white,
-      html.is-print-white body {
-        background: #fff !important;
-        --paper: #ffffff;
-        --paper-deep: #f4f4f4;
-        --paper-lift: #ffffff;
-        --diagram-card: #ffffff;
-      }
-
-      html.is-print-clear,
-      html.is-print-clear body {
-        background: transparent !important;
       }
 
       body::before,
