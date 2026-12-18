@@ -7,7 +7,7 @@ import {
   fileNameFromUri,
   getMolanLocalRoots,
   openRelativeLink,
-  savePrintableHtml,
+  saveExportHtml,
 } from "./webviewHelpers.js";
 import { isDefaultSourceMode } from "./defaultOpenMode.js";
 
@@ -289,7 +289,7 @@ export class MolanEditorProvider implements vscode.CustomEditorProvider<MolanDoc
         return;
       }
       if (msg.type === "saveExport") {
-        void savePrintableHtml(webviewPanel.webview, document.uri, msg);
+        void saveExportHtml(webviewPanel.webview, document.uri, msg);
         return;
       }
       if (msg.type === "savePastedImage") {

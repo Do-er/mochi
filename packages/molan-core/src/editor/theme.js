@@ -33,11 +33,6 @@
     mermaidTimer: 0,
   };
 
-  function isVscodeHost() {
-    return document.documentElement.classList.contains("molan-host-vscode")
-      || document.body.classList.contains("molan-host-vscode");
-  }
-
   function readStoredThemeTweaks() {
     try {
       const raw = JSON.parse(localStorage.getItem(THEME_TWEAK_KEY) || "null");

@@ -103,7 +103,7 @@
   }
 
   function bindVscodeCut(getVditor, isPreviewing) {
-    if (!isVscodeHost() || bindVscodeCut.bound) return;
+    if (bindVscodeCut.bound) return;
     bindVscodeCut.bound = true;
     document.addEventListener("cut", (event) => {
       const result = performHostCut(getVditor(), isPreviewing(), true);

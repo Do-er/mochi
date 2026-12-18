@@ -1,13 +1,12 @@
-  /* --- export: 导出 PDF/PNG 与 window.MolanEditor --- */
+  /* --- export: 导出 HTML/PNG 与 window.MolanEditor --- */
   function applyExportI18n() {
-    const btn = document.getElementById("pdfBtn");
+    const btn = document.getElementById("exportBtn");
     const menu = document.getElementById("exportMenu");
-    let label = t("exportAria");
-    if (!isUnsafePrintHost()) label = toolbarShortcut(label, "P");
+    const label = t("exportAria");
     if (btn) labelToolbarButton(btn, label);
     if (menu) menu.setAttribute("aria-label", label);
     menu?.querySelectorAll("[data-export]").forEach((el) => {
-      const key = el.getAttribute("data-export") === "png" ? "exportPng" : "exportPdf";
+      const key = el.getAttribute("data-export") === "png" ? "exportPng" : "exportHtml";
       el.textContent = t(key);
     });
     ensurePrintPaperOption();
@@ -23,7 +22,7 @@
     closeType();
     closeHeaderPrefs();
     const menu = document.getElementById("exportMenu");
-    const btn = document.getElementById("pdfBtn");
+    const btn = document.getElementById("exportBtn");
     if (!menu || !btn) return;
     menu.hidden = false;
     btn.setAttribute("aria-expanded", "true");
@@ -32,7 +31,7 @@
 
   function closeExportMenu() {
     const menu = document.getElementById("exportMenu");
-    const btn = document.getElementById("pdfBtn");
+    const btn = document.getElementById("exportBtn");
     if (menu) menu.hidden = true;
     btn?.setAttribute("aria-expanded", "false");
     btn?.classList.remove("is-on");
@@ -65,29 +64,6 @@
     const name = (document.getElementById("readerTitle")?.textContent || "").trim();
     if (name && name !== "Mochi") return name;
     return document.title || "Mochi";
-  }
-
-  function isUnsafePrintHost() {
-    if (typeof window.acquireVsCodeApi === "function") return true;
-    if (isVscodeHost()) return true;
-    if (location.protocol === "vscode-webview:") return true;
-    const ua = navigator.userAgent || "";
-    if (/Electron/i.test(ua)) return true;
-    try {
-      const origins = location.ancestorOrigins;
-      if (origins) {
-        for (let i = 0; i < origins.length; i += 1) {
-          if (/vscode/i.test(origins[i] || "")) return true;
-        }
-      }
-    } catch (_) { /* ignore */ }
-    return false;
-  }
-
-  function isPrimaryModKey(e, key) {
-    if (e.key.toLowerCase() !== key || e.shiftKey || e.altKey) return false;
-    if (isApplePlatform()) return e.metaKey && !e.ctrlKey;
-    return e.ctrlKey && !e.metaKey;
   }
 
   function safeFileName(name) {
@@ -142,7 +118,7 @@
 
   let exportSaver = null;
 
-  /** 扩展注册后，可打印网页走保存对话框，而不是 webview 里点链下载 */
+  /** 扩展注册后，导出 HTML 走宿主保存对话框落盘 */
   function setExportSaver(fn) {
     exportSaver = typeof fn === "function" ? fn : null;
   }
@@ -159,7 +135,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
-  async function downloadPrintableHtml() {
+  async function saveExportHtml() {
     const title = printDocumentTitle();
     const body = clonePreviewHtml();
     if (!body.trim()) return { status: "failed" };
@@ -171,103 +147,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)}</title>
   <style>
-    html { ${readerCssVars()} }
-    html, body { background: ${printPaperColor()}; color: #1c1914; margin: 0; }
-    body { max-width: 42rem; margin: 24px auto; padding: 0 20px 48px; }
-    .molan-diagram-toolbar, .molan-block-insert, .molan-insert-menu { display: none !important; }
     ${css}
-    html.molan-print-doc, html.molan-print-doc body {
-      height: auto !important;
-      max-height: none !important;
-      overflow: visible !important;
-    }
-    html.molan-print-doc .molan-preview,
-    html.molan-print-doc .vditor-reset {
-      display: block !important;
-      height: auto !important;
-      max-height: none !important;
-      overflow: visible !important;
-    }
+    html.molan-print-doc { ${readerCssVars()} --reader-heading: var(--reader-font); }
+    html.molan-print-doc, html.molan-print-doc body { height: auto !important; max-height: none !important; overflow: visible !important; background: ${printPaperColor()} !important; color: #1c1914; }
+    html.molan-print-doc body { margin: 0 !important; padding: 0 !important; }
+    html.molan-print-doc body::before, html.molan-print-doc body::after { display: none !important; }
+    html.molan-print-doc.is-print-white { --paper: #ffffff; --paper-deep: #f4f4f4; --paper-lift: #ffffff; --diagram-card: #ffffff; --code-bg: #f6f6f6; --table-bg: #fafafa; }
+    html.molan-print-doc .molan-export-page { box-sizing: border-box; width: min(960px, 100%); margin: 0 auto; padding: 48px 40px 72px; }
+    html.molan-print-doc .molan-preview, html.molan-print-doc .vditor-preview .vditor-reset { display: block !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
+    html.molan-print-doc .vditor-preview .vditor-reset { padding: 0 !important; margin: 0 !important; width: 100% !important; }
+    html.molan-print-doc .vditor-reset pre, html.molan-print-doc .vditor-reset table { max-width: 100%; overflow-x: auto; }
+    html.molan-print-doc .molan-diagram-toolbar, html.molan-print-doc .molan-block-insert, html.molan-print-doc .molan-insert-menu { display: none !important; }
+    @media (max-width: 640px) { html.molan-print-doc .molan-export-page { padding: 24px 18px 48px; } }
     @media print {
-      html.molan-print-doc body {
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      html.molan-print-doc pre,
-      html.molan-print-doc table,
-      html.molan-print-doc blockquote {
-        break-inside: auto !important;
-        page-break-inside: auto !important;
-      }
-      html.molan-print-doc pre,
-      html.molan-print-doc table,
-      html.molan-print-doc .vditor-reset {
-        overflow: visible !important;
-      }
-      html.molan-print-doc .vditor-reset table {
-        width: 100% !important;
-        max-width: 100% !important;
-        table-layout: auto !important;
-        border-collapse: collapse !important;
-      }
-      html.molan-print-doc img,
-      html.molan-print-doc .molan-mermaid-shell,
-      html.molan-print-doc .molan-mermaid-shell svg {
-        max-width: 100% !important;
-        max-height: 220mm !important;
-        height: auto !important;
-        break-inside: avoid !important;
-      }
-      html.molan-print-doc.is-print-clear,
-      html.molan-print-doc.is-print-clear body {
-        background: transparent !important;
-      }
+      html.molan-print-doc .molan-export-page { width: auto; padding: 0; }
+      html.molan-print-doc body { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+      html.molan-print-doc pre, html.molan-print-doc table, html.molan-print-doc blockquote { break-inside: auto !important; page-break-inside: auto !important; }
+      html.molan-print-doc pre, html.molan-print-doc table, html.molan-print-doc .vditor-reset { overflow: visible !important; }
+      html.molan-print-doc .vditor-reset table { width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }
+      html.molan-print-doc img, html.molan-print-doc .molan-mermaid-shell, html.molan-print-doc .molan-mermaid-shell svg { max-width: 100% !important; max-height: 220mm !important; height: auto !important; break-inside: avoid !important; }
+      html.molan-print-doc.is-print-clear, html.molan-print-doc.is-print-clear body { background: transparent !important; }
     }
   </style>
 </head>
 <body>
-  <div class="molan-preview vditor-preview">
-    <div class="vditor-reset">${body}</div>
-  </div>
-  <script>
-    (function () {
-      var ua = navigator.userAgent || "";
-      if (/Electron\b/i.test(ua)) || typeof window.acquireVsCodeApi === "function") return;
-      window.addEventListener("load", function () {
-        setTimeout(function () { window.print(); }, 280);
-      });
-    })();
-  </script>
+  <main class="molan-export-page">
+    <div class="molan-preview vditor-preview">
+      <div class="vditor-reset">${body}</div>
+    </div>
+  </main>
 </body>
 </html>`;
     const filename = `${safeFileName(title)}.html`;
-    if (typeof exportSaver === "function") {
-      try {
-        const saved = await exportSaver({ filename, text: html });
-        if (saved?.status === "saved" || saved?.status === "cancelled" || saved?.status === "failed") {
-          return saved;
-        }
-      } catch (_) { /* 宿主没写成 */ }
-      return { status: "failed" };
-    }
-    downloadBlob(filename, new Blob([html], { type: "text/html;charset=utf-8" }));
-    return { status: "downloaded" };
-  }
-
-  function isolatePreviewForPrint() {
-    const preview = document.getElementById("molanPreview");
-    if (!preview || preview.parentElement === document.body) return () => {};
-    const parent = preview.parentNode;
-    const next = preview.nextSibling;
-    preview.classList.add("is-print-root");
-    document.body.appendChild(preview);
-    return () => {
-      preview.classList.remove("is-print-root");
-      if (!parent?.isConnected) return;
-      if (next && next.parentNode === parent) parent.insertBefore(preview, next);
-      else parent.appendChild(preview);
-    };
+    if (typeof exportSaver !== "function") return { status: "failed" };
+    try {
+      const saved = await exportSaver({ filename, text: html });
+      if (saved?.status === "saved" || saved?.status === "cancelled" || saved?.status === "failed") {
+        return saved;
+      }
+    } catch (_) { /* 宿主没写成 */ }
+    return { status: "failed" };
   }
 
   function closePrintChrome() {
@@ -304,30 +223,6 @@
       }
       await new Promise((resolve) => setTimeout(resolve, 80));
     }
-  }
-
-  function waitAfterPrint() {
-    return new Promise((resolve) => {
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        window.removeEventListener("afterprint", finish);
-        try { media.removeEventListener("change", onMedia); } catch (_) {
-          try { media.removeListener(onMedia); } catch (__) { /* ignore */ }
-        }
-        resolve();
-      };
-      const onMedia = (e) => {
-        if (!e.matches) finish();
-      };
-      const media = window.matchMedia("print");
-      try { media.addEventListener("change", onMedia); } catch (_) {
-        try { media.addListener(onMedia); } catch (__) { /* ignore */ }
-      }
-      window.addEventListener("afterprint", finish);
-      setTimeout(finish, 120000);
-    });
   }
 
   function blobToDataUrl(blob) {
@@ -410,14 +305,14 @@
   }
 
   async function exportPng() {
-    if (exportPdfBusy) return;
+    if (exportBusy) return;
     const wrap = document.getElementById("editorWrap");
     if (!wrap?.classList.contains("visible")) {
-      toast(t("exportPdfEmpty"));
+      toast(t("exportHtmlEmpty"));
       return;
     }
-    exportPdfBusy = true;
-    const btn = document.getElementById("pdfBtn");
+    exportBusy = true;
+    const btn = document.getElementById("exportBtn");
     if (btn) btn.disabled = true;
     const prevTheme = document.documentElement.getAttribute("data-theme") || readStoredTheme();
     let restoreEdit = false;
@@ -428,7 +323,7 @@
       if (restoreEdit && lastEditorApi?.setPreview) {
         try { await lastEditorApi.setPreview(false); } catch (_) { /* ignore */ }
       }
-      exportPdfBusy = false;
+      exportBusy = false;
       if (btn) btn.disabled = false;
     };
     try {
@@ -461,43 +356,32 @@
     }
   }
 
-  let exportPdfBusy = false;
+  let exportBusy = false;
 
-  async function exportPdf() {
-    if (exportPdfBusy) return;
+  async function exportHtml() {
+    if (exportBusy) return;
     const wrap = document.getElementById("editorWrap");
     const hasDoc = !!(wrap && wrap.classList.contains("visible"));
     if (!hasDoc) {
-      toast(t("exportPdfEmpty"));
-      return;
-    }
-    const unsafePrint = isUnsafePrintHost();
-    if (!unsafePrint && typeof window.print !== "function") {
-      toast(t("exportPdfFail"));
+      toast(t("exportHtmlEmpty"));
       return;
     }
 
-    exportPdfBusy = true;
-    const btn = document.getElementById("pdfBtn");
+    exportBusy = true;
+    const btn = document.getElementById("exportBtn");
     if (btn) btn.disabled = true;
 
-    const prevTitle = document.title;
     const prevTheme = document.documentElement.getAttribute("data-theme") || readStoredTheme();
     let restoreEdit = false;
-    let restorePreview = () => {};
 
     const cleanup = async () => {
-      try { restorePreview(); } catch (_) { /* ignore */ }
-      document.documentElement.classList.remove("is-printing");
-      document.body.classList.remove("is-printing");
       clearPrintSurface();
-      document.title = prevTitle;
       applyTheme(prevTheme, false);
       try { await refreshMermaidDiagrams(mermaidRoot()); } catch (_) { /* ignore */ }
       if (restoreEdit && lastEditorApi?.setPreview) {
         try { await lastEditorApi.setPreview(false); } catch (_) { /* ignore */ }
       }
-      exportPdfBusy = false;
+      exportBusy = false;
       if (btn) btn.disabled = false;
     };
 
@@ -509,7 +393,7 @@
       }
 
       const needPaper = hasMermaidToRestyle() && prevTheme !== "xuan";
-      if (needPaper) toast(t("exportPdfPreparing"));
+      if (needPaper) toast(t("exportHtmlPreparing"));
       clearThemeTweakStyles();
       if (prevTheme !== "xuan") {
         document.documentElement.setAttribute("data-theme", "xuan");
@@ -520,33 +404,18 @@
       await waitFonts();
       await waitFrame();
 
-      if (unsafePrint) {
-        const saved = await downloadPrintableHtml();
-        if (!saved || saved.status === "failed") {
-          toast(t("exportPdfFail"));
-          return;
-        }
-        if (saved.status === "cancelled") return;
-        if (saved.status === "saved") {
-          toast(t("exportPdfSaved", { path: saved.path || "" }));
-          return;
-        }
-        toast(t("exportPdfUseBrowser"));
+      const saved = await saveExportHtml();
+      if (!saved || saved.status === "failed") {
+        toast(t("exportHtmlFail"));
         return;
       }
-
-      restorePreview = isolatePreviewForPrint();
-      document.title = printDocumentTitle();
-      document.documentElement.classList.add("is-printing");
-      document.body.classList.add("is-printing");
-      await waitFrame();
-
-      const printed = waitAfterPrint();
-      window.print();
-      await printed;
+      if (saved.status === "cancelled") return;
+      if (saved.status === "saved") {
+        toast(t("exportHtmlSaved", { path: saved.path || "" }));
+      }
     } catch (err) {
       console.warn(err);
-      toast(t("exportPdfFail"));
+      toast(t("exportHtmlFail"));
     } finally {
       await cleanup();
     }
@@ -557,7 +426,7 @@
     create,
     toast,
     countWords,
-    exportPdf,
+    exportHtml,
     exportPng,
     setExportSaver,
     escapeMdAlt,
@@ -626,10 +495,10 @@
       const kind = item.getAttribute("data-export");
       closeExportMenu();
       if (kind === "png") void exportPng();
-      else void exportPdf();
+      else void exportHtml();
       return;
     }
-    if (e.target?.closest?.("#pdfBtn")) {
+    if (e.target?.closest?.("#exportBtn")) {
       e.preventDefault();
       toggleExportMenu();
       return;
@@ -640,16 +509,8 @@
     if (e.key === "Escape" && exportMenuIsOpen()) {
       e.preventDefault();
       closeExportMenu();
-      document.getElementById("pdfBtn")?.focus();
-      return;
+      document.getElementById("exportBtn")?.focus();
     }
-    // VS Code：⌘/Ctrl+P 是 Quick Open，绝不能当成打印
-    if (isUnsafePrintHost()) return;
-    if (!isPrimaryModKey(e, "p")) return;
-    if (e.defaultPrevented) return;
-    if (!document.getElementById("editorWrap")?.classList.contains("visible")) return;
-    e.preventDefault();
-    void exportPdf();
   });
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {

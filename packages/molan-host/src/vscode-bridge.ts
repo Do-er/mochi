@@ -478,7 +478,6 @@ function bootVscodeBridge() {
   }
 
   function initFloatingHeader() {
-    if (!document.body.classList.contains("molan-host-vscode")) return;
     const main = document.querySelector(".main");
     const header = document.querySelector(".reader-header");
     const dot = document.getElementById("headerDot");

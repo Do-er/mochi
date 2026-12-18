@@ -119,9 +119,9 @@ assert(css.includes("@media print"), "print stylesheet for pdf export");
 
 const coreI18n = readFileSync(join(repoRoot, "packages", "molan-core", "src", "editor", "i18n.js"), "utf8");
 assert(coreI18n.includes("insertRowBelow"), "i18n has table row actions");
-assert(coreI18n.includes("exportPdf"), "i18n has pdf export");
+assert(coreI18n.includes("exportHtml"), "i18n has html export");
 assert(!coreI18n.includes("viewSource"), "i18n removed source view label");
-assert(coreI18n.includes("exportPdfUseBrowser"), "i18n explains print fallback");
+assert(!coreI18n.includes("exportPdf") && !coreI18n.includes("exportPdfUseBrowser"), "i18n removed pdf/browser print strings");
 
 for (const path of [
   join(root, "media/molan-editor.js"),
@@ -184,13 +184,14 @@ assert(editorSource.includes("mochi-type"), "persists type settings");
 assert(editorSource.includes("mochi-theme"), "persists theme");
 assert(editorSource.includes("MONO_FONT_SUGGESTIONS"), "mono font configurable in floating panel");
 assert(editorSource.includes("global.MolanEditor"), "exports MolanEditor");
-assert(editorSource.includes("function exportPdf"), "exports PDF via print dialog");
+assert(editorSource.includes("function exportHtml"), "exports HTML via host save dialog");
 assert(editorSource.includes("function exportPng"), "exports preview as png");
-assert(editorSource.includes("function isUnsafePrintHost"), "skips window.print in VS Code/Electron");
-assert(editorSource.includes("function isApplePlatform"), "print shortcut is Mac-aware");
-assert(editorSource.includes("function isPrimaryModKey"), "uses primary modifier per platform");
-assert(editorSource.includes("isUnsafePrintHost()) return"), "does not steal Cmd/Ctrl+P in VS Code");
-assert(editorSource.includes("function downloadPrintableHtml"), "falls back to printable HTML download");
+assert(!editorSource.includes("isUnsafePrintHost"), "removed browser print host guard");
+assert(!editorSource.includes("isVscodeHost"), "removed non-vscode host check");
+assert(!editorSource.includes("window.print"), "removed browser window.print");
+assert(editorSource.includes("function isApplePlatform"), "shortcut helper is Mac-aware");
+assert(!editorSource.includes("isPrimaryModKey"), "removed browser-only mod-key shortcut handler from core");
+assert(editorSource.includes("function saveExportHtml"), "saves exported HTML via host");
 assert(editorSource.includes("setExportSaver"), "editor can hand printable HTML to the host");
 assert(editorSource.includes("create("), "has create()");
 assert(editorSource.includes("setPreview"), "preview mode API");

@@ -476,31 +476,7 @@
           return;
         }
         hideFormatBar();
-        return;
       }
-      if (e.shiftKey || e.altKey) return;
-      const key = String(e.key || "").toLowerCase();
-      if (key !== "b" && key !== "i" && key !== "k") return;
-      if (!(e.metaKey || e.ctrlKey)) return;
-      // VS Code：快捷键由扩展命令注入，避免和 webview 监听叠成双次切换
-      if (document.documentElement.classList.contains("molan-host-vscode")
-        || document.body.classList.contains("molan-host-vscode")) {
-        return;
-      }
-      if (typeof isPrimaryModKey === "function" && !isPrimaryModKey(e, key)) return;
-      const blocked = e.target?.closest?.(
-        ".molan-find-bar, .molan-format-bar__link, .molan-image-url-mask, .molan-feedback, .molan-mermaid-editor, .lightbox",
-      );
-      if (blocked) return;
-      if (e.target?.closest?.("input, textarea, select")) return;
-      const ran = key === "b"
-        ? applyFormatAction("bold")
-        : key === "i"
-          ? applyFormatAction("italic")
-          : applyFormatAction("link");
-      if (!ran) return;
-      e.preventDefault();
-      e.stopPropagation();
     }, true);
   }
 

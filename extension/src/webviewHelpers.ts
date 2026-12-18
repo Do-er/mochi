@@ -196,7 +196,7 @@ function defaultExportUri(documentUri: vscode.Uri | undefined, filename: string)
   return vscode.Uri.file(filename);
 }
 
-export async function savePrintableHtml(
+export async function saveExportHtml(
   webview: vscode.Webview,
   documentUri: vscode.Uri | undefined,
   msg: Extract<FrameToHostMessage, { type: "saveExport" }>,
@@ -215,8 +215,8 @@ export async function savePrintableHtml(
     const target = await vscode.window.showSaveDialog({
       defaultUri: defaultExportUri(documentUri, filename),
       filters: { HTML: ["html"] },
-      saveLabel: "保存网页",
-      title: "保存可打印网页",
+      saveLabel: "保存 HTML",
+      title: "导出 HTML",
     });
     if (!target) {
       reply("cancelled");
@@ -227,13 +227,13 @@ export async function savePrintableHtml(
     reply("saved", label);
     const reveal = "在文件管理器中显示";
     const actions = target.scheme === "file" ? [reveal] : [];
-    const choice = await vscode.window.showInformationMessage(`已保存网页：${label}`, ...actions);
+    const choice = await vscode.window.showInformationMessage(`已保存 HTML：${label}`, ...actions);
     if (choice === reveal) {
       await vscode.commands.executeCommand("revealFileInOS", target);
     }
   } catch {
     reply("failed");
-    void vscode.window.showWarningMessage("无法保存网页。");
+    void vscode.window.showWarningMessage("无法保存 HTML。");
   }
 }
 

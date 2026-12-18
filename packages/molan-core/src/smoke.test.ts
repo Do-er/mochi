@@ -74,7 +74,6 @@ test("大纲可用快捷键打开并用方向键跳转", () => {
   const src = editorSrc();
   assert.match(src, /function toggleOutlineHotkey/);
   assert.match(src, /function paintOutlinePick/);
-  assert.match(src, /key === "o"/);
   assert.match(src, /ArrowDown" \|\| key === "ArrowUp"/);
   assert.match(src, /outline:\s*\{[\s\S]*toggle:\s*toggleOutlineHotkey/);
   assert.match(readFileSync(join(root, "src", "molan.css"), "utf8"), /li\.is-pick > span/);
@@ -122,7 +121,6 @@ test("顶栏按钮 tooltip 标上常用快捷键", () => {
   const src = editorSrc();
   assert.match(src, /function toolbarShortcut\(/);
   assert.match(src, /toolbarShortcut\(base, "Shift\+O"\)/);
-  assert.match(src, /toolbarShortcut\(label, "P"\)/);
   const host = readFileSync(join(root, "..", "molan-host", "src", "core.ts"), "utf8");
   assert.match(host, /toolbarShortcut\(base, "E"\)/);
 });
@@ -132,8 +130,6 @@ test("Cmd/Ctrl+E 点顶栏切换阅读和编辑", () => {
   assert.match(src, /对应顶栏阅读\/编辑按钮/);
   assert.match(src, /modeBtn\.click\(\)/);
   assert.match(src, /toggleMode\(\)/);
-  assert.match(src, /String\(e\.key \|\| ""\)\.toLowerCase\(\) !== "e"/);
-  assert.match(src, /molan-host-vscode/);
 });
 
 test("预览双击选中段落，Alt+双击进入编辑", () => {
@@ -263,25 +259,20 @@ test("molan-editor.js 导出 MolanEditor.create", () => {
   const src = editorSrc();
   assert.match(src, /MolanEditor\.create|global\.MolanEditor\s*=/);
   assert.match(src, /function create\(/);
-  assert.match(src, /function exportPdf\(/);
+  assert.match(src, /function exportHtml\(/);
   assert.match(src, /function exportPng\(/);
   assert.match(src, /function rasterizePreviewPng\(/);
-  assert.match(src, /function isUnsafePrintHost\(/);
   assert.match(src, /function isApplePlatform\(/);
-  assert.match(src, /function isPrimaryModKey\(/);
-  assert.match(src, /VS Code：⌘\/Ctrl\+P 是 Quick Open/);
-  assert.match(src, /function downloadPrintableHtml\(/);
+  assert.match(src, /function saveExportHtml\(/);
   assert.match(src, /setExportSaver/);
-  assert.match(src, /exportPdfSaved/);
+  assert.match(src, /exportHtmlSaved/);
   assert.match(src, /molan-print-doc/);
-  assert.match(src, /function isolatePreviewForPrint\(/);
-  assert.match(src, /exportPdfUseBrowser/);
   assert.match(src, /mochi-print-paper/);
   assert.match(src, /is-print-white/);
   assert.match(src, /is-print-clear/);
   assert.match(src, /exportWhitePaper/);
   assert.match(src, /exportPaperNone/);
-  assert.match(src, /if \(unsafePrint\) \{[\s\S]*?downloadPrintableHtml[\s\S]*?return;[\s\S]*?window\.print\(\)/);
+  assert.doesNotMatch(src, /function exportPdf\(|isUnsafePrintHost|isolatePreviewForPrint|waitAfterPrint|exportPdfUseBrowser|window\.print\(|function isVscodeHost\(|molan-host-vscode/);
   assert.doesNotMatch(src, /sourceViewBtn/);
   assert.doesNotMatch(src, /function openSourceView/);
   assert.match(src, /function mdBlockPlainText\(/);

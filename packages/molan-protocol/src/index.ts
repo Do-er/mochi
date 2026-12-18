@@ -68,7 +68,7 @@ export const HostToFrameMessageSchema = z.discriminatedUnion("type", [
     requestId: z.number(),
     markdown: z.string(),
   }),
-  /** 扩展把可打印网页写入用户选定的路径后回告；path 仅在 saved 时有值 */
+  /** 扩展把导出的 HTML 文件写入用户选定的路径后回告；path 仅在 saved 时有值 */
   z.object({
     type: z.literal("savedExport"),
     requestId: z.number(),
@@ -106,7 +106,7 @@ export const FrameToHostMessageSchema = z.discriminatedUnion("type", [
     mime: z.string(),
     data: z.string(),
   }),
-  /** 编辑器窗口不能打印时，把可打印网页交给扩展，用保存对话框落盘 */
+  /** 把导出的 HTML 文件交给扩展，用保存对话框落盘 */
   z.object({
     type: z.literal("saveExport"),
     requestId: z.number(),

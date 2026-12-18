@@ -7,7 +7,7 @@ import {
   getMolanLocalRoots,
   isMarkdownUri,
   openRelativeLink,
-  savePrintableHtml,
+  saveExportHtml,
 } from "./webviewHelpers.js";
 
 const EMPTY_PREVIEW_MARKDOWN = `# Mochi 侧边栏预览
@@ -135,7 +135,7 @@ export class MolanSidePreviewProvider implements vscode.WebviewViewProvider {
         return;
       }
       if (msg.type === "saveExport") {
-        void savePrintableHtml(webviewView.webview, this.currentUri, msg);
+        void saveExportHtml(webviewView.webview, this.currentUri, msg);
       }
     });
 

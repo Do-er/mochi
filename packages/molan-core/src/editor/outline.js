@@ -553,58 +553,13 @@
         if (!undoKey && !redoKey) return;
         // 编辑面的撤销/重做由 webview 拦截后交给 VS Code 编辑栈；
         // 查找框、流程图编辑框等表单控件保留浏览器原生撤销，不能让宿主抢走。
-        if (isVscodeHost()) {
-          const field = e.target?.closest?.("input, textarea, select");
-          const toggle = field?.matches?.("input[type='checkbox'], input[type='radio']");
-          if (field && !toggle) e.stopPropagation();
-          return;
-        }
-        if (key !== "z") return;
-        if (e.target?.closest?.("input, textarea")) return;
-        if (!outlineCtx?.getPreviewing?.()) return;
-        const wantRedo = !!e.shiftKey;
-        if (wantRedo ? !outlineCtx?.canRedoDoc?.() : !outlineCtx?.canUndoDoc?.()) return;
-        e.preventDefault();
-        runHistory(wantRedo ? "redo" : "undo");
+        const field = e.target?.closest?.("input, textarea, select");
+        const toggle = field?.matches?.("input[type='checkbox'], input[type='radio']");
+        if (field && !toggle) e.stopPropagation();
       });
-      // Cmd/Ctrl+E：点顶栏阅读/编辑按钮；VS Code 由扩展命令注入，避免双次切换
-      document.addEventListener("keydown", (e) => {
-        if (e.shiftKey || e.altKey) return;
-        if (String(e.key || "").toLowerCase() !== "e") return;
-        if (!(e.metaKey || e.ctrlKey)) return;
-        if (document.documentElement.classList.contains("molan-host-vscode")
-          || document.body.classList.contains("molan-host-vscode")) {
-          return;
-        }
-        if (typeof isPrimaryModKey === "function" && !isPrimaryModKey(e, "e")) return;
-        if (e.target?.closest?.("input, textarea, select")) return;
-        const blocked = e.target?.closest?.(
-          ".molan-find-bar, .molan-image-url-mask, .molan-feedback, .molan-mermaid-editor, .lightbox",
-        );
-        if (blocked) return;
-        const modeBtn = document.getElementById("modeBtn");
-        if (!modeBtn || modeBtn.hidden || modeBtn.disabled) return;
-        e.preventDefault();
-        e.stopPropagation();
-        modeBtn.click();
-      }, true);
       document.addEventListener("keydown", (e) => {
         const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         const mod = e.metaKey || e.ctrlKey;
-        const isVscode = document.documentElement.classList.contains("molan-host-vscode")
-          || document.body.classList.contains("molan-host-vscode");
-        if (mod && e.shiftKey && !e.altKey && key === "o") {
-          if (isVscode) return;
-          if (e.target?.closest?.("input, textarea, select")) return;
-          const blocked = e.target?.closest?.(
-            ".molan-find-bar, .molan-image-url-mask, .molan-feedback, .molan-mermaid-editor, .lightbox",
-          );
-          if (blocked) return;
-          e.preventDefault();
-          e.stopPropagation();
-          void toggleOutlineHotkey();
-          return;
-        }
         if (!outlineIsOpen()) return;
         if (e.target?.closest?.("input, textarea, select")
           && !e.target?.closest?.(".vditor-outline")) {

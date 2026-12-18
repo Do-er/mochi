@@ -40,11 +40,11 @@ const HEADER_ACTIONS_LEAD = `
 
 const HEADER_ACTIONS_TRAIL = `
           <div class="export-prefs" id="exportPrefs">
-            <button class="icon-btn" id="pdfBtn" type="button" title="导出" aria-label="导出" aria-expanded="false" aria-haspopup="menu" aria-controls="exportMenu">
+            <button class="icon-btn" id="exportBtn" type="button" title="导出" aria-label="导出" aria-expanded="false" aria-haspopup="menu" aria-controls="exportMenu">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8H6.8A1.8 1.8 0 0 0 5 9.8v7.4A1.8 1.8 0 0 0 6.8 19h10.4a1.8 1.8 0 0 0 1.8-1.8V9.8A1.8 1.8 0 0 0 17.2 8H15"/><path d="M12 15V4"/><path d="M8.7 7.2 12 4l3.3 3.2"/></svg>
             </button>
             <div class="export-menu" id="exportMenu" hidden role="menu" aria-label="导出">
-              <button type="button" role="menuitem" data-export="pdf">导出 PDF</button>
+              <button type="button" role="menuitem" data-export="html">导出 HTML</button>
               <button type="button" role="menuitem" data-export="png">导出图片</button>
             </div>
           </div>

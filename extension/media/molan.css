@@ -1345,7 +1345,7 @@
       position: relative;
     }
 
-    .reader-actions .export-prefs:has(#pdfBtn[hidden]) {
+    .reader-actions .export-prefs:has(#exportBtn[hidden]) {
       display: none;
     }
 
@@ -4338,10 +4338,6 @@
       html.is-print-clear,
       html.is-print-clear body {
         background: transparent !important;
-      }
-
-      html.is-printing body > *:not(#molanPreview) {
-        display: none !important;
       }
 
       body::before,
