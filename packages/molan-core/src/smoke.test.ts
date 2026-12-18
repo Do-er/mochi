@@ -261,8 +261,7 @@ test("molan-editor.js 导出 MolanEditor.create", () => {
   assert.match(src, /MolanEditor\.create|global\.MolanEditor\s*=/);
   assert.match(src, /function create\(/);
   assert.match(src, /function exportHtml\(/);
-  assert.match(src, /function exportPng\(/);
-  assert.match(src, /function rasterizePreviewPng\(/);
+  assert.doesNotMatch(src, /function exportPng\(|function rasterizePreviewPng\(/);
   assert.match(src, /function isApplePlatform\(/);
   assert.match(src, /function saveExportHtml\(/);
   assert.match(src, /setExportSaver/);

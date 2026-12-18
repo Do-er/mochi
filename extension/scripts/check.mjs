@@ -185,7 +185,7 @@ assert(editorSource.includes("mochi-theme"), "persists theme");
 assert(editorSource.includes("MONO_FONT_SUGGESTIONS"), "mono font configurable in floating panel");
 assert(editorSource.includes("global.MolanEditor"), "exports MolanEditor");
 assert(editorSource.includes("function exportHtml"), "exports HTML via host save dialog");
-assert(editorSource.includes("function exportPng"), "exports preview as png");
+assert(!editorSource.includes("exportPng"), "removed whole-document png export");
 assert(!editorSource.includes("isUnsafePrintHost"), "removed browser print host guard");
 assert(!editorSource.includes("isVscodeHost"), "removed non-vscode host check");
 assert(!editorSource.includes("window.print"), "removed browser window.print");

@@ -45,7 +45,6 @@ const HEADER_ACTIONS_TRAIL = `
             </button>
             <div class="export-menu" id="exportMenu" hidden role="menu" aria-label="导出">
               <button type="button" role="menuitem" data-export="html">导出 HTML</button>
-              <button type="button" role="menuitem" data-export="png">导出图片</button>
             </div>
           </div>
           <button class="icon-btn is-preview" id="modeBtn" type="button" title="编辑" aria-label="编辑" aria-pressed="false">

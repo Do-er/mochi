@@ -1,4 +1,4 @@
-  /* --- export: 导出 HTML/PNG 与 window.MolanEditor --- */
+  /* --- export: 导出 HTML 与 window.MolanEditor --- */
   function applyExportI18n() {
     const btn = document.getElementById("exportBtn");
     const menu = document.getElementById("exportMenu");
@@ -6,8 +6,7 @@
     if (btn) labelToolbarButton(btn, label);
     if (menu) menu.setAttribute("aria-label", label);
     menu?.querySelectorAll("[data-export]").forEach((el) => {
-      const key = el.getAttribute("data-export") === "png" ? "exportPng" : "exportHtml";
-      el.textContent = t(key);
+      el.textContent = t("exportHtml");
     });
     ensurePrintPaperOption();
     paintPrintPaperPicker();
@@ -121,18 +120,6 @@
   /** 扩展注册后，导出 HTML 走宿主保存对话框落盘 */
   function setExportSaver(fn) {
     exportSaver = typeof fn === "function" ? fn : null;
-  }
-
-  function downloadBlob(filename, blob) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
   async function saveExportHtml() {
@@ -285,126 +272,6 @@
     });
   }
 
-  async function inlineImages(root) {
-    const imgs = Array.from(root.querySelectorAll?.("img") || []);
-    await Promise.all(imgs.map(async (img) => {
-      const src = img.getAttribute("src") || "";
-      if (!src || src.startsWith("data:")) return;
-      try {
-        const res = await fetch(src);
-        const blob = await res.blob();
-        img.setAttribute("src", await blobToDataUrl(blob));
-      } catch (_) { /* leave original src */ }
-    }));
-    root.querySelectorAll?.("svg")?.forEach((svg) => {
-      if (!svg.getAttribute("xmlns")) svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    });
-  }
-
-  async function rasterizePreviewPng() {
-    const src = document.getElementById("molanPreviewBody") || document.getElementById("molanPreview");
-    if (!src) return null;
-    const width = Math.max(1, Math.ceil(Math.max(src.scrollWidth, src.clientWidth)));
-    const height = Math.max(1, Math.ceil(Math.max(src.scrollHeight, src.clientHeight)));
-    const maxEdge = 8192;
-    const scale = Math.min(2, maxEdge / width, maxEdge / height);
-    const w = Math.max(1, Math.round(width * scale));
-    const h = Math.max(1, Math.round(height * scale));
-
-    const clone = src.cloneNode(true);
-    clone.querySelectorAll?.("script, .molan-diagram-toolbar, .molan-block-insert, .molan-insert-menu")
-      ?.forEach((el) => el.remove());
-    await inlineImages(clone);
-
-    const paper = printPaperMode();
-    const root = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
-    root.setAttribute("data-theme", paper);
-    root.setAttribute("style", `width:${width}px;background:${printPaperColor()};${readerCssVars()}`);
-    const style = document.createElementNS("http://www.w3.org/1999/xhtml", "style");
-    style.textContent = `${collectSameOriginCss()}
-      .molan-diagram-toolbar,.molan-block-insert,.molan-insert-menu{display:none!important}
-      .molan-preview,#molanPreviewBody,.vditor-reset{overflow:visible!important;height:auto!important;max-height:none!important}`;
-    root.appendChild(style);
-    const preview = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
-    preview.setAttribute("class", "molan-preview vditor-preview");
-    preview.appendChild(clone);
-    root.appendChild(preview);
-
-    const xhtml = new XMLSerializer().serializeToString(root);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${xhtml}</foreignObject></svg>`;
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
-    try {
-      const image = await new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("raster"));
-        img.src = url;
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return null;
-      ctx.fillStyle = printPaperColor();
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(image, 0, 0, w, h);
-      return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
-
-  async function exportPng() {
-    if (exportBusy) return;
-    const wrap = document.getElementById("editorWrap");
-    if (!wrap?.classList.contains("visible")) {
-      toast(t("exportHtmlEmpty"));
-      return;
-    }
-    exportBusy = true;
-    const btn = document.getElementById("exportBtn");
-    if (btn) btn.disabled = true;
-    const prevTheme = document.documentElement.getAttribute("data-theme") || readStoredTheme();
-    const paper = printPaperMode();
-    let restoreEdit = false;
-    const cleanup = async () => {
-      applyTheme(prevTheme, false);
-      try { await refreshMermaidDiagrams(mermaidRoot()); } catch (_) { /* ignore */ }
-      if (restoreEdit && lastEditorApi?.setPreview) {
-        try { await lastEditorApi.setPreview(false); } catch (_) { /* ignore */ }
-      }
-      exportBusy = false;
-      if (btn) btn.disabled = false;
-    };
-    try {
-      closePrintChrome();
-      if (lastEditorApi?.isPreview && !lastEditorApi.isPreview()) {
-        restoreEdit = true;
-        await lastEditorApi.setPreview(true);
-      }
-      toast(t("exportPngPreparing"));
-      clearThemeTweakStyles();
-      if (prevTheme !== paper) {
-        document.documentElement.setAttribute("data-theme", paper);
-        applyMermaidTheme();
-      }
-      await waitForMermaidReady();
-      await waitFonts();
-      await waitFrame();
-      const blob = await rasterizePreviewPng();
-      if (!blob) {
-        toast(t("exportPngFail"));
-        return;
-      }
-      downloadBlob(`${safeFileName(printDocumentTitle())}.png`, blob);
-    } catch (err) {
-      console.warn(err);
-      toast(t("exportPngFail"));
-    } finally {
-      await cleanup();
-    }
-  }
-
   let exportBusy = false;
 
   async function exportHtml() {
@@ -475,7 +342,6 @@
     toast,
     countWords,
     exportHtml,
-    exportPng,
     setExportSaver,
     escapeMdAlt,
     applyMermaidTheme,
@@ -540,10 +406,8 @@
     const item = e.target?.closest?.("[data-export]");
     if (item && item.closest("#exportMenu")) {
       e.preventDefault();
-      const kind = item.getAttribute("data-export");
       closeExportMenu();
-      if (kind === "png") void exportPng();
-      else void exportHtml();
+      void exportHtml();
       return;
     }
     if (e.target?.closest?.("#exportBtn")) {
