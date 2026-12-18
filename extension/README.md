@@ -20,7 +20,7 @@
 | **纸面** | 宣纸、墨夜、终端、胭脂、青石、薄雾、朱砂、Nord Dark、Nord Light，每种都能调亮度、对比与强调色 |
 | **内容** | 表格（Tab 跳格）、任务列表、数学公式、代码块、Mermaid 流程图 |
 | **阅读工具** | 查找替换、大纲、文内跳转、阅读位置记忆、侧边栏实时预览 |
-| **导出** | 可打印 HTML（在浏览器里存成 PDF）、PNG 图片 |
+| **导出** | 一键导出独立 HTML（支持「胭脂 / 青石 / 薄雾」三种纸面风格，可在浏览器阅读或打印） |
 
 ---
 
@@ -48,7 +48,7 @@ Mermaid 流程图可以放大、拖动、滚轮缩放，也能复制源码或图
 
 ### 带走
 
-导出可打印的网页，在浏览器里存成 PDF；也可以直接导出一张 PNG 图片。
+导出自成一页的 HTML 文件，支持「胭脂 / 青石 / 薄雾」三种纸面风格，在浏览器里阅读或打印存档都顺手。
 
 ---
 
@@ -78,7 +78,7 @@ The side preview sets source and page next to each other. Edit on the left; the 
 
 ### Take it with you
 
-A printable HTML page to save as PDF in your browser, or a PNG image.
+Export a standalone HTML page with Rose, Slate, or Mist paper styles for reading or printing in any browser.
 
 ---
 

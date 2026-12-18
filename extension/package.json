@@ -1,8 +1,8 @@
 {
   "name": "mochi-md",
   "displayName": "Mochi Markdown",
-  "description": "Markdown 阅读器与编辑器：纸面排版、九种主题、TeX 公式、Mermaid 图表、侧边源码对照、大纲与阅读位置记忆，可导出 PDF/图片/HTML。A cozy Markdown editor for VS Code.",
-  "version": "1.0.0",
+  "description": "Markdown 阅读器与编辑器：纸面排版、九种主题、TeX 公式、Mermaid 图表、侧边源码对照、大纲与阅读位置记忆，可导出多风格 HTML。A cozy Markdown editor for VS Code.",
+  "version": "1.0.1",
   "publisher": "Doer",
   "license": "MIT",
   "icon": "icon.png",
