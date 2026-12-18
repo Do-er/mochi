@@ -125,6 +125,7 @@
 
   function vectorizeSvgForeignObjects(svg) {
     if (!svg) return svg;
+    ensureMermaidLabelContrast(svg);
     const fos = Array.from(svg.querySelectorAll("foreignObject"));
     fos.forEach((fo) => replaceForeignObjectWithText(fo, fo));
     svg.querySelectorAll("foreignObject").forEach((el) => el.remove());

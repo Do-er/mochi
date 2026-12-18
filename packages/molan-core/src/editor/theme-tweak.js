@@ -41,38 +41,6 @@
     return tweak.brightness === 0 && tweak.contrast === 0 && tweak.accentShift === 0;
   }
 
-  function parseCssColor(input) {
-    const s = String(input || "").trim();
-    if (!s) return null;
-    const hex = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-    if (hex) {
-      let h = hex[1];
-      if (h.length === 3) h = h.split("").map((c) => c + c).join("");
-      return {
-        r: parseInt(h.slice(0, 2), 16),
-        g: parseInt(h.slice(2, 4), 16),
-        b: parseInt(h.slice(4, 6), 16),
-      };
-    }
-    const rgb = s.match(/^rgba?\(\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)/i);
-    if (rgb) {
-      return { r: Number(rgb[1]), g: Number(rgb[2]), b: Number(rgb[3]) };
-    }
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 1;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      if (!ctx) return null;
-      ctx.fillStyle = "#000";
-      ctx.fillStyle = s;
-      ctx.fillRect(0, 0, 1, 1);
-      const data = ctx.getImageData(0, 0, 1, 1).data;
-      return { r: data[0], g: data[1], b: data[2] };
-    } catch (_) {
-      return null;
-    }
-  }
-
   function rgbToHsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;
     const max = Math.max(r, g, b);
@@ -143,14 +111,6 @@
   function shiftHue(rgb, deg) {
     const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
     return hslToRgb(hsl.h + deg, hsl.s, hsl.l);
-  }
-
-  function relativeLuminance(rgb) {
-    const lin = [rgb.r, rgb.g, rgb.b].map((v) => {
-      const c = v / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
   }
 
   function clearThemeTweakStyles() {

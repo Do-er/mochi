@@ -30,6 +30,8 @@
       mermaidSnippetClass: "类图",
       copyFail: "复制失败",
       copiedCode: "已复制代码",
+      copyBtn: "复制",
+      copiedBtn: "已复制",
       zoomIn: "放大",
       zoomOut: "缩小",
       find: "查找",

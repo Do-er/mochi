@@ -153,6 +153,8 @@
     html.molan-print-doc body { margin: 0 !important; padding: 0 !important; }
     html.molan-print-doc body::before, html.molan-print-doc body::after { display: none !important; }
     html.molan-print-doc.is-print-white { --paper: #ffffff; --paper-deep: #f4f4f4; --paper-lift: #ffffff; --diagram-card: #ffffff; --code-bg: #f6f6f6; --table-bg: #fafafa; }
+    html.molan-print-doc.is-print-white .vditor-copy > span { background: rgba(0, 0, 0, 0.05) !important; border-color: rgba(0, 0, 0, 0.14) !important; color: #555 !important; }
+    html.molan-print-doc.is-print-white .vditor-copy > span:hover { background: rgba(0, 0, 0, 0.1) !important; color: #111 !important; }
     html.molan-print-doc .molan-export-page { box-sizing: border-box; width: min(960px, 100%); margin: 0 auto; padding: 48px 40px 72px; }
     html.molan-print-doc .molan-preview, html.molan-print-doc .vditor-preview .vditor-reset { display: block !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; }
     html.molan-print-doc .vditor-preview .vditor-reset { padding: 0 !important; margin: 0 !important; width: 100% !important; }
@@ -161,6 +163,7 @@
     @media (max-width: 640px) { html.molan-print-doc .molan-export-page { padding: 24px 18px 48px; } }
     @media print {
       html.molan-print-doc .molan-export-page { width: auto; padding: 0; }
+      html.molan-print-doc .vditor-copy { display: none !important; }
       html.molan-print-doc body { max-width: none !important; margin: 0 !important; padding: 0 !important; }
       html.molan-print-doc pre, html.molan-print-doc table, html.molan-print-doc blockquote { break-inside: auto !important; page-break-inside: auto !important; }
       html.molan-print-doc pre, html.molan-print-doc table, html.molan-print-doc .vditor-reset { overflow: visible !important; }
@@ -176,6 +179,56 @@
       <div class="vditor-reset">${body}</div>
     </div>
   </main>
+  <script>
+    (function () {
+      function copyText(text, done) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+          return;
+        }
+        fallback();
+        function fallback() {
+          var box = document.createElement("textarea");
+          box.value = text;
+          box.style.position = "fixed";
+          box.style.left = "-99999px";
+          document.body.appendChild(box);
+          box.select();
+          try { if (document.execCommand("copy")) done(); } catch (_) {}
+          box.remove();
+        }
+      }
+      function handleCopy(btn) {
+        var pre = btn.closest("pre");
+        var ta = btn.parentElement && btn.parentElement.querySelector("textarea");
+        var code = pre && pre.querySelector("code");
+        var text = (ta && ta.value) || (code && code.textContent) || "";
+        if (!text) return;
+        copyText(text, function () {
+          var origin = btn.dataset.copyLabel || btn.textContent;
+          btn.dataset.copyLabel = origin;
+          btn.textContent = btn.dataset.copiedLabel || "\u5df2\u590d\u5236";
+          btn.classList.add("is-copied");
+          clearTimeout(btn._copyTimer);
+          btn._copyTimer = setTimeout(function () {
+            btn.textContent = origin;
+            btn.classList.remove("is-copied");
+          }, 1400);
+        });
+      }
+      document.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest(".vditor-copy > span") : null;
+        if (btn) handleCopy(btn);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var btn = e.target && e.target.closest ? e.target.closest(".vditor-copy > span") : null;
+        if (!btn) return;
+        e.preventDefault();
+        handleCopy(btn);
+      });
+    })();
+  </script>
 </body>
 </html>`;
     const filename = `${safeFileName(title)}.html`;

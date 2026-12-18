@@ -24,6 +24,68 @@
     };
   }
 
+  const LABEL_INK_CANDIDATES = [
+    { hex: "#1c1914", r: 28, g: 25, b: 20 },
+    { hex: "#f4efe6", r: 244, g: 239, b: 230 },
+  ];
+  const MIN_LABEL_CONTRAST = 4.5;
+
+  function pickLabelInk(background, current) {
+    if (!background || !current) return null;
+    const currentRatio = contrastRatio(background, current);
+    if (currentRatio >= MIN_LABEL_CONTRAST) return null;
+    let best = null;
+    for (const ink of LABEL_INK_CANDIDATES) {
+      const ratio = contrastRatio(background, ink);
+      if (!best || ratio > best.ratio) best = { hex: ink.hex, ratio };
+    }
+    return best && best.ratio > currentRatio ? best.hex : null;
+  }
+
+  function readOpaqueFill(el) {
+    let cs;
+    try { cs = getComputedStyle(el); } catch (_) { return null; }
+    const fill = parseCssColor(cs.fill);
+    if (!fill) return null;
+    const fillOpacity = parseFloat(cs.fillOpacity);
+    const alpha = fill.a * (Number.isFinite(fillOpacity) ? fillOpacity : 1);
+    return alpha >= 0.99 ? fill : null;
+  }
+
+  function readComputedColor(el, property) {
+    let cs;
+    try { cs = getComputedStyle(el); } catch (_) { return null; }
+    const color = parseCssColor(cs[property]);
+    return color && color.a >= 0.5 ? color : null;
+  }
+
+  function ensureMermaidLabelContrast(svg) {
+    if (!svg?.querySelectorAll) return svg;
+    svg.querySelectorAll("g.node, g.cluster").forEach((group) => {
+      const shape = group.querySelector(
+        ":scope > rect, :scope > polygon, :scope > path, :scope > circle, :scope > ellipse, :scope > .label-container"
+      );
+      const labelHost = group.querySelector(":scope > g.label, :scope > g.cluster-label");
+      if (!shape || !labelHost) return;
+      const background = readOpaqueFill(shape);
+      if (!background) return;
+      labelHost.querySelectorAll("span, p, div, .nodeLabel").forEach((el) => {
+        const ink = pickLabelInk(background, readComputedColor(el, "color"));
+        if (ink) el.style.setProperty("color", ink, "important");
+      });
+      labelHost.querySelectorAll("text, tspan").forEach((el) => {
+        const ink = pickLabelInk(background, readComputedColor(el, "fill"));
+        if (ink) {
+          el.setAttribute("fill", ink);
+          el.style.setProperty("fill", ink, "important");
+        }
+        el.setAttribute("stroke", "none");
+        el.style.setProperty("stroke", "none", "important");
+      });
+    });
+    return svg;
+  }
+
   function foreignObjectLines(fo) {
     const host = fo.querySelector(".nodeLabel, .edgeLabel, .label, span, div, p") || fo;
     const clone = host.cloneNode(true);
@@ -63,7 +125,11 @@
       textEl.setAttribute("x", String(x + width / 2));
       textEl.setAttribute("text-anchor", "middle");
     }
-    textEl.setAttribute("fill", cs?.color || "#111");
+    const fillColor = cs?.color || "#111";
+    textEl.setAttribute("fill", fillColor);
+    textEl.style.setProperty("fill", fillColor, "important");
+    textEl.setAttribute("stroke", "none");
+    textEl.style.setProperty("stroke", "none", "important");
     textEl.setAttribute("font-size", cs?.fontSize || "16px");
     if (cs?.fontFamily) textEl.setAttribute("font-family", cs.fontFamily);
     if (cs?.fontWeight) textEl.setAttribute("font-weight", cs.fontWeight);
@@ -257,6 +323,7 @@
   // Chrome 把带 foreignObject / 跨域资源的 SVG 画进 canvas 后会污染画布，toBlob 直接抛 SecurityError。
   // 独立 SVG 不会继承页面主题变量，复制前要把计算色和 CSS 变量烘焙进去，否则会掉回 Mermaid 默认暗色。
   async function sanitizeSvgForCanvas(svg) {
+    ensureMermaidLabelContrast(svg);
     const clone = svg.cloneNode(true);
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");

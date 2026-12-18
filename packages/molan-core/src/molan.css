@@ -2456,6 +2456,7 @@
     /* 普通代码块：暖色暗底（对齐旧版 atelier 气质） */
     .vditor-reset pre,
     .vditor-ir__node[data-type="code-block"] > .vditor-ir__preview {
+      position: relative;
       margin: 1.3em 0 !important;
       padding: 16px 18px !important;
       border-radius: 14px !important;
@@ -2491,15 +2492,45 @@
     }
 
     .vditor-copy {
+      position: static !important;
+      display: block !important;
+      height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
       background: transparent !important;
     }
 
     .vditor-copy > span,
     .vditor-copy .vditor-tooltipped {
+      position: absolute !important;
+      top: 10px !important;
+      right: 12px !important;
+      padding: 2px 10px !important;
+      font-family: var(--font-ui) !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      line-height: 1.5 !important;
+      white-space: nowrap !important;
       background: rgba(255, 255, 255, 0.08) !important;
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
       border-radius: 999px !important;
-      color: rgba(240, 230, 216, 0.75) !important;
+      color: rgba(240, 230, 216, 0.78) !important;
+      opacity: 0;
+      transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease !important;
+      z-index: 2 !important;
+      user-select: none;
+    }
+
+    .vditor-reset pre:hover .vditor-copy > span,
+    .vditor-reset pre:focus-within .vditor-copy > span,
+    .vditor-copy > span.is-copied {
+      opacity: 1 !important;
+    }
+
+    .vditor-copy > span:hover,
+    .vditor-copy .vditor-tooltipped:hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+      color: rgba(255, 248, 240, 0.96) !important;
     }
 
     /*

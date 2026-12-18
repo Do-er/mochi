@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 import { EDITOR_MODULES, editorDir, readEditorBody, wrapEditorIife } from "../scripts/editor-modules.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -566,4 +567,48 @@ test("长表编辑：外层纵向滚动并转发表格内滚轮（#21）", () =>
   assert.match(src, /\.closest\?\.\("\.vditor-ir table"\)/);
   assert.match(css, /overflow-y: visible !important/);
   assert.match(css, /height: auto !important/);
+});
+
+test("Mermaid 标签可读性在矢量转换时统一处理，不阻塞预览首屏", () => {
+  const src = editorSrc();
+  const theme = readFileSync(join(editorDir(root), "mermaid-theme.js"), "utf8");
+  assert.match(src, /function ensureMermaidLabelContrast/);
+  assert.match(src, /function vectorizeSvgForeignObjects\(svg\) \{[\s\S]*?ensureMermaidLabelContrast\(svg\)/);
+  assert.doesNotMatch(src, /ensureMermaidLabelContrast\((next|clone|liveSvg|svg)\);\s*\n\s*vectorizeSvgForeignObjects/);
+  assert.match(src, /textEl\.style\.setProperty\("fill", fillColor, "important"\)/);
+  assert.match(src, /textEl\.style\.setProperty\("stroke", "none", "important"\)/);
+  assert.doesNotMatch(theme, /stroke: none !important/);
+  assert.doesNotMatch(src, /Promise\.all\(\[Promise\.resolve\(preloadLute\(cdn\)\), mermaidReady\]\)/);
+  assert.match(src, /preloadLute\(cdn\)\.then\(run, run\)/);
+});
+
+test("Mermaid 标签对比度：忽略半透明填充，按 WCAG 对比度双向选字色", () => {
+  const ctx: Record<string, any> = {};
+  const src = ["color.js", "svg-export.js"]
+    .map((name) => readFileSync(join(editorDir(root), name), "utf8"))
+    .join("\n");
+  runInNewContext(src, ctx);
+  const white = ctx.parseCssColor("rgb(255, 255, 255)");
+  const dark = ctx.parseCssColor("rgba(22, 20, 16, 1)");
+  const semi = ctx.parseCssColor("rgba(255, 255, 255, 0.25)");
+  assert.equal(semi.a, 0.25);
+  assert.equal(ctx.pickLabelInk(white, ctx.parseCssColor("rgb(244, 239, 230)")), "#1c1914");
+  assert.equal(ctx.pickLabelInk(dark, ctx.parseCssColor("rgb(28, 25, 20)")), "#f4efe6");
+  assert.equal(ctx.pickLabelInk(white, ctx.parseCssColor("rgb(28, 25, 20)")), null);
+  assert.equal(ctx.pickLabelInk(white, ctx.parseCssColor("rgb(212, 119, 59)")), "#1c1914");
+  ctx.getComputedStyle = () => ({ fill: "rgba(255, 255, 255, 0.25)", fillOpacity: "1" });
+  assert.equal(ctx.readOpaqueFill({}), null);
+  ctx.getComputedStyle = () => ({ fill: "rgb(255, 255, 255)", fillOpacity: "0.5" });
+  assert.equal(ctx.readOpaqueFill({}), null);
+  ctx.getComputedStyle = () => ({ fill: "rgb(255, 255, 255)", fillOpacity: "1" });
+  assert.deepEqual({ ...ctx.readOpaqueFill({}) }, { r: 255, g: 255, b: 255, a: 1 });
+});
+
+test("代码块复制按钮改为右上角文字胶囊，导出 HTML 也可点击复制", () => {
+  const src = editorSrc();
+  const css = readFileSync(join(root, "src", "molan.css"), "utf8");
+  assert.match(src, /function enhanceCodeCopyButtons/);
+  assert.match(src, /enhanceCodeCopyButtons\(root\)/);
+  assert.match(src, /e\.target\.closest\("\.vditor-copy > span"\)/);
+  assert.match(css, /\.vditor-copy > span,[\s\S]*padding:\s*2px 10px !important/);
 });

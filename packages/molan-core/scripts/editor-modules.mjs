@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 /** 拼接顺序必须与原 IIFE 一致：let/const 不能跨文件提前引用。 */
 export const EDITOR_MODULES = [
   "load.js",
+  "color.js",
   "i18n.js",
   "mermaid-theme.js",
   "svg-fit.js",

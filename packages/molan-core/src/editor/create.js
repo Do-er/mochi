@@ -172,7 +172,7 @@
         finishPreview();
         return;
       }
-      maybePreloadMermaid(cdn, sourceText);
+      // Mermaid 脚本由 Vditor 预览按需加载，加载后由 patchMermaidLoader 套主题，渲染结果再经预览观察器统一处理，不阻塞正文首屏。
       const run = () => {
         if (seq !== previewSeq) return;
         global.Vditor.preview(previewBody, sourceText, {
@@ -191,6 +191,7 @@
             renderLinkMedia(previewBody);
             stampMermaidSources(root, sourceText);
             enhanceMermaidPreviews(root);
+            enhanceCodeCopyButtons(root);
             scheduleFitTables(root);
             if (typeof restoreScroll === "number" && previewBody) {
               previewBody.scrollTop = restoreScroll;
@@ -199,7 +200,7 @@
           },
         });
       };
-      Promise.resolve(preloadLute(cdn)).then(run, run);
+      preloadLute(cdn).then(run, run);
     };
 
     mermaidBridge.onApplyMermaidEdit = (index, newSource) => {

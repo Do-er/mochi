@@ -568,6 +568,9 @@
       shell.appendChild(bar);
       watchDiagramToolbar(shell);
     });
-    root.querySelectorAll?.(".language-mermaid svg").forEach((svg) => orthogonalizeFlowEdges(svg));
+    root.querySelectorAll?.(".language-mermaid svg").forEach((svg) => {
+      vectorizeSvgForeignObjects(svg);
+      orthogonalizeFlowEdges(svg);
+    });
     ensureFlowCurveDom();
   }

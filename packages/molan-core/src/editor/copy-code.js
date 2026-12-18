@@ -188,3 +188,41 @@
       codeLanguage(startPre, code),
     );
   }
+
+  function flashCopyPill(span) {
+    if (!span) return;
+    const copyLabel = span.dataset.copyLabel || t("copyBtn");
+    span.dataset.copyLabel = copyLabel;
+    span.textContent = span.dataset.copiedLabel || t("copiedBtn");
+    span.classList.add("is-copied");
+    clearTimeout(span._molanCopyTimer);
+    span._molanCopyTimer = setTimeout(() => {
+      span.textContent = copyLabel;
+      span.classList.remove("is-copied");
+    }, 1400);
+  }
+
+  function enhanceCodeCopyButtons(root = document) {
+    if (!root?.querySelectorAll) return;
+    if (!enhanceCodeCopyButtons.bound) {
+      enhanceCodeCopyButtons.bound = true;
+      document.addEventListener("click", (e) => {
+        const span = e.target?.closest?.(".vditor-copy > span[data-molan-copy]");
+        if (span) flashCopyPill(span);
+      });
+    }
+    const copyLabel = t("copyBtn");
+    const copiedLabel = t("copiedBtn");
+    root.querySelectorAll(".vditor-copy").forEach((box) => {
+      const span = box.querySelector(":scope > span") || box.querySelector(".vditor-tooltipped");
+      if (!span) return;
+      span.classList.remove("vditor-tooltipped", "vditor-tooltipped__w", "vditor-tooltipped__nw", "vditor-tooltipped__s");
+      span.removeAttribute("aria-label");
+      span.setAttribute("data-molan-copy", "1");
+      span.setAttribute("role", "button");
+      span.setAttribute("tabindex", "0");
+      span.dataset.copyLabel = copyLabel;
+      span.dataset.copiedLabel = copiedLabel;
+      if (!span.classList.contains("is-copied")) span.textContent = copyLabel;
+    });
+  }
