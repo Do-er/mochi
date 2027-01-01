@@ -385,8 +385,8 @@
       --code-bg: #3b4252;
       --code-fg: #eceff4;
       --on-accent: #eceff4;
-      --link: #b48ead;
-      --strong: #ebcb8b;
+      --link: #dc9a84;
+      --strong: #a3be8c;
       --inline-code: #88c0d0;
       --hairline: rgba(216, 222, 233, 0.1);
       --hairline-strong: rgba(216, 222, 233, 0.18);
@@ -443,9 +443,9 @@
       --code-bg: #eceff4;
       --code-fg: #2e3440;
       --on-accent: #ffffff;
-      --link: #b48ead;
-      --strong: #a3be8c;
-      --inline-code: #88c0d0;
+      --link: #745282;
+      --strong: #4a6b38;
+      --inline-code: #2b6778;
       --hairline: rgba(46, 52, 64, 0.08);
       --hairline-strong: rgba(46, 52, 64, 0.14);
       --surface: rgba(236, 239, 244, 0.6);
@@ -2307,10 +2307,13 @@
       margin: 1em 0 !important;
       padding: 0.15em 0 0.15em 1em !important;
       border-left: 3px solid var(--accent) !important;
-      color: var(--ink-soft) !important;
-      background: linear-gradient(90deg, var(--blockquote-tint), transparent 70%) !important;
-      border-radius: 0 10px 10px 0;
+      color: var(--ink) !important;
+      background: transparent !important;
+      border-radius: 0;
     }
+
+    .vditor-reset blockquote > :first-child { margin-top: 0 !important; }
+    .vditor-reset blockquote > :last-child { margin-bottom: 0 !important; }
 
     .vditor-reset ul,
     .vditor-reset ol {
@@ -3751,41 +3754,41 @@
     /* 雪原底白，彩色标题单独加深，避免粉彩色在纸面上发虚 */
     html[data-theme="nord-light"] .molan-preview h1,
     html[data-theme="nord-light"] .vditor-reset h1 {
-      color: #a54e57 !important;
+      color: #9e424c !important;
     }
     html[data-theme="nord-light"] .molan-preview h2,
     html[data-theme="nord-light"] .vditor-reset h2 {
-      color: #c2a05a !important;
+      color: #8c6623 !important;
     }
     html[data-theme="nord-light"] .molan-preview h3,
     html[data-theme="nord-light"] .vditor-reset h3 {
-      color: #7f9b6b !important;
+      color: #4a6b38 !important;
     }
     html[data-theme="nord-light"] .molan-preview h4,
     html[data-theme="nord-light"] .vditor-reset h4 {
-      color: #8a6d9c !important;
+      color: #745282 !important;
     }
     html[data-theme="nord-light"] .molan-preview h5,
     html[data-theme="nord-light"] .vditor-reset h5 {
-      color: #6f9b9a !important;
+      color: #3b6e6f !important;
     }
     html[data-theme="nord-light"] .molan-preview h6,
     html[data-theme="nord-light"] .vditor-reset h6 {
-      color: #5f7f9f !important;
+      color: #406187 !important;
     }
 
     html[data-theme="nord-dark"] .molan-preview strong,
     html[data-theme="nord-dark"] .molan-preview em,
     html[data-theme="nord-dark"] .vditor-reset strong,
     html[data-theme="nord-dark"] .vditor-reset em {
-      color: var(--nord-yellow) !important;
+      color: var(--nord-green) !important;
     }
 
     html[data-theme="nord-light"] .molan-preview strong,
     html[data-theme="nord-light"] .molan-preview em,
     html[data-theme="nord-light"] .vditor-reset strong,
     html[data-theme="nord-light"] .vditor-reset em {
-      color: var(--nord-green) !important;
+      color: var(--strong) !important;
     }
 
     html[data-theme="nord-dark"] .molan-preview strong,
@@ -3796,18 +3799,25 @@
     }
 
     html[data-theme="nord-dark"] .molan-preview a,
-    html[data-theme="nord-dark"] .vditor-reset a,
+    html[data-theme="nord-dark"] .vditor-reset a {
+      color: var(--link) !important;
+      text-decoration: none;
+    }
+
     html[data-theme="nord-light"] .molan-preview a,
     html[data-theme="nord-light"] .vditor-reset a {
-      color: var(--nord-purple) !important;
+      color: var(--link) !important;
       text-decoration: none;
     }
 
     html[data-theme="nord-dark"] .molan-preview a:hover,
-    html[data-theme="nord-dark"] .vditor-reset a:hover,
+    html[data-theme="nord-dark"] .vditor-reset a:hover {
+      color: var(--nord-frost2) !important;
+    }
+
     html[data-theme="nord-light"] .molan-preview a:hover,
     html[data-theme="nord-light"] .vditor-reset a:hover {
-      color: var(--nord-frost2) !important;
+      color: #3d5e85 !important;
     }
 
     html[data-theme="nord-dark"] .molan-preview mark,
@@ -3831,11 +3841,15 @@
     }
 
     html[data-theme="nord-dark"] .molan-preview :not(pre) > code,
-    html[data-theme="nord-dark"] .vditor-reset :not(pre) > code,
+    html[data-theme="nord-dark"] .vditor-reset :not(pre) > code {
+      background: var(--code-bg) !important;
+      color: var(--nord-frost1) !important;
+    }
+
     html[data-theme="nord-light"] .molan-preview :not(pre) > code,
     html[data-theme="nord-light"] .vditor-reset :not(pre) > code {
       background: var(--code-bg) !important;
-      color: var(--nord-frost1) !important;
+      color: var(--inline-code) !important;
     }
 
     html[data-theme="nord-dark"] .molan-preview th,
